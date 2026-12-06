@@ -3,7 +3,8 @@
     .venv/bin/python -I scripts/summarize.py
 
 Reads results/arrays_<scenario>_<part>.npz for both scenarios and both parts,
-and sources/usda_inputs.json (figures from USDA's RIA). Writes results/summary.json,
+and sources/usda_inputs.json (figures from USDA's RIA), plus the take-up flag from
+the hash-checked dataset file. Writes results/summary.json,
 results/states.csv and results/deciles.csv.
 
 Terms:
@@ -112,6 +113,28 @@ class Runs:
             "lose": part & (sr <= 0),
             "group": group,  # 0 income, 1 asset, 2 pass
         }
+
+
+def take_up_flags(spm_unit_ids: np.ndarray) -> np.ndarray:
+    """The dataset's takes_up_snap_if_eligible flag for each SPM unit.
+
+    Reads the same hash-checked file the runs used.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "run_scenarios", Path(__file__).with_name("run_scenarios.py")
+    )
+    run_scenarios = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(run_scenarios)
+    run_scenarios.check_dataset()
+    with pd.HDFStore(run_scenarios.DATASET, mode="r") as store:
+        spm = store.select("spm_unit", columns=["spm_unit_id", "takes_up_snap_if_eligible"])
+    flags = spm.set_index("spm_unit_id")["takes_up_snap_if_eligible"]
+    missing = ~pd.Index(spm_unit_ids).isin(flags.index)
+    if missing.any():
+        raise ValueError(f"{missing.sum()} SPM units missing from the dataset")
+    return flags.reindex(spm_unit_ids).to_numpy(dtype=bool)
 
 
 def monthly_totals(runs: Runs, months, mask=None, multiplier=None) -> dict:
@@ -378,6 +401,33 @@ def main() -> None:
         "reported_snap_share_of_units": fy_rep["units"] / fy_x["units"],
         "loss_rate_reporters": fy_rep["losers"] / fy_rep["units"],
         "loss_rate_selected": fy_nonrep["losers"] / fy_nonrep["units"],
+    }
+
+    # Take-up flags in the dataset ------------------------------------------
+    # Microcosm flags every CPS SNAP reporter, and flags non-reporters at a
+    # state rate set to USDA's FY2024 caseload over the weighted units it found
+    # eligible, capped at 1. Where the cap binds, every unit is flagged.
+    flag = take_up_flags(b["spm_unit_id"])
+    reporter = b["reported_snap"].astype(bool)
+    saturated = sorted(
+        str(st) for st in np.unique(state) if flag[(state == st) & ~reporter].all()
+    )
+    sat = np.isin(state, saturated).astype(float)
+    fy_sat = monthly_totals(runs, FY_MONTHS, mask=like_usda * sat)
+    fy_sat_nonrep = monthly_totals(runs, FY_MONTHS, mask=like_usda * sat * (1 - rep))
+    rep_units = rep_paid = unflagged_participants = 0.0
+    for m in map(runs.month, FY_MONTHS):
+        w = m["w"].astype(float) * like_usda * rep
+        rep_units += w.sum()
+        rep_paid += (w * m["part"]).sum()
+        unflagged_participants += (m["part"] & ~flag).sum()
+    s["take_up_fy2029_excluding_ak_ar"] = {
+        "reporters_flagged_share": flag[reporter].mean(),
+        "participants_without_flag": int(unflagged_participants),
+        "reporters_receiving_snap_share": rep_paid / rep_units,
+        "all_flagged_jurisdictions": saturated,
+        "all_flagged_caseload_share": fy_sat["units"] / fy_x["units"],
+        "all_flagged_selected_caseload_share": fy_sat_nonrep["units"] / fy_nonrep["units"],
     }
 
     H, B = usda["baseline_households_fy2029"], usda["baseline_benefits_fy2029"]

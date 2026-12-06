@@ -216,3 +216,14 @@ def test_bridge_ends_at_usda(summary):
     last = summary["bridge"][-1]
     assert np.isclose(-last["snap_change"], usda["benefit_reduction_fy2029"])
     assert np.isclose(last["avg_month_households_losing"], usda["households_losing_fy2029"])
+
+
+@needs_summary
+def test_take_up_flags_cover_participants(summary):
+    t = summary["take_up_fy2029_excluding_ak_ar"]
+    # Every CPS reporter is flagged, and nobody receives SNAP without the flag.
+    assert t["reporters_flagged_share"] == 1.0
+    assert t["participants_without_flag"] == 0
+    assert 0 < t["reporters_receiving_snap_share"] < 1
+    assert 0 < t["all_flagged_caseload_share"] < 1
+    assert set(t["all_flagged_jurisdictions"]) <= set(pd.read_csv(RESULTS / "states.csv")["state"])
