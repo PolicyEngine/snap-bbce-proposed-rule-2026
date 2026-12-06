@@ -1,0 +1,4174 @@
+Regulatory Impact Analysis
+7 CFR Part 273
+
+Supplemental Nutrition Assistance Program: Reforming Categorical Eligibility
+
+
+Table of Contents
+Table of Contents...........................................................................................................................................1
+I.         Statement of Need..................................................................................................................................3
+II.        Summary of Impacts ..............................................................................................................................4
+III.            Background.....................................................................................................................................11
+      A.        History of Categorical Eligibility ...................................................................................................12
+      B.        Expansion of Categorical Eligibility...............................................................................................14
+      C.        Time Horizon of Analysis and Baseline .........................................................................................19
+      D.        Data Sources for Estimating SNAP Participation and Benefit Impacts .........................................21
+           1.       SNAP Quality Control Data .......................................................................................................21
+           2.       U.S. Census Bureau’s Survey of Income and Program Participation ........................................23
+           3.       Estimating the Value of State Agency and Participant Burden..................................................24
+IV.             Section by Section Analysis ...........................................................................................................25
+      A.        Discussion of Rule Provisions ........................................................................................................25
+      B.        SNAP Impacts of Proposed Rule....................................................................................................27
+           1.       Effect on SNAP Participants ......................................................................................................27
+           2.       Effect on Federal Spending ........................................................................................................30
+           3.       Effect on State Costs ..................................................................................................................36
+      C.        Impacts of the Proposed Rule on other Nutrition Assistance Programs.........................................37
+           1.       School Meals ..............................................................................................................................37
+           2.       Summer Electronic Benefit Transfer..........................................................................................50
+           3.       Special Supplemental Nutrition Program for Women, Infants, and Children (WIC) ................51
+V.         Distributive Impacts.............................................................................................................................54
+      A.        Subgroup Impacts ...........................................................................................................................54
+           1.       Households with Elderly ............................................................................................................56
+           2.       Households with Children ..........................................................................................................57
+           3.       Households with Earnings..........................................................................................................58
+           4.       Race and Ethnicity......................................................................................................................59
+      B.        Impacts by State..............................................................................................................................61
+VI.             Uncertainties ...................................................................................................................................62
+
+
+                                                                                  1
+  A.      Baseline...........................................................................................................................................62
+  B.      Resources ........................................................................................................................................62
+  C.      Payment Error Rates and Benefit Cost Sharing..............................................................................63
+  D.      Academic Literature .......................................................................................................................63
+VII.      Sensitivity Analysis ........................................................................................................................68
+  A. Scenario A: Greater Share of SNAP Households Exceeding Federal Resource Limit Due to
+  Underreporting Resources in the SIPP ....................................................................................................70
+  B. Scenario B: Smaller Share of SNAP Households Exceeding Federal Resource Limit Due to
+  Spending Down Resources to Continue Receiving SNAP Benefits........................................................71
+  C.      Scenario C: SNAP Benefit Baseline is Higher than Expected .......................................................71
+  D.      Scenario D: SNAP Benefit Baseline is Lower than Expected........................................................72
+VIII.     Alternatives.....................................................................................................................................72
+  A.      Ongoing and Substantial for to All Households .............................................................................72
+IX.       Appendices......................................................................................................................................76
+  Appendix A..............................................................................................................................................76
+  Appendix B ..............................................................................................................................................80
+  Appendix C ..............................................................................................................................................82
+
+
+
+
+                                                                             2
+I.      Statement of Need
+
+           Section 5(a) of the Food and Nutrition Act of 2008 provides that households in which
+
+each member receives benefits under a State program funded by Temporary Assistance for
+
+Needy Families (TANF) are categorically eligible for the Supplemental Nutrition Assistance
+
+Program (SNAP). Current SNAP regulations consider TANF benefits to include both cash
+
+assistance and non-cash or in-kind benefits or services, such as childcare, training, or other
+
+services from TANF-funded programs for a household to be categorically eligible for SNAP.
+
+Income and resource limits for non-cash TANF benefits are often higher than the statutory
+
+standards for SNAP eligibility, which allow these SNAP households to have income or resources
+
+that exceed the Federal statutory limits for SNAP. The United States Department of Agriculture
+
+(USDA or the Department) proposes limiting categorical eligibility to households that receive
+
+TANF assistance, as defined in 45 CFR 260.31, when the eligibility standards are comparable to
+
+or more restrictive than SNAP. This proposal would only allow households to be categorically
+
+eligible for SNAP if they receive TANF cash assistance or cash equivalents such as payments,
+
+vouchers, and other forms of benefits designed to meet a family’s ongoing basic needs.1 Income
+
+standards used to determine TANF assistance eligibility under this proposed rule vary by State,
+
+but they are typically lower than SNAP standards.2 Therefore, all households receiving SNAP
+
+though categorical eligibility would have income and resources within the SNAP Federal
+
+statutory limits. These revisions would ensure that SNAP benefits are targeted to needy
+
+
+
+
+1 TANF assistance also includes supportive services such as transportation and childcare provided to families who
+
+are not employed, unless excluded by 45 CFR 260.31(b).
+2 The Welfare Rules Databook: State and Territory TANF Policies as of July 2023, available at
+
+https://acf.gov/opre/report/welfare-rules-databook-state-and-territory-tanf-policies-july-2023
+
+
+                                                         3
+households that have qualified for TANF assistance while still aligning categorical eligibility's
+
+statutory purpose of simplifying program administration.
+
+
+II.     Summary of Impacts
+
+        The Department has estimated the net reduction in Federal spending on SNAP associated
+
+with this rule to be approximately $44.340 billion over the Fiscal Years (FYs) 2027 – 2031. The
+
+estimates in this analysis assume rule implementation would be phased in during FY 2028 with
+
+full SNAP impacts beginning in FY 2029. Included in the $44.430 billion net reduction in
+
+Federal spending on SNAP is an estimated reduction in Federal transfers (SNAP benefits
+
+spending) of approximately $44.649 billion over the five-year period as well as a $309.5 million
+
+increase in Federal reimbursement of State administrative costs. The Department also estimates a
+
+net reduction in State spending on SNAP to be approximately $5.243 billion over the five year
+
+period. This $5.243 billion in net State spending includes an estimated reduction in State
+
+transfers of approximately $6.172 billion (per Section 10105 of P.L. 119-21) and an increase of
+
+$928.5 million in State administrative costs (for a total of $1.238 billion in additional Federal
+
+and State administrative costs).3 The Department estimates that approximately 16.9 percent of
+
+current SNAP households (17.6 percent of participants) would no longer receive SNAP benefits
+
+because their incomes or resources exceed Federal statutory limits for SNAP. This represents
+
+more than 3.2 million households, containing 6.3 million individuals, ineligible to receive SNAP
+
+benefits when the rule is fully implemented in FY 2029. In addition, the Department estimates
+
+that households that remain eligible for SNAP and new SNAP applicants would face a burden of
+
+
+
+
+3 Effective FY 2027, the Federal government will reimburse State SNAP agencies 25 percent of their State
+
+Administrative Expenses (SAE), a shift from 50 percent reimbursement, as required by P.L. 119-21 passed on July
+4, 2025.
+
+
+                                                        4
+four additional minutes associated with the application process at initial certification and six
+
+additional minutes at recertification, at a cost of approximately $20.3 million in FY 2029 or
+
+$71.7 million over the five-year period.
+
+       The proposed rule has some procedural impact on nutrition assistance programs where
+
+SNAP participation confers eligibility in lieu of an income assessment. This is the result of
+
+chain-eligibility where higher income households who received SNAP because of BBCE had
+
+uniquely received free or subsidized benefits in other programs where they would not have been
+
+eligible except for the SNAP loophole being closed in this rule.
+
+        The programs for which we have the data to quantify the impacts are the National School
+
+Lunch Program and School Breakfast Program (collectively referred to as the School Meals
+
+programs), Summer Electronic Benefit Transfer (SEBT), and the Special Supplemental Nutrition
+
+Program for Women, Infants, and Children (WIC).
+
+       In School Year (SY) 2029, there are about 1.78 million children who would no longer be
+
+categorically eligible for free school meals due to this rule, although about 97 percent of these
+
+children would retain eligibility for free or reduced price school meals based on their household
+
+income and could certify for school meals through a different process. The Department estimates
+
+that about 1.66 million of these children would continue to receive free school meals, 93,000
+
+children would move from free to reduced price school meals, and 28,000 would no longer have
+
+access to fully subsidized meals and would pay full price for their school meals because their
+
+households are ineligible for free meals under Federal law or they do not complete an application
+
+for school meals.
+
+       As a result, Federal transfers to States are estimated to decrease by approximately $28
+
+million annually for the National School Lunch Program and by approximately $24 million
+
+
+
+
+                                                  5
+annually for the School Breakfast Program. Due to the cost of submitting standard applications
+
+and making typical income determinations through applications or direct certification with other
+
+programs, households and school districts are estimated to incur annual increase burden costs of
+
+about $700,000 and $2.0 million respectively.
+
+        In addition to school meals impacts, it is estimated that 42,000 children would no longer
+
+have access to SEBT benefits, reducing Federal transfers to States by $5.6 million annually. The
+
+full SEBT program began in 2023.
+
+        Under the proposed rule, of the approximately 6.8 million WIC participants, about 16,500
+
+would remain income eligible for WIC but would need to be certified through a different process
+
+other than automatic SNAP conferred eligibility. The additional income determinations for these
+
+participants are expected to increase WIC administrative costs by about $250,000 annually and
+
+household burden costs by about $70,000 annually. About 5,500 women, infants, and children
+
+participating in WIC have household incomes over 185 percent of the Federal Poverty
+
+Guidelines (FPG) and would no longer be eligible for WIC resulting in reduced Federal transfers
+
+of approximately $7 million annually.
+
+        The Federal and State budget and household impacts are summarized in the following
+
+tables: administrative costs and household burden are categorized as costs, and reductions in
+
+Federal and State spending on SNAP, School Meals, and WIC benefits are categorized as
+
+transfers in the accounting statement that follows.
+
+
+ Table 1: Summary of SNAP Impacts ($millions), FY 2027 - 2031*
+                                                                                                    FY 2027 -
+                                           FY 2027       FY 2028   FY 2029    FY 2030    FY 2031     FY 2031
+                                                                                                        Total
+ Impacts on Transfers (Benefit Spending)
+ Reduction in Federal Transfers                 $0       -$6,383   -$12,934   -$12,478   -$12,855    -$44,649
+   Discounted Transfer Impact
+
+
+
+
+                                                     6
+  3 percent                                         $0       -$6,017   -$11,837   -$11,086    -$11,088     -$40,028
+  7 percent                                         $0       -$5,575   -$10,558    -$9,519     -$9,165     -$34,818
+Reduction in State Transfers                        $0         -$657    -$1,336    -$2,071     -$2,108      -$6,172
+  Discounted Transfer Impact
+  3 percent                                        $0       -$619       -$1,223      -$1,840    -$1,818     -$5,500
+  7 percent                                        $0       -$574       -$1,091      -$1,580    -$1,503     -$4,747
+Total Reduction in Transfers (Federal
+                                                   $0     -$7,040 -$14,270 -$14,548 -$14,963               -$50,821
+and State)
+  Discounted Transfer Impact
+  3 percent                                        $0     -$6,636 -$13,059 -$12,926 -$12,907               -$45,528
+  7 percent                                        $0     -$6,149 -$11,649 -$11,099 -$10,668               -$39,565
+Impacts on Federal (25%) and State (75%) Administrative Costs
+State Administrative Costs –
+                                               $484.4          $0            $0           $0         $0      $484.4
+Implementation
+State Administrative Costs – Ongoing               $0       $62.7        $126.0       $126.5     $128.9      $444.1
+Federal Costs – Federal Share of State
+                                               $161.5       $20.9         $42.0        $42.2      $43.0      $309.5
+Administrative Expenses
+     Total Federal and State Costs             $645.9       $83.7        $168.0       $168.6     $171.9      $1,238
+Impacts on Participating Households
+Household Administrative Burden Costs              $0       $10.1         $20.3        $20.4      $20.8       $71.7
+Total Estimated Costs (Federal, State,
+                                               $645.9       $93.8        $188.3       $189.0     $192.7      $1,310
+and Household Costs)
+  Discounted Cost Impact**
+  3 percent                                    $598.9       $82.7        $157.8       $150.5     $145.7      $1,136
+  7 percent                                    $576.6       $76.6        $140.7       $129.2     $120.4      $1,044
+*Totals may not sum due to rounding.
+**Discounted cost impacts for each year are measured in 2025 dollars, the year this RIA was prepared
+
+
+Table 2: Summary of Child Nutrition Impacts ($millions), FY 2027 - 2031*
+                                                                                                          FY 2027 -
+                                             FY 2027         FY 2028   FY 2029    FY 2030     FY 2031      FY 2031
+                                                                                                              Total
+Impacts on Transfers (Benefit Spending)
+Reduction in Federal Transfers                      $0            $0     -$55.9     -$57.1      -$58.4      -$171.4
+  Discounted Transfer Impact
+  3 percent                                         $0            $0     -$51.2     -$50.7      -$50.4      -$152.3
+  7 percent                                         $0            $0     -$45.6     -$43.6      -$41.6      -$130.8
+Impact on State Transfers (Shifted from
+                                                    $0            $0     $14.9       $15.3       $15.6        $45.8
+Federal Spending)
+  Discounted Transfer Impact
+  3 percent                                         $0            $0     $13.6       $13.6       $13.5        $40.7
+  7 percent                                         $0            $0     $12.2       $11.7       $11.1        $35.0
+Total Reduction in Transfers (Federal
+                                                  $0.0          $0.0     -$41.0     -$41.8      -$42.8      -$125.6
+and State)
+  Discounted Transfer Impact
+  3 percent                                         $0            $0     -$37.5     -$37.1      -$36.9      -$111.6
+
+
+
+                                                         7
+   7 percent                                        $0          $0        -$33.5       -$31.9     -$30.5      -$95.9
+ Impacts on School District Administrative Burden
+ School District Administrative Costs               $0          $0          $2.0         $2.1       $2.1        $6.3
+ Impacts on Participating Households
+ Household Administrative Burden Costs              $0          $0          $0.9         $0.7       $0.7        $2.3
+ Total Estimated Costs (School District
+                                                  $0.0        $0.0          $2.9         $2.8       $2.8        $8.6
+ and Household Costs)
+   Discounted Cost Impact**
+   3 percent                                        $0          $0          $2.5         $2.2       $2.1        $6.8
+   7 percent                                        $0          $0          $2.2         $1.9       $1.7        $5.8
+ *Totals may not sum due to rounding.
+ **Discounted cost impacts for each year are measured in 2025 dollars, the year this RIA was prepared.
+
+
+ Table 3: Summary of Special Supplemental Nutrition Program for Women, Infants, and Children
+ (WIC) Impacts ($millions), FY 2027 - 2031*
+                                                                                                           FY 2027 -
+                                              FY 2027       FY 2028    FY 2029     FY 2030     FY 2031      FY 2031
+                                                                                                               Total
+ Impacts on Transfers (Benefit Spending)
+ Reduction in Federal transfers                     $0        -$3.3        -$6.7        -$6.9      -$7.0      -$23.8
+   Discounted Transfer Impact
+   3 percent                                        $0        -$3.1        -$6.1        -$6.1      -$6.0      -$21.4
+   7 percent                                        $0        -$2.9        -$5.5        -$5.3      -$5.0      -$18.6
+ Impacts on WIC Agency Administrative Costs
+ WIC Agency Administrative Costs                    $0       $0.12         $0.25       $0.25       $0.25       $0.88
+ Impacts on Participating Households
+ Household Administrative Burden                    $0       $0.03         $0.07       $0.07       $0.07       $0.24
+ Total Estimated Costs (WIC Agency
+                                                    $0       $0.15         $0.32       $0.32       $0.32       $1.12
+ and Household Costs)
+   Discounted Cost Impact**
+   3 percent                                        $0       $0.14         $0.29       $0.28       $0.27       $0.98
+   7 percent                                        $0       $0.13         $0.26       $0.24       $0.22       $0.85
+ *Totals may not sum due to rounding.
+ **Discounted cost impacts for each year are measured in 2025 dollars, the year this RIA was prepared
+
+
+
+        As required by the Office of Management and Budget’s (OMB’s) Circular A-4, in Table
+
+4 below, the Department has prepared an accounting statement showing the annualized estimates
+
+of benefits, costs, and transfers associated with the provisions of this proposed rule.
+
+
+ Table 4: Accounting Statement
+
+
+
+
+                                                        8
+                                                               Year      Discount      Period
+                                      Primary Estimate
+                                                               Dollar    Rate          Covered
+Benefits –
+Non-Quantified: Provisions to refine categorical eligibility rules are intended to ensure
+program integrity.
+Annualized
+                                                                                       FY 2027-
+Monetized          Total                                N/A      2025             --
+                                                                                         2031
+($millions/year)
+Costs –
+
+
+Monetized: State administrative costs associated with increased burden for eligibility
+certifications, one-time changes to State eligibility systems, and staff training. Additional
+administrative burden for participating households and applicants for verification requirements
+at certification and recertification.
+
+
+                                                      $248.0                    3%
+                                                                                       FY 2027-
+                        SNAP                                    2025
+                                                                                         2031
+                                                      $254.5                    7%
+
+                                                        $1.5                    3%
+                                                                                       FY 2027-
+                   Child Nutrition                              2025
+                                                                                         2031
+Annualized                                              $1.4                    7%
+Monetized
+($millions/year)
+                                                       $0.21                    3%
+                                                                                       FY 2027-
+                           WIC                                  2025
+                                                                                         2031
+                                                       $0.21                    7%
+
+                                                      $249.7                    3%     FY 2027-
+                           Total                                2025
+                                                                                         2031
+                                                      $256.1                    7%
+Transfers –
+This proposed rule would decrease the amount of benefit payments to Federal nutrition
+program participants.
+
+Annualized                                           -$8,740                    3%
+                        SNAP                                                           FY 2027-
+Monetized                                                       2025
+                       (Federal)                                                         2031
+($millions/year)                                     -$8,492                    7%
+
+
+
+
+                                                9
+                                                      -$1,201                   3%
+                                                                                       FY 2027-
+                     SNAP (State)                                2025
+                                                                                         2031
+                                                      -$1,158                   7%
+
+                                                      -$9,941                   3%
+                    SNAP (Federal                                                      FY 2027-
+                                                                 2025
+                      and State)                                                         2031
+                                                      -$9,649                   7%
+
+                                                       -$33.2                   3%
+                    Child Nutrition                                                    FY 2027-
+                                                                 2025
+                      (Federal)                                                          2031
+                                                       -$31.9                   7%
+
+                                                         $8.9                   3%
+                    Child Nutrition                                                    FY 2027-
+                                                                 2025
+                        (State)                                                          2031
+                                                         $8.5                   7%
+
+
+                    Child Nutrition                    -$24.4                   3%
+                                                                                       FY 2027-
+                     (Federal and                                2025
+                                                                                         2031
+                         State                         -$23.4                   7%
+
+                                                        -$4.7                   3%
+                                                                                       FY 2027-
+                          WIC                                    2025
+                                                                                         2031
+                                                        -$4.5                   7%
+
+                                                     -$9,9970                   3%     FY 2027-
+                          Total                                  2025
+                                                                                         2031
+                                                      -$9,677                   7%
+
+
+
+In the discussion that follows, we provide a section-by-section description of the impacts.
+
+
+
+
+                                                10
+III.      Background
+
+          SNAP provides nutrition assistance to eligible, low-income households who apply for
+
+participation and meet nationwide income and resource standards created by Congress.4 The
+
+Food Stamp Act of 1977 (Pub. L. 93-86) established eligibility for SNAP, then known as food
+
+stamps, based on household income and resources. The Omnibus Reconciliation Act of 1982
+
+(Pub. L. 97-759) revised those income eligibility standards to create the Federal standards SNAP
+
+uses today. Currently, the Food and Nutrition Act of 2008 (the Act) requires that households
+
+without elderly or disabled members have a monthly gross income equal to or lower than 130
+
+percent of the FPG and a net income equal to or lower than 100 percent of the FPG. Households
+
+with an elderly or disabled member need only meet the net income limit. The Act also specifies
+
+SNAP resource limits for SNAP households.
+
+       Through broad based categorical eligibility (BBCE), households in which each member
+
+receives benefits under a State program funded by TANF are eligible for SNAP if the household
+
+meets the financial requirements for the TANF- funded benefit or service, which are often less
+
+strict than the Federal SNAP requirements. Categorically eligible households must still meet
+
+
+
+
+4 The terminology used in the Food and Nutrition Act of 2008 (the Act) differs somewhat from that used in SNAP
+
+regulations. While the Act uses both the terms “resources” and “assets,” SNAP regulations typically use the term
+“resources.”
+
+
+
+                                                        11
+SNAP nonfinancial criteria and have a net income low enough to qualify for a positive SNAP
+
+benefit.5
+
+
+    A. History of Categorical Eligibility
+         To simplify the eligibility determination process for households that qualify for a variety
+
+of benefit programs in addition to SNAP, the Food Security Act of 1985 (Pub. L. 99-198)
+
+amended Section 5(a) of the Act to create a categorical eligibility pilot project which eliminated
+
+the need for State workers to repeat an eligibility determination for SNAP if a household had
+
+already been determined eligible for another means-tested assistance program with financial
+
+criteria equal to or more restrictive than SNAP. The Food Security Act of 1985 temporarily
+
+provided categorical eligibility for households in which all members received Supplemental
+
+Security Income (SSI) benefits or cash benefits from the Aid to Families with Dependent
+
+Children (AFDC) program, the predecessor to TANF.
+
+
+         The Hunger Prevention Act of 1988 (Pub. L. 100-435) made traditional categorical
+
+eligibility permanent. In describing the purpose of categorical eligibility, the Senate report on the
+
+Hunger Prevention Act of 1988 noted that “relying on eligibility determinations made under
+
+other programs can greatly reduce the paperwork burden on both applicants and eligibility
+
+workers while assuring that food stamps go only to very needy individuals.”6
+
+
+
+
+5 In accordance with Sec. 8(a) of the Food and Nutrition Act and regulations at § 273.10(e)(2)(ii)(C), all one- or two-
+
+person SNAP households receive at least a minimum benefit ($23 in FY 2025); larger households must have net
+income low enough to qualify for a positive SNAP benefit regardless of whether the household is eligible through
+Federal rules or categorical eligibility.
+6 Senate report 100-397; June 23, 1988
+
+
+
+
+                                                         12
+        At the time that Congress created categorical eligibility, AFDC and SNAP had similar
+
+eligibility requirements and served a similar population. AFDC provided cash assistance to
+
+needy families with children. While States had flexibility under AFDC to define need, set benefit
+
+levels, and establish resource limits, the income and resource limits had to fall within Federal
+
+limitations which in most cases aligned with or were lower than those of SNAP.7 Almost all
+
+AFDC families were income-eligible for SNAP, and about 85 percent of AFDC families also
+
+received SNAP.8 Therefore, Congress authorized categorical eligibility permanently based on
+
+similarities between the programs at the time.
+
+        The close alignment between the programs began to shift with the passage of the Personal
+
+Responsibility and Work Opportunity Reconciliation Act of 1996 (PRWORA). PRWORA
+
+replaced AFDC with the TANF block grant program, which transitioned the program from
+
+primarily cash assistance to cash assistance and other non-cash services.9 States gained
+
+significant control over TANF eligibility criteria and the Federal parameters for income and
+
+resource limits under AFDC were eliminated. While States continued to offer cash assistance,
+
+many began to use TANF funds on non-cash benefits, such as programs and benefits without the
+
+income and resource limits that had defined AFDC. TANF allows States to fund a wide range of
+
+
+
+7 Federal law specified that families with more than $1,000 in countable resources were ineligible for AFDC. See 42
+
+U.S.C. 602(a)(7)(B) (1985). In addition, while no Federal income limit was established under AFDC, the income of
+eligible AFDC families could not exceed 185 percent of the State-defined standard of need. See 42 U.S.C.
+602(a)(18) (1981) The provision was implemented through federal regulation at 45 C.F.R. § 233.20(a)(3)(xiii)(C)
+(1984), which required states to deny AFDC assistance to families whose gross income exceeded 185 percent of the
+state’s need standard.
+8 https://www.govinfo.gov/content/pkg/GPO-CPRT-105WPRT37945/pdf/GPO-CPRT-105WPRT37945-2-7.pdf
+9 States must use TANF funding to provide income support and services designed to accomplish the program’s four
+
+broad purposes. The four purposes of TANF are to: (1) Provide assistance to needy families so that children may be
+cared for in their own homes or in the homes of relatives; (2) End the dependence of needy parents on government
+benefits by promoting job preparation, work, and marriage; (3) Prevent and reduce the incidence of out-of-wedlock
+pregnancies and establish annual numerical goals for preventing and reducing the incidence of these pregnancies;
+and (4) Encourage the formation and maintenance of two-parent families. 42 U.S.C. 601(a); 45 CFR 260.20.
+
+
+                                                        13
+services including childcare, work, education and training activities, pre-K and Head Start,
+
+nonrecurrent, short-term benefits, child welfare services, and a variety of other family support
+
+services.10 Resource limits for TANF benefits are set by States, and not federally required, for
+
+TANF-funded benefits, and States’ income criteria for non-cash assistance vary greatly and can
+
+sometimes far exceed SNAP limits.
+
+    With the change from AFDC to TANF, many State TANF programs—with a wide range of
+
+eligibility criteria—now confer categorical eligibility for SNAP. Expanded categorical eligibility
+
+(commonly referred to as “broad based categorical eligibility” or BBCE) has enabled States to
+
+use non-cash TANF program eligibility criteria that exceed the SNAP income and resource
+
+statutory limits to confer eligibility to SNAP. Current regulations at 7 CFR 273.2(j)(2)(i)(C) and
+
+(j)(2)(ii)(B) give States the option to allow certain11 non-cash or in-kind benefits or services to
+
+confer categorical eligibility only if they have a gross monthly income at or below 200 percent of
+
+FPG. As mentioned, the TANF program also has no federally-required resource limit for
+
+benefits, and most BBCE States do not impose a resource limit to confer categorical eligibility
+
+for SNAP.
+
+
+    B. Expansion of Categorical Eligibility
+         Beginning in 2009, the Department proactively encouraged States to implement BBCE
+
+policies in order to increase SNAP participation and reduce State administrative burdens.12 States
+
+were encouraged specifically by USDA to use TANF benefits of nominal value, such as “an
+
+
+
+10 HHS, “TANF and MOE Spending and Transfers by Activity, FY 2023 Charts”. September 2024.
+
+https://acf.gov/sites/default/files/documents/ofa/fy2023_tanf_moe_national_data_pie_chart.pdf.
+11 That is, non-cash or in-kind benefits or services from a program that is less than 50 percent funded with TANF or
+
+State MOE money and is designed to further TANF purposes three and four.
+12 “Improving Access to SNAP through Broad-Based Categorical Eligibility,” September 30, 2009,
+
+https://www.fna.usda.gov/snap/eligibility/BBCE-improving-access; “Categorical Eligibility Questions and
+Answers,” November 20, 2009, December 15, 2009, and January 26, 2010,
+https://www.fna.usda.gov/snap/eligibility/BBCE-questions-answers
+
+
+                                                         14
+informational pamphlet or an 800-number to call to locate TANF-funded services,” as the
+
+“benefit” to confer categorical eligibility with the explicit stated goal to “increase program
+
+participation.”13 Over time, BBCE has resulted in varying SNAP eligibility criteria across States.
+
+Many States now use income and resource limits for their non-cash TANF benefits that are
+
+higher than the statutory standards for SNAP eligibility, with most BBCE States not using any
+
+resource limit.14 As of December 2025, forty-six States use BBCE to expand categorical
+
+eligibility to households that receive non-cash TANF benefits of nominal value.15 Of those,
+
+thirty-seven States have gross income limits higher than the SNAP gross income limit,16 and
+
+forty-one States have no resource limit for non-cash TANF benefits that confer SNAP eligibility
+
+through BBCE. As a result, certain households receiving a TANF benefit may be deemed
+
+categorically eligible for SNAP without having met the SNAP income and resource eligibility
+
+criteria. This wide variation in eligibility criteria across States undermines the nationwide
+
+standard income and resource criteria established in the Act. The expansion of SNAP eligibility
+
+under BBCE policies may threaten the integrity of the program by eroding public trust that
+
+SNAP benefits are available only to those who meet the eligibility limits set in law.
+
+
+     The household types most likely to benefit from BBCE include:
+
+
+     •     Households with countable resources above the SNAP limits, who would not be eligible
+
+           under regular SNAP rules.
+
+
+13 Ibid.
+14 The chart indicating which States have BBCE notes the TANF/MOE program benefit that confers categorical
+
+eligibility in each State, based on the information reported by State agencies to FNA. The gross income and resource
+limits listed in the chart are the limits that States have reported to FNA for their conferring programs:
+https://www.fna.usda.gov/snap/broad-based-categorical-eligibility.
+15 USDA. “Broad-Based Categorical Eligibility (BBCE). Updated December 2025. Accessed Dec. 10, 2025.
+
+https://www.fna.usda.gov/snap/broad-based-categorical-eligibility.
+16 One State—Arkansas—has two different TANF benefits that confer BBCE: one for households with an elderly or
+
+disabled member, which has a gross income limit above 165 percent FPG, and one for households with no elderly or
+disabled members, which has a gross income limit of 130 percent FPG.
+
+
+                                                        15
+    •    Households without an elderly/disabled member whose gross incomes exceed the Federal
+
+         gross income limit, but who have extremely high expenses for things like shelter or
+
+         childcare. SNAP rules provide deductions for dependent care and excess shelter
+
+         expenses; these deductions reduce such households’ net incomes enough to qualify for a
+
+         positive SNAP benefit. Under regular SNAP rules, these households would not be
+
+         eligible.17
+
+    •    One- and two-person households with incomes above the net income limit. These
+
+         households would not be eligible under regular SNAP rules but receive the minimum
+
+         benefit ($23 per month in FY 2025) if eligible through BBCE.
+
+    Federal audits have also raised concerns about BBCE’s implications for the integrity of the
+
+SNAP eligibility determination process. A 2012 Government Accountability Office (GAO)
+
+report exposed weaknesses of categorical eligibility policies, describing them as having “a
+
+potentially negative effect on SNAP program integrity” and suggested that BBCE may contribute
+
+to more payment errors.18 In particular, there were payment errors for 17.2 percent of SNAP
+
+households eligible under BBCE that had incomes over the Federal limits in Fiscal Year (FY)
+
+2010, compared to just 6.7 percent of other SNAP households. Findings from a 2015 USDA
+
+Office of Inspector General (OIG) audit identified similar vulnerabilities with BBCE. The audit
+
+took issue with the way BBCE essentially deferred SNAP eligibility determinations to TANF
+
+and seemed to solidify the perception of those outside of SNAP that BBCE lacks rigor. 19
+
+
+
+
+17 Unless they contain an elderly and/or disabled individual, as those households do not face a gross income test
+
+under Federal SNAP rules.
+18 Government Accountability Office. “Supplemental Nutrition Assistance Program: Improved Oversight of State
+
+Eligibility Expansions Needed,” July 2012, Available at: https://www.gao.gov/products/gao-12-670. SNAP payment
+errors are the percentage of SNAP benefits paid in error, including both underpayments and overpayments.
+19 Office of the Inspector General. September 2015, “FNS Quality Control Process for SNAP Error Rate.”
+
+https://www.oversight.gov/reports/audit/fns-quality-control-process-snap-error-rate
+
+
+                                                         16
+Together, these findings demonstrate a policy out of sync with the directive of Congress to
+
+ensure that SNAP benefits are reserved for the most vulnerable households.
+
+
+    The Department is also strongly committed to responsible stewardship of taxpayer dollars
+
+and ensuring SNAP benefits are targeted to needy households. In contrast, many State BBCE
+
+policies expand SNAP to households who may not otherwise qualify under the SNAP income
+
+and resource limits established in law, adding unnecessary program costs. As more States
+
+implemented BBCE, there was a rise in the share of households exceeding the income and/or
+
+resource limits. In FY 2010, only about four percent of participants were in households with
+
+income and/or resources exceeding the Federal limits, 20 indicating that they were only eligible
+
+due to BBCE. The share doubled to eight percent by FY 201321 and remained relatively constant
+
+reaching a peak of 10 percent in FY 2018.22 More recent 2019 U.S. Census Bureau data suggests
+
+that the proportion of participating households exceeding the resource limit has grown
+
+substantially since that time. The Department estimates that in FY 2024, 16.9 percent of
+
+households (3.7 million households containing 7.4 million individuals) exceeded the Federal
+
+SNAP income and/or resource limits and are receiving SNAP benefits only due to expanded
+
+categorical eligibility policies. This represents nearly $14.619 billion to households whose
+
+incomes and/or resources exceeded SNAP limits in 2024.23
+
+
+
+
+20 Food and Nutrition Service. “Supplemental Nutrition Assistance Program Participation Rates: Fiscal Year 2010,”
+
+p. 43: https://fna-prod.azureedge.us/sites/default/files/Trends2010.pdf.
+21 Food and Nutrition Service. “Supplemental Nutrition Assistance Program Participation Rates: Fiscal Year 2013,”
+
+p. 77: https://fna-prod.azureedge.us/sites/default/files/ops/Trends2010-2013.pdf
+22 Food and Nutrition Service. “Supplemental Nutrition Assistance Program Participation Rates: Fiscal Year 2013,”
+
+p. 54: https://fna-prod.azureedge.us/sites/default/files/resource-files/Trends2016-2018.pdf
+23 The Department determined the percentages using FY 2019 and FY 2023 SNAP Quality Control Data
+
+supplemented with Census data. See Section III.C Data Sources for Estimating SNAP Participation and Benefit
+Impacts. The Department then calculated the values by applying the percentages to FY 2024 State-reported
+administrative data available, the latest complete FY of State-reported administrative data.
+
+
+                                                       17
+    BBCE households, like other SNAP households, with three members or more must have net
+
+incomes low enough to receive a SNAP benefit. The SNAP benefit is calculated after eligibility
+
+is established, so some households determined eligible for SNAP through BBCE may receive
+
+zero SNAP benefits. However, all SNAP-eligible households with one or two members get at
+
+least the minimum SNAP benefit regardless of their income or deductions. 24 The Department
+
+estimates that more than 840,000 one- and two-person households received the minimum SNAP
+
+benefit in 2024 only because they were determined to be categorically eligible for SNAP through
+
+BBCE. Most of these households (94 percent) would have been ineligible for SNAP under the
+
+SNAP income and resource limits and thus receive no SNAP benefit in the absence of BBCE.
+
+This represents nearly $214 million to households whose incomes or resources exceeded SNAP’s
+
+statutory limits in 2024. This spending does not align with Congress’ intent or the Secretary’s
+
+guiding principle to support policy options that protect both truly needy recipients and the
+
+American taxpayer.25
+
+
+        A rule change is necessary to avoid the continuation of SNAP regulations that allow a
+
+categorical eligibility policy that adds unnecessary program expenses by expanding SNAP to
+
+households without demonstrated needs, and a policy that reaches far beyond the congressional
+
+intent to simplify eligibility determinations for needy households. Therefore, the Department
+
+proposes aligning categorical eligibility more closely to the policy originally implemented in
+
+1985 based on federal law, under which categorical eligibility was conferred only to those
+
+households receiving meaningful assistance from programs with financial criteria equal to or
+
+
+
+
+24 As mentioned elsewhere, all one- or two-person SNAP households receive at least a minimum benefit, which is 8
+
+percent of the maximum allotment for a household of one, rounded to the nearest whole dollar ($25 in FY 2025)
+25 Secretary Brook L. Rollins, “Secretary Rollins’ Vision for the Department’s 16 Nutrition Programs,” February 13,
+
+2025, https://www.fna.usda.gov/rollins-statement-nutrition-programs.
+
+
+                                                        18
+more restrictive than SNAP. Specifically, the proposed rule would revise regulations at 7 CFR
+
+273.2(j)(2) to align categorical eligibility with the definition of TANF assistance in 45 CFR
+
+260.31(a).26 This proposed change would limit categorical eligibility through TANF to those
+
+households receiving TANF assistance, rather than the non-cash or in-kind services from TANF-
+
+funded programs that also confer categorical eligibility through BBCE. Under 45 CFR 260.31(a),
+
+TANF assistance includes cash, payments, vouchers, and other forms of benefits designed to
+
+meet a family's ongoing basic needs, as well as certain supportive services such as transportation
+
+and childcare provided to families who are unemployed. These TANF assistance programs also
+
+have robust eligibility determinations that thoroughly reviews household income and resources.
+
+Income standards used to determine TANF assistance eligibility vary by State but are typically
+
+lower than SNAP standards.27 Aligning SNAP categorical eligibility with TANF assistance
+
+would provide more uniform SNAP eligibility requirements across the country, in addition to
+
+ensuring that only those in need receive SNAP benefits through a simplified application process.
+
+
+    C. Time Horizon of Analysis and Baseline
+         This RIA uses FYs 2027 – 2031 as the time horizon to measure the impacts of this rule.
+
+The Department chose a five-year timeframe because it captures the full direct impacts of the
+
+proposed rule’s SNAP provisions on SNAP households and SNAP State agencies. We also
+
+include the immediate impacts on other FNA programs, such as school meals and WIC, that
+
+occur within the 5-year time horizon. Downstream effects, or indirect impacts, on other
+
+programs, such as school districts’ use of special provisions for school meals or U.S. Department
+
+
+26 Regulations at 45 CFR 260.31 provide that TANF assistance includes cash, payments, vouchers, and other forms
+
+of benefits designed to meet a family's ongoing basic needs (i.e., for food, clothing, shelter, utilities, household
+goods, personal care items, and general incidental expenses). Supportive services such as transportation and
+childcare provided to families who are not employed are also considered TANF assistance, unless excluded by 45
+CFR 260.31(b).
+27 The Welfare Rules Databook: State and Territory TANF Policies as of July 2023, available at
+
+https://acf.gov/opre/report/welfare-rules-databook-state-and-territory-tanf-policies-july-2023
+
+
+                                                          19
+of Health and Human Service (HHS) programs are uncertain, and any quantitative impacts would
+
+be speculative. States would implement this rule in FY 2028 as households certify or recertify for
+
+SNAP and full impacts would begin in FY 2029. One-time implementation costs, such as
+
+systems changes, would be incurred before implementation, in FY 2027.
+
+    Our baseline for measuring the costs, benefits, and transfers associated with this proposed
+
+rule is based on the Department’s SNAP participation and benefit estimates for FYs 2027 –2031
+
+from the Midsession Review of the FY 2026 President’s Budget, shown in Table 5 below.28 The
+
+Midsession Review baseline reflects all estimated impacts from changes that affect SNAP
+
+participation and benefits in the One Big Beautiful Bill Act of 2025 (OBBB) (P.L. 119-21). Due
+
+to changes in Section 10105 of the OBBB, beginning in FY 2028 some State agencies may pay a
+
+portion of the cost of SNAP benefits based on their payment error rate. Based on the most
+
+recently available payment error rates (FY 2023), estimated State benefit match estimates in
+
+aggregate are shown in in the table below. Because these estimated costs would be incurred by
+
+State agencies, they are not included in the SNAP baseline which is a projection of Federal
+
+expenditures.
+
+Table 5. Baseline for SNAP Estimates
+
+                                          FY 2027     FY 2028     FY 2029        FY 2030       FY 2031
+ SNAP Baseline
+  Participating Individuals (000s)           37,186     36,531      35,887         35,250        35,155
+  Participating Households (000s)            19,807     19,458      19,115         18,776        18,725
+  Federal Benefits ($millions)             $88,514     $82,362     $83,446        $80,500       $82,933
+  State Benefits ($millions)                     $0     $8,473      $8,620        $13,361       $13,600
+ Source: Midsession Review of the FY 2026 President’s Budget estimates for participating individuals,
+ participating households, and Federal Benefits.
+
+
+
+
+28 Each year as part of the process of developing the President’s Budget and its Midsession Review, the Department
+
+produces estimates of expected SNAP participation and benefit spending over a ten-year period. Estimates in the
+RIA are based on internal estimates used when developing the Midsession Review of the FY 2026 President’s
+Budget.
+
+
+                                                        20
+    D. Data Sources for Estimating SNAP Participation and Benefit Impacts
+    Multiple data sources were used to estimate how the provisions in the proposed rule would
+
+affect SNAP participants, State agencies, and the Federal Government. To estimate the impacts
+
+of the proposed rule’s provisions, the proportion of SNAP participants likely to be affected by
+
+each provision was derived from the following data sources. These data sources were used to
+
+produce ratios that were then applied to the appropriate baseline estimates for SNAP spending
+
+and participation to produce estimates of changes in participation and benefit spending (in
+
+nominal dollars) for future years.
+
+
+    1. SNAP Quality Control Data
+       The estimates of participation and benefits received by households affected by this
+
+proposed rule are primarily based on SNAP Quality Control (QC) data from FY 2019 and FY
+
+2023, and the baselines included in Table 5. At the time of analysis, FY 2023 is the most recent
+
+period for which the Department has a weighted QC dataset for analytic purposes that includes
+
+all 53 States that administer SNAP.29 SNAP QC data are collected annually as part of the
+
+ongoing effort to determine the accuracy of SNAP certification actions.30 Data are collected for a
+
+sample of SNAP households that is statistically representative at both the national and state
+
+levels. The FY 2019 QC dataset includes data from 43,258 households and FY 2023 QC dataset
+
+includes data from 43,776 households. Both datasets are weighted to be representative of the
+
+SNAP caseload during that fiscal year nationally and in each State.
+
+    Based on the FY 2019 SNAP QC data, 93 percent of all SNAP households were considered
+
+categorically eligible for SNAP – 23 percent received TANF “assistance” (i.e., cash benefits) or
+
+
+
+29 All 50 States, the District of Columbia, Guam, and the U.S. Virgin Islands administer SNAP. For simplicity, we
+
+refer these 53 areas as 53 States throughout the RIA.
+30 Detailed information on the QC review process, including sampling requirements and procedures for conducting
+
+QC reviews, can be found on the FNA website at: http://www.fna.usda.gov/snap/quality-control.
+
+
+                                                        21
+another program that confers categorical eligibility and 70 percent were categorically eligible
+
+due to receipt of a non-cash TANF benefit.31 For FY 2023, the SNAP QC data show that 96
+
+percent of all SNAP households were considered categorically eligible for SNAP, with 22
+
+percent that received TANF “assistance” or another program that confers categorical eligibility
+
+and 74 percent categorically eligible due to receipt of a non-cash TANF benefit.32 To estimate
+
+the rule’s impacts, the Department first determined how many of those categorically eligible due
+
+to a non-cash benefit have incomes or resources above the Federal limits. These households
+
+would not be eligible for SNAP without BBCE.
+
+        To identify households with incomes too high to qualify for SNAP benefits under the
+
+rule, the Department used pre-pandemic FY 2019 SNAP QC data to determine the percentage of
+
+households in States with BBCE policies who have incomes above the applicable Federal gross
+
+and/or net limits.33 The Department used pre-pandemic FY 2019 SNAP QC data to estimate the
+
+percentage of households with income above the Federal limit due to the implementation of
+
+pandemic-related emergency allotments from FY 2020 through FY 202334 which gave all
+
+participating households the maximum allotment for their household size. The higher SNAP
+
+benefits levels likely influenced higher income households that would normally receive a low
+
+benefit or the minimum benefit to participate at higher levels than usual, thereby increasing the
+
+portion of households who would be made ineligible by this proposed rule. Therefore, FY 2019
+
+
+
+
+31 See Table B.12, Characteristics of Supplemental Nutrition Assistance Program Households: Fiscal Year 2019.
+
+Available online: https://fna-prod.azureedge.us/sites/default/files/resource-files/Characteristics2019.pdf
+32 See Table B.12, Characteristics of Supplemental Nutrition Assistance Program Households: Fiscal Year 2023.
+
+Available online: https://fna-prod.azureedge.us/sites/default/files/resource-files/snap-FY23-Characteristics-
+Report.pdf
+33 Households with elderly and/or disabled member only need to meet the net income limit. These households are
+
+not subject to the gross income limit.
+34 FY 2023 is the most recent year of SNAP QC data and the last year that States could implement EA or pandemic
+
+related waivers.
+
+
+                                                       22
+data was used to estimate the share of households that would be income ineligible for SNAP
+
+under the proposed rule.
+
+
+    2. U.S. Census Bureau’s Survey of Income and Program Participation
+    The process for identifying income-eligible households with resources above the Federal
+
+limits was more complex. Because the SNAP QC review form only collects information
+
+necessary for eligibility determination – and not all States require a resource test for eligibility
+
+determination under BBCE policies – only States that have not eliminated the resource test
+
+through BBCE have data on household resources in the QC datafile. Hence the Department was
+
+unable to use the QC data to estimate the percentage of individuals in households with resources
+
+that exceed Federal limits. Rather, the Department based its estimates on data from the U.S.
+
+Census Bureau’s Survey of Income and Program Participation (SIPP) for December 2019 - (the
+
+most recent data available in USDA’s microsimulation model) in an algorithm used to estimate
+
+SNAP households’ resources.
+
+    The SIPP contains information on household resource holdings.35 This data was used to
+
+identify households in States with BBCE that were income-eligible for and participating in
+
+SNAP, but whose resource holdings were above the Federal SNAP resource limit. Based on the
+
+characteristics of the identified households, an algorithm was used to predict the probability that
+
+income-eligible households in the FY 2023 QC data would exceed the Federal resource limit.
+
+This is the same process used to derive annual estimates of SNAP participation rates.36 FY 2023
+
+SNAP QC, the most recent year of QC data available, was used because pandemic-era anomalies
+
+were less of a concern for resource estimation. The Department also used this algorithm to
+
+
+
+35 While the SIPP collects resource data through a topical module, resource information is imputed for some
+
+households. More information about the SIPP can be found here: https://www.census.gov/sipp/
+36 For more information, see https://www.fna.usda.gov/research/snap/national-participation-rates.
+
+
+
+
+                                                        23
+determine the share of SNAP benefits belonging to these SNAP households with income or
+
+resources that exceed the Federal limits.
+
+
+    3. Estimating the Value of State Agency and Participant Burden
+       Cost estimates in this RIA account for increased burden for State agencies, the Federal
+
+Government, and SNAP participants. The labor rates presented below are inflated for estimates
+
+of burden costs in future years using CPI-W projections from OMB’s Midsession Review of the
+
+FY 2026 President’s Budget Economic Assumptions. Hourly labor rates used to monetize burden
+
+hours in this analysis align with those presented in the proposed rule’s burden table before
+
+inflation:
+
+    •   State SNAP agency eligibility worker: FY 2029 fully-loaded labor rate is $34.98 This is
+
+        based on BLS May 2024 estimates of the median hourly wage rate for occupation code
+
+        43-4061, Eligibility Interviewers, Government Programs ($23.49) for State Government,
+
+        excluding Schools and Hospitals (Occupational Employment and Wage Statistics
+
+        Designation),37 multiplied by 1.33 to represent fully-loaded wages and inflated to FY
+
+        2029 dollars. We use FY 2029 dollars for this rate because it is used to estimate costs for
+
+        State agency eligibility workers to verify resources when the rule is fully implemented,
+
+        which would be in FY 2029.
+
+    •   State SNAP agency IT staff: FY 202738 fully-loaded labor rate is $87.47. This is based on
+
+        BLS May 2024 estimates of the median hourly wage rate for occupation code 11-3021,
+
+        Computer and Information Systems Managers ($61.40) multiplied by 1.33 to represent
+
+
+
+37 The wages for State Government, excluding Schools and Hospitals (Occupational Employment and Wage
+
+Statistics Designation) can be found at https://www.bls.gov/oes/2024/may/oessrci.htm towards the bottom of the
+page, linked as State Government, excluding Schools and Hospitals (OEWS Designation). We use wages from this
+table for all labor expected to be completed by State agency workers.
+38 Although the rule is expected to be fully implemented in FY 2029, State agencies are expected to implement
+
+system changes in FY 2027.
+
+
+                                                      24
+          fully-loaded wages and inflated to FY 2027 dollars. We use FY 2027 dollars for this rate
+
+          because costs to modify State eligibility systems would occur before the rule is fully
+
+          implemented in FY 2029.
+
+      •   SNAP participants: The baseline labor rate is $25.71 in FY 2029. This is based on the
+
+          Current Population Survey (CPS) FY 2024 median weekly wage for full-time and salary
+
+          workers, ages 16 and up ($1,148/week, divided by 40 hours to produce an hourly rate of
+
+          $28.69). Because the burden on SNAP participants reflects activities, like completing
+
+          SNAP forms, that occur outside of an employment setting, the hourly rate derived from
+
+          the weekly wage is discounted by 20 percent to remove the value of taxes and other
+
+          work-related costs, resulting in $22.96 for FY 2024, and then inflated to FY 2029 dollars
+
+          for this RIA. As with the State eligibility worker rate, we use FY 2029 dollars for this
+
+          rate because the rule is expected to be fully implemented in that year.
+
+
+IV.       Section by Section Analysis
+
+      A. Discussion of Rule Provisions
+      The proposed rule changes the SNAP categorical eligibility regulations at 7 CFR 273.2(j)(2)
+
+by limiting the TANF benefits that can be used to confer categorical eligibility to only TANF
+
+assistance, defined at 45 CFR 260.31(a), from a program with financial criteria equal to or more
+
+restrictive than SNAP. To conform with this change, the proposed rule also eliminates the use of
+
+“non-cash or in-kind benefits or services” from a non-assistance39 TANF-funded program to
+
+
+
+
+39 The U.S. Department of Health and Human Services (HHS) uses the term “non-assistance” to refer to the variety
+
+of non-cash TANF-funded services, as described at 45 CFR 260.31(b), which includes the types of benefits used in
+BBCE policies. Current SNAP regulations refer to these TANF “non-assistance” benefits as “non-cash or in-kind
+benefits or services.”
+
+
+                                                       25
+confer categorical eligibility for SNAP. Finally, the Department proposes several conforming
+
+amendments.
+
+    The vast majority of TANF assistance, as that term is defined in 45 CFR 260.31, is cash or
+
+cash equivalents, intended to meet families’ basic needs. USDA understands from the U.S.
+
+Department of Health and Human Services (HHS) that TANF assistance also includes some non-
+
+cash supportive services, such as transportation and childcare for unemployed families, but that
+
+these supportive services largely go to families who are also receiving cash assistance and
+
+include similar eligibility requirements. Aligning the terminology in SNAP regulations with that
+
+used in TANF regulations promotes consistency between the programs. Additionally, such a
+
+change would close the loophole that has allowed a wide array of TANF non-assistance benefits
+
+without a robust eligibility determination process to confer categorical eligibility for SNAP.
+
+With this change, households must meet the SNAP Federal income and resource limits to be
+
+eligible for SNAP benefits through categorical eligibility and can no longer have eligibility
+
+conferred through non-cash assistance programs with eligibility thresholds that exceed SNAP’s
+
+limits.
+
+
+    Current regulations throughout 7 CFR 273.2(j) apply categorical eligibility for SNAP to
+
+households in which all members receive or are “authorized to receive” specified TANF, SSI, or
+
+general assistance (GA) benefits. In this rule, the Department also proposes removing the
+
+“authorized to receive” language at 7 CFR 273.2(j)(2)(i)(A), (B), and (C); 273.2(j)(iv); and
+
+273.8(e)(17). However, the Department does not have the data that allows it to quantify the
+
+effects of removing this language from regulations.
+
+
+
+
+                                                26
+    B. SNAP Impacts of Proposed Rule
+    1. Effect on SNAP Participants
+    The overall impact of changes to expanded categorical eligibility would result in fewer
+
+households being categorically eligible for SNAP; these households (74 percent of the total
+
+caseload) 40 would no longer be certified for SNAP using BBCE procedures and would be
+
+subject to the SNAP income and resource tests found in Federal law. Once the rule is fully
+
+implemented in FY 2029,41 the Department estimates that approximately 16.9 percent of
+
+participating households (more than 3.2 million households containing 6.3 million individuals in
+
+FY 2029) would no longer receive SNAP benefits because their incomes and/or resources exceed
+
+Federal SNAP limits. In FY 2029, the Department estimates that reduction in caseload represents
+
+a 15.5 percent reduction in total annual SNAP benefits spending (transfers), or about $14.270
+
+billion. Over the five-year period FY 2027 to FY 2031, the Department estimates Federal and
+
+State transfers to decrease by a total of $50.821 billion because of the proposed rule. See Table 6
+
+below.
+
+
+Table 6: SNAP Impacts, FY 2027-2031
+
+
+ Total No Longer Eligible for                                                                                  5-Year
+                                          FY 2027       FY 2028      FY 2029      FY 2030       FY 2031
+ SNAP (millions)                                                                                               Impact
+      Participants                                0           -3.2        -6.3         -6.2          -6.2
+     Households                                   0           -1.6        -3.2         -3.2          -3.2
+ Total Federal and State Benefit
+ Savings ($millions)
+                                                 $0     -$7,040      -$14,270     -$14,548     -$14,963     -$50,821
+
+
+
+
+40 See Table B.12, Characteristics of Supplemental Nutrition Assistance Program Households: Fiscal Year 2023.
+
+Available online: https://fna-prod.azureedge.us/sites/default/files/resource-files/snap-FY23-Characteristics-
+Report.pdf
+41 The Department assumes that the new eligibility criteria would be implemented at a household’s initial
+
+certification or at recertification. Thus, implementation would be phased in FY 2028 due to certification cycles and
+fully implemented beginning FY 2029 for the entire SNAP caseload.
+
+
+                                                         27
+Exceeding the Federal SNAP Income Limits
+       The Department estimates that 5.4 percent of SNAP households (1.0 million households
+
+containing 1.7 million individuals in FY 2029) would exceed the applicable Federal gross and/or
+
+net income limits and would no longer receive SNAP benefits under this proposed rule.
+
+Categorically eligible households that exceed the Federal income limits receive lower than
+
+average monthly SNAP benefits due to their higher household incomes. For example, in the FY
+
+2023 QC data, these households that would no longer receive SNAP benefits receive $110 per
+
+household, or $59 per person, compared to $332 per household, or $177 per person, for the
+
+average SNAP household and participant. These households receive approximately 1.2 percent
+
+of total SNAP benefits totaling $1.105 billion in FY 2029 and $3.935 billion over the five-year
+
+period FY 2027 to FY 2031.
+
+
+Exceeding the Federal SNAP Resource Limit
+       The Department estimates that 11.5 percent of SNAP households (2.2 million households
+
+containing 4.6 million individuals in FY 2029) are income eligible but would exceed the Federal
+
+resource limit and would no longer receive SNAP benefits under this proposed rule. In the FY
+
+2023 QC data, these households receive an average monthly benefit of $411, or $219 per person,
+
+higher than the average SNAP household benefit of $332 per household or $177 per person.42
+
+These households receive approximately 14.3 percent of total SNAP benefits totaling $13.165
+
+billion in FY 2029 and $46.886 billion over the five-year period FY 2027 to FY 2031.
+
+
+ Table 7. Percent Exceeding Federal SNAP Income Limit, Resource Limit, or Both*
+           Participants                  Households                       Benefits
+  Income Resource         Both    Income Resource      Both     Income Resource        Both
+     4.7%  12.9%          17.6%      5.4%  11.5%       16.9%       1.2%  14.3%         15.5%
+
+
+
+42 Ibid.
+
+
+
+
+                                               28
+ * To avoid double-counting, the percentage exceeding both the income and resource limits are only included
+ in the total for those exceeding the income limits.
+ Data Sources: FY 2019 and FY 2023 SNAP QC data supplemented with the Census Bureau's SIPP data for
+ December 2019.
+
+
+Household Administrative Burden
+      Applicants and participating households in States that currently have BBCE policies
+
+would face additional administrative burden related to verification of resources at initial
+
+application and recertification. This additional burden is expected to cost applicants and
+
+participating households approximately $20.3 million in FY 2029.43 To estimate household
+
+burden associated with this rule, the Department first determined the number of applications and
+
+recertifications processed in FY 2024, the most recent year for which this information is
+
+available. There were a total of 23.6 million applications (approvals and denials) and 13.3
+
+million recertifications (approvals and denials) processed that year.44 The Department assumes
+
+that 74 percent of SNAP households are currently categorically eligible through receipt of a non-
+
+cash benefit and would be newly subject to the verification requirements due to this rule.45
+
+        Based on these assumptions, the Department estimates that approximately 17.4 million
+
+applicant households and 9.8 million recertifying households would potentially need to provide
+
+documentation of resources in FY 2024, adjusted to 15.6 million households and 8.8 million
+
+households in FY 2029, when the rule is fully implemented. These adjustments ensure that initial
+
+
+
+
+43 Burden estimates in the RIA differ from those in the Paperwork Reduction Act section of this rule because the
+
+RIA estimates only capture the marginal increase in administrative burden that results from the regulatory changes.
+RIA costs are also adjusted for rule implementation, which are expected to reach its full effects by FY 2029.
+However, burden hours and base labor rates (in FY 2024 before adjusted for future years) are the same as those in
+the burden table provided for this rule.
+44 FNA National Data Bank data from FY 2024, FNS 366-B, Total Initial Applications and Total Recertification
+
+Applications.
+45 See Table B.12, Characteristics of Supplemental Nutrition Assistance Program Households: Fiscal Year 2023.
+
+Available online: https://fna-prod.azureedge.us/sites/default/files/resource-files/snap-FY23-Characteristics-
+Report.pdf
+
+
+                                                        29
+applicant and recertification households are proportional to the projected SNAP household
+
+baseline in the Midsession Review of the FY 2026 President’s Budget.
+
+    However, States without BBCE policies are not required to verify resources for all
+
+households. States have the option to only verify resources if they are questionable or if they
+
+approach the resource limit.46 Therefore, not all households living in BBCE States would incur
+
+verification burden due to this rule because the Department expects that some impacted States
+
+would implement one of the streamlined verification options. Based on the burden table prepared
+
+for the proposed rule’s information collection request (ICR; OMB Control Number 0584-0621),
+
+The Department estimates that 11 of the 45 BBE States would verify resources for 100 percent of
+
+households, 10 of the 45 BBCE would verify resources for 10 percent of households (if resources
+
+are questionable), and 24 of the 45 BBCE States would verify resources for 30 percent of
+
+households (if resources are close to the resource limit). The Department also assumes that
+
+providing verification would take an average of 4 minutes (0.0668 hours) per household at
+
+application and 6 minutes (0.1002 hours) per household at recertification. Multiplying those
+
+estimates by SNAP participants’ FY 2029 labor rates ($25.71) results in a cost to households of
+
+approximately $20.3 million associated with this burden in FY 2029 or $71.7 million over five
+
+years. These are the same burden estimates used in the currently approved collection.
+
+
+    2. Effect on Federal Spending
+       The proposed rule would reduce Federal spending on SNAP by approximately $44.340
+
+billion over five years. This reflects the net impact of increased spending for the Federal share of
+
+
+
+
+46 See 7 CFR 273.2(f)(2).
+
+
+
+
+                                                 30
+SAE 47 of about $309.5 million and reduced spending on SNAP benefits (transfers) of $44.649
+
+billion.
+
+
+Impacts on Benefit Spending (Transfer Payments)
+               To estimate the change to SNAP benefits, the Department applied the
+
+ percentage of benefits paid to households that would exceed the Federal income and/or
+
+ resource limits (approximately 15.5 percent of all SNAP benefits) to projected SNAP benefit
+
+ spending.48 (See Table 5 for SNAP baseline for estimates). The Department assumes that the
+
+ changes to categorical eligibility would go into effect at the beginning of FY 2028 (October 1,
+
+ 2027) and would be implemented at household certification and recertification. Because the
+
+ Department assumes the average SNAP certification period will be about 13 months49 in FY
+
+ 2028, these estimates assume that only half of households are impacted in the first year of
+
+ implementation. The full SNAP caseload would be impacted beginning in FY 2029. Table 8
+
+ below provides additional details.
+
+ Table 8: Calculation of Benefit Savings
+
+
+    Dollars in millions                      FY 2027          FY 2028        FY 2029        FY 2030       FY 2031
+    Total SNAP Benefit Baseline
+                                              $88,514         $90,835        $92,066         $93,861      $96,533
+    (Federal and State)
+
+           SNAP Benefit Baseline              $88,514         $82,362        $83,446         $80,500      $82,933
+           (Federal)                          (100%)           (91%)          (91%)           (86%)        (86%)
+
+           SNAP Benefit Baseline                 $0           8473.00         $8,620         $13,361      $13,600
+           (State)                              (0%)           (9%)            (9%)           (14%)        (14%)
+
+
+47 Effective FY 2027, the Federal government will reimburse State agencies for 25 percent of State administrative
+
+expenses.
+48 Each year as part of the process of developing the President’s Budget, the Department produces estimates of
+
+expected SNAP participation and benefit spending over a ten-year period. Estimates in this Regulatory Impact
+Analysis are based on Department Estimates for the FY 2026 President’s Budget.
+49 The average certification period is approximately 17 months in the FY 2023 SNAP QC data. However, the use of
+
+pandemic-era waivers extending the certification period may have inflated this average in this dataset. Additionally,
+certification periods may shorten for certain populations in order to comply with new requirements in P.L. 119-21
+enacted on July 4, 2025.
+
+
+                                                         31
+   Impact on Benefit Payments
+                                               n/a           -$14,079      -$14,270      -$14,548     -$14,963
+   without Proration (15.5 percent)
+   Proration                                   n/a             0.50           n/a           n/a          n/a
+   Reduction in Total Benefit
+   Payments                                     $0           -$7,040       -$14,270      -$14,548     -$14,963
+         Federally Funded                       $0           -$6,383       -$12,934      -$12,478     -$12,855
+          State Funded                        $0         -$657        -$1,336      -$2,071      -$2,108
+*Percentages below Federal and State benefit baselines represent estimated proportions of the total
+benefit baseline in aggregate for each year assuming States’ FY2023 payment error rates. The percentage
+of individual States’ benefits match and amount would vary by State and depend on actual payment error
+rates in future fiscal years.
+
+Impacts on Administrative Costs
+       The total administrative cost for activities related to revising categorical eligibility is
+
+estimated to be approximately $1.238 billion through FY 2031. $309.5 million would be Federal
+
+costs resulting from the requirement that the Federal government reimburses State agencies 25
+
+percent of expenditures for administrative costs beginning in FY 2027, and the remaining 75
+
+percent of costs incurred by State agencies would be $928.5 million. Of the total costs, $645.9
+
+million would be implementation costs, where $161.5 million which would be incurred by the
+
+Federal government and $484.4 million by State agencies, and $592.2 million would be ongoing
+
+costs, where $148.0 million would be paid by the Federal government and $444.1 million paid
+
+by State agencies.
+
+
+Implementation Costs
+
+
+        The Department anticipates one-time costs related to modifications to State systems and
+
+staff training for the forty-five BBCE States.50 As described in the ICR for this rule, The
+
+Department has limited data on the potential costs of these changes, particularly the system
+
+changes. System costs include the cost of requirements gathering, design, development, testing,
+
+
+50 The State agency cost estimates in this RIA were prepared prior to Alaska implementing BBCE on July 1, 2025.
+
+Hence the estimates are based on 45 States, rather than 46 States, having BBCE.
+
+
+                                                        32
+and implementation. The Department seeks additional comment on whether the hours required to
+
+make these changes are correct, and if not, how long it would take States to make the changes.
+
+Based on the estimates provided in the burden table provided with this proposed rule, the
+
+Department estimates these changes would cost approximately $645.9 million, a quarter of
+
+which ($161.5 million) would be incurred by the Federal government. These costs use $87.47 as
+
+the labor rate for State SNAP IT staff implementing the system changes in FY 2027 before the
+
+rule is fully implemented, and $34.98 for State agency eligibility workers to complete training
+
+and verify resources in FY 2029, when the rule would be fully implemented.
+
+
+The Department used the following assumptions when deriving these estimates:
+
+
+•        No system changes: One State (New York) limits categorical eligibility to only a portion
+
+of the SNAP caseload. Therefore, we assume that no major system changes would be needed as
+
+the State’s eligibility system is already capable of making the eligibility and benefit
+
+determination using regular rules.
+
+
+•        Gross income test: Thirty-eight States apply BBCE to their entire caseload and have a
+
+gross income limit that is higher than the Federal SNAP limits. These States would require 1,710
+
+hours each to make one-time changes to the gross income limit. Estimated cost: $149,600 per
+
+State.
+
+
+•        Net income test: While all States with BBCE calculate a household’s net income for the
+
+purposes of determining the household SNAP benefit, no BBCE State includes an initial net
+
+income eligibility screen prior to moving forward with the benefit determination. Therefore, in
+
+all 45 BBCE States a step would need to be added to the eligibility/benefit determination process
+
+
+
+
+                                                 33
+to determine whether the household exceeds the net income limit. Each State would require
+
+33,660 hours to complete this modification. Estimated cost: $2.9 million per State.
+
+
+•      Resource test: Forty States apply no resource limit when determining household
+
+eligibility. Five States have a higher resource limit than the regular SNAP resource limit. For the
+
+five States that have a resource test with a higher limit, States would need to make a one-time
+
+change to the resource limit. For the forty States that do not have a resource test, major system
+
+modifications would be required. States would need to add fields to collect data on households’
+
+countable resources, including vehicles, add a step that totals the countable resources, and add a
+
+step to determine whether the household passes the resource test. For States with online
+
+applications, changes would also need to be made to the online application to collect resource
+
+data. Estimated cost: $19,700 (225 hours) per State for updating the resource limit; $11.8 million
+
+(134,680 hours) per State for major system modifications.
+
+
+•      Indicator of categorical eligibility: All forty-five States with BBCE would need to
+
+revise or create an indicator or system rules to identify households that are categorically eligible
+
+under revised Federal rules so that the automated system bypasses regular SNAP rules. only for
+
+appropriate households. Estimated cost: $177,100 (2,205 hours) per State.
+
+
+•      Training: The forty-five States with BBCE would be required to train their eligibility
+
+workers regarding the new requirements. The Department assumes that 945 SNAP eligibility
+
+workers across the forty-five State agencies would require 19.13 hours of training, on average.
+
+Estimated cost: $632,300 per State.
+
+
+       System costs include the cost of requirements gathering, design, development, testing,
+
+and implementation. The Department invites comments on whether these estimates are
+
+
+
+                                                 34
+reasonable. Total implementation costs are estimated to be $645.9 million in FY 2027 ($161.5
+
+million Federal costs and $484.4 million State agency costs).
+
+
+Ongoing Costs
+
+        States with BBCE policies would incur additional ongoing administrative burden related
+
+to verifying resources at initial application and recertification due to this rule. States' verification
+
+procedures vary. The Department attempted to quantify some of this variation in resource
+
+verification based on the operational experiences of States that do not currently have BBCE
+
+policies. As mentioned in the household burden section, the Department’s best projection is that,
+
+of the forty-five BBCE States: 1) about eleven States would verify resources for 100 percent of
+
+households, 2) about ten States would verify resources only if they are questionable (10 percent
+
+of households), and 3) about twenty-four States would verify resources only if they are close to
+
+the resource limit (30 percent of households).51 The Department requests comments on whether
+
+the Department’s projected number of States in each resource verification category is correct.
+
+    Based on the currently approved ICR used as a basis for this RIA, eligibility workers in
+
+States that verify all resources would spend 32.5 minutes (0.534 hours) to verify resources at
+
+initial application and 19.2 minutes (0.321 hours) at recertification. In States that only verify
+
+resources if questionable, eligibility workers would spend 12.4 minutes (0.201 hours) to verify
+
+resources at initial application and 8.8 minutes (0.135 hours) at recertification. Finally, eligibility
+
+workers that live in States that only verify resources when near the resource limit would spend
+
+33.15 minutes (0.554) at initial application and 33.2 minutes (0.550 hours) at recertification to
+
+verify resources. The Department estimates that ongoing State agency administrative burden
+
+
+
+51 More information about these estimates, including the number of SNAP recipients in each category, can be found
+
+in the Information Collection Request submitted with this rule (OMB Control Number 0584-0621).
+
+
+                                                       35
+would total to $592.2 million over five years. $148.0 million would be Federal costs and $444.1
+
+million would be State costs.
+
+
+The Department used State-reported administrative data to validate the expected increase in
+
+administrative costs due to the restriction of categorical eligibility proposed in this rule
+
+(estimated in this RIA using the burden hours provided in the ICR). The administrative data
+
+show that per-case administrative costs are higher in States without BBCE. In FY 2024, States’
+
+average annual SAE per case (Federal share) varied from a high of $558.18 to a low of $67.21;
+
+median SAE per case was $264.45. As Table 9 below illustrates, SAE per case showed similar
+
+variation in States with and without BBCE. Median SAE per case was higher, however, in States
+
+without BBCE by about 24 percent. Therefore, this RIA’s increase in SAE due to the restrictions
+
+in categorical eligibility as proposed by this rule aligns with the expected increase demonstrated
+
+in the administrative data.
+
+
+Table 9. Variation in SAE Per Case by State, FY 2024
+
+
+                                                           BBCE?
+                             All States
+                                                   Yes                 No
+ Median SAE Per Case         $264.45           $260.14             $323.04
+  High                       $558.18           $543.35             $558.18
+  Low                         $67.21            $67.21             $166.55
+Source: USDA administrative data. See Appendix B for SAE per case data for all States.
+
+
+    3. Effect on State Costs
+    As noted throughout this RIA, the Federal government will reimburse State SNAP agencies
+
+25 percent of expenditures for administrative costs beginning in FY 2027, when States are
+
+expected to incur administrative costs. Therefore, State Agencies would incur additional
+
+administrative costs related to verifying resources, as well as one-time costs associated with
+
+system modifications and staff training, as described in the prior section on Administrative
+
+
+
+                                                      36
+Costs. Smaller States may face disproportional burden relative to caseload size. The Department
+
+estimates that the additional administrative costs to States would be about $928.5 million over
+
+five years. $484.4 million would be one-time implementation costs and $444.1 million would be
+
+ongoing costs.
+
+   State SNAP agencies are also expected to pay a portion of transfers (SNAP benefits)
+
+beginning in FY 2028. The Department estimates that this proposed rule would result in a
+
+reduction of $6.172 million transfers paid by State agencies over the five-year period. See Table
+
+8 for additional information.
+
+   C. Impacts of the Proposed Rule on other Nutrition Assistance Programs
+   The rule would also have secondary impacts on participation in and Federal spending on
+
+school meals provided under the National School Lunch Program (NSLP) and the School
+
+Breakfast Program (SBP), the Summer Electronic Benefit Transfer (SEBT), and the Special
+
+Supplemental Program for Women, Infants, and Children (WIC). The Department does not
+
+anticipate a quantifiable impact on any other USDA nutrition assistance program or any non-
+
+USDA programs. However, the Department invites comments on what data sources and
+
+methodologies are available to quantify the potential impact this proposed rule may have on the
+
+receipt of benefits in other programs.
+
+
+   1. School Meals
+      The changes in this proposed SNAP rule intersect with school meal certification. Of the
+
+households with school-aged children that would no longer receive SNAP benefits, we estimate
+
+that 28,000 of the more than 21 million who receive free meals may also no longer receive free
+
+school meals in the National School Lunch Program (NSLP) and the School Breakfast Program
+
+(SBP).
+
+
+
+
+                                               37
+        Under standard NSLP and SBP meal claiming procedures, meals are classified as free,
+
+reduced price, or paid. These correspond with a high, middle, and low level of reimbursement
+
+respectively paid by USDA to a State then transferred on to the school district for each meal
+
+served in the program.52 The school district may require a household co-payment for meals
+
+served at the reduced price or paid level, though as discussed later this is not always the case. To
+
+determine the appropriate reimbursement level for a meal served to a given student in a school
+
+that uses standard meal claiming procedures, school districts must certify that each student who
+
+takes the meal qualifies for free, reduced price, or paid meals. This can occur in a few ways.
+
+        The first way is using income and household size to determine eligibility. Children in
+
+households with income below 130 percent of the FPG are eligible for free meals and those
+
+below 185 percent of the FPG are eligible for reduced price meals. Households can apply for
+
+school meal benefits by providing the number of household members and each member’s income
+
+on a school district’s application. School districts then use the information to determine if
+
+children are eligible for free or reduced-price meals. As of SY 2024-25, applications have
+
+become one of the least common ways to certify children’s meal status. In addition to providing
+
+income data on applications, most States now participate in a demonstration that allows them to
+
+use Medicaid data to directly certify students’ status based on income and household size without
+
+needing to submit an application.
+
+
+        The second way children in schools with standard procedures for claiming meal
+
+reimbursements may become eligible for free meals is through categorical eligibility. Students
+
+
+
+52 See 90 FR 34827, National School Lunch, Special Milk, and School Breakfast Programs, National Average
+
+Payments/Maximum Reimbursement Rates (July 2025).
+https://www.federalregister.gov/documents/2025/07/24/2025-13879/national-school-lunch-special-milk-and-school-
+breakfast-programs-national-average-paymentsmaximum
+
+
+                                                     38
+are categorically eligible for free meals if they participate in SNAP, and most children affected
+
+by the proposed changes to BBCE would no longer be categorical eligibility for free meals
+
+through SNAP certification but may be still eligible for free or reduced price meals based on
+
+household income.53 Most students who are categorically eligible for free meals are directly
+
+certified without needing to submit an application. A small portion of children (less than 6
+
+percent) who are categorically eligible are certified by documenting their eligibility on the school
+
+district’s application.
+
+
+         Impacts to eligibility processes for school meal programs. Using FY 2019 and FY
+
+2023 SNAP QC data, 95 percent of households with children ages 5-17 have income that will
+
+allow them to maintain eligibility without categorical eligibility through SNAP. About 5 percent
+
+of households (956,000 households in SY2028-2029) with children ages 5 – 17 have income or
+
+resources that exceed Federal statutory income and/or resource limits in SNAP. Children in these
+
+households would no longer be categorically eligible for free school meals based on SNAP
+
+participation. About 70 percent of these 956,000 households would still be eligible for free
+
+school meals because they exceed SNAP’s statutory resource limit, not the income limits. Their
+
+household income is 130 percent or less of the FPG, the income threshold for free meals in
+
+NSLP and SBP, and there is no resource limit in school meals. Of the remaining 30 percent of
+
+households, about 90.4 percent will continue to be eligible for reduced price meals. The
+
+remaining 9.6 percent are in households with household income that exceeds 185 percent of the
+
+
+
+
+53 In addition to those children whose households participate in SNAP, who make up a large majority of those
+
+categorically eligible, children who are in foster care or are homeless, runaway, or migrant are categorically eligible
+for free meals. Children are also categorically eligible for free school meals if they participate in Head Start or their
+households participate in TANF or FDPIR.
+
+
+                                                           39
+FPG. Table 10 shows the estimated breakdown of the number of households and school aged
+
+children impacted by income eligibility.
+
+Table 10. Estimated number of impacted households and children by new eligibility status
+in SY 2028-2029
+                                  Number of impacted
+                                                              Number of impacted        Percent of impacted
+                                 households with school
+                                                             school-aged children54     school-aged children
+                                     aged children
+ Total number                            956,000                  1.78 million
+
+ Total number free meal
+                                         669,000                  1.25 million                  70%
+ eligible (<=130% FPG)
+
+ Total number reduced
+ price meal eligible (131-               260,000                    484,000                     27%
+ 185% FPG)
+ Total number no longer
+ free or reduced price               27,000                          51,000                      3%
+ eligible (>185% FPG)
+ Source: FY 2019 and FY 2023 SNAP QC data
+
+        The majority of schools, however, do not use standard procedures to certify students and
+
+claim meals for reimbursement. Instead, they operate using special provisions in which all meals
+
+are offered to the students at no charge and without making annual individual eligibility
+
+determinations. About 56 percent of schools in SY 2024-25 used the Community Eligibility
+
+Provision (CEP), which is based on the percentage of enrolled children directly certified for free
+
+meals through another means-tested assistance program such as SNAP. This percentage is
+
+known as the Identified Student Percentage (ISP). Schools are eligible for CEP if their ISP is at
+
+least 25 percent, though not all eligible schools elect CEP. An additional 4 percent of schools
+
+participate in other special provisions that allow school districts to keep their reimbursement
+
+percentages constant while all children receive meals at no cost. Schools that participate in these
+
+provisions do not accept or process applications.
+
+
+
+
+54 There are, on average, 1.87 children per household among SNAP households with children ages 5-17.
+
+
+
+
+                                                      40
+        In addition, as of SY 2025-2026, nine States55 currently require all school meals to be
+
+provided at no cost to students regardless of certification status. These are collectively referred to
+
+here as universal free meal States. Additional States and localities have also expanded free meal
+
+eligibility in some ways that exceed what is required in the National School Lunch Act.56 This
+
+pool of students is important because they would . continue to receive free or reduced price
+
+meals under this rule.
+
+        The impacts on SNAP households due to this proposed rule would not begin until FY
+
+2028 with full implementation in FY 2029. Similarly, the Department estimates that the impacts
+
+on school meals would not begin until SY 2028-29 as students are certified for school meals at a
+
+certain level (e.g. free or reduced price) for the entire year as long as they were eligible at that
+
+level at any point during the school year.
+
+        Impacts to meal status for children no longer receiving SNAP benefits. To estimate
+
+the potential impacts of the proposed SNAP rule on children’s status for free, reduced price, or
+
+paid school meals, the Department estimated the outcomes for the 1.78 million children in
+
+households no longer eligible for SNAP benefits. All nine States that offer universal free meals
+
+have SNAP BBCE policies that eliminate the resource test and raise the gross income limit
+
+above the Federal SNAP limit.
+
+        About 29.6 percent of children (528,000 children in SY 2028-29) enrolled in NSLP-
+
+participating schools live in one of the nine States that offer universal free meals, and about 29.2
+
+percent of children (521,000 children in SY 2028-29) reside in a State that does not offer
+
+
+55 The nine States are Arkansas, California, Maine, Massachusetts, Michigan, Minnesota, New Mexico, New York,
+
+and Vermont.
+56 For example, North Dakota will provide meals at no cost for all students with household incomes below 225%
+
+FPL beginning in SY 2025-26 and Texas will provide breakfasts and lunches at no cost for all students certified as
+reduced price through at least SY 2026-27.
+
+
+                                                        41
+universal free meals but attend a school that provides free meals to all students through CEP or
+
+another special provision.57 It is important to note that even though the eligibility of an individual
+
+student may change, if that student attends a special provision school and the school continues to
+
+participate in the special provision, the student will continue to receive free school meals
+
+seamlessly, without application, regardless of the change in their households’ SNAP eligibility.
+
+Therefore, these children’s status for free school meals would not change due to this proposed
+
+rule.
+
+        Of the remaining 736,000 children (41.2 percent) in households ineligible under SNAP’s
+
+statutory resource limits,, we estimate that 51 percent (376,000 children in SY 2028-29) are also
+
+enrolled in Medicaid and could be directly certified for free school meals based on their receipt
+
+of Medicaid.58 Data from the SY 2019-20 evaluation of the demonstration to use Medicaid data
+
+to directly certify students for free and reduced price meals found that 51 percent of students who
+
+are directly certified through SNAP would also be directly certified using Medicaid data.
+
+Therefore, these students’ eligibility for free or reduced price school meals may not change due
+
+to this proposed rule.
+
+        The Department estimates that the other 360,000 children would need to submit an
+
+application for school meals and their eligibility would be determined by their household
+
+income. There is potential that some eligible families would not submit an application. An
+
+internal analysis using data from the School Nutrition and Meal Cost Study (SNMCS),59 in which
+
+
+
+57 Data reported on the FNS-742, School Food Authority Verification Report, SY 2024-25.
+58 U.S. Department of Agriculture, Food and Nutrition Service, School Nutrition and Meal Cost Study Final Report
+
+Volume 4: Student Participation, Satisfaction, and Dietary Intakes by Mary Kay Fox et.al. Project Officer, John
+Endahl, Alexandria, VA: April 2019
+59 FNA Office of Evidence, Analysis, and Regulatory Affairs, USDA (2025). School Nutrition and Meal Cost Study
+
+(SNMCS), SY 2014-15, Volume 4: Student Participation, Satisfaction, Plate Waste, and Dietary Intakes. USDA
+Food and Nutrition Service Office of Evidence, Analysis, and Regulatory Affairs. Dataset.
+
+
+
+                                                       42
+a nationally representative sample of parents/guardians were interviewed about school meals
+
+operations, found that about 83 percent of the parents/guardians reporting incomes that are at or
+
+below 185 percent of the FPG applied for free or reduced price school meals. Because these are
+
+households that in the past received free meals and because the Department anticipates that
+
+school districts would work with impacted households to complete the application, we assume a
+
+greater proportion (95 percent) would complete the application to receive free or reduced price
+
+meals. Of these children who have applications submitted on their behalf, based on their
+
+household income, the Department estimates that 70 percent would be certified eligible for free
+
+meals, 27 percent would be certified for reduced price meals, and the remaining 3 percent would
+
+have to pay full price for their meals.
+
+        The Department estimates that about 5 percent of children (18,000 children in SY 2028-
+
+29) would not have an application completed on their behalf and would thus not receive free or
+
+reduced price meals under this rule, despite that many would likely maintain eligibility for free
+
+or reduced priced meals if they chose to apply.
+
+
+        In summary, the Department estimates that of the 1.78 million children in households
+
+ineligible under SNAP’s statutory income and resource limits, 1.66 million children would still
+
+receive free school meals, 93,000 children would move from free to reduced price school meals,
+
+and 28,000 would pay full price for their school meals because their families are ineligible for
+
+free or reduced price meals under federal law or do not submit an application for school meals.
+
+See Table 11 below.
+
+  Table 11: School Meals Outcomes For Children in Households No Longer Receiving
+SNAP Benefits
+
+https://doi.org/10.15482/USDA.ADC/28752338.v1. This analysis can be replicated using the variables b24_p and
+poverty3_1 with parent_weight applied.
+
+
+
+                                                      43
+       Children in Households No Longer SNAP Eligible                              1,785,000
+       Children Retaining Free Meals Without Application
+        In States with Universal Free Meals                         29.6%            528,000
+        In Schools with CEP or special provision                    29.2%            521,000
+            Remaining children                                                       736,000
+        Direct Certification with Medicaid                            51%            376,000
+            Remaining children                                                       360,000
+       Children Submitting Applications                               95%            342,000
+         Retaining Free Meals                                         70%            239,000
+         Moving to Reduced Price Meals                                27%             93,000
+         Moving To Full Price Meals                                    3%             10,000
+       Children Not Submitting Applications                            5%             18,000
+       Children Still Receiving Free Meals                                         1,664,000
+       Children Moving from Free to Reduced Price Meals                               93,000
+       Children Moving from Free to Full Price Meals                                  28,000
+
+
+       In States that have expanded free meal eligibility beyond statutory minimums, the State
+
+usually fills in the gaps between Federal reimbursements and the costs of program operation that
+
+would normally be filled through payments for meals. It is possible that, if these gaps widen
+
+because of the impacts of this proposed SNAP rule, these eligibility-expanding policies may not
+
+be viable for State budgets. This would likely result in a greater shift from free school meals to
+
+reduced price and paid school meals than described in the scenario described above, which
+
+assumes State-level policies continue as currently implemented.
+
+
+       Some schools that currently use CEP to offer free meals to all students could lose the
+
+ability to use CEP if the school’s ISP, either through SNAP or Medicaid, drops below 25
+
+percent. Schools may use the same ISP for up to four years, so a school’s ISP is unlikely to
+
+change due to this rule until SY 2032-33, which is FY 2033. The Department requests comments
+
+on potential data sources and methodologies to quantify how the number of schools using CEP
+
+may change as a result of this rule.
+
+
+
+
+                                                 44
+        Estimates of burden impacts. While most of the children in SNAP households that are
+
+no longer SNAP eligible would still be eligible for free or reduced price school meals, those not
+
+attending a special provision school would need to be certified through direct certification with
+
+another program such as Medicaid, or by completing an application. In addition, school districts
+
+would have to process any additional applications to certify the children for free or reduced price
+
+meals. Most of these children were likely directly certified through their participation in SNAP,
+
+which is less burdensome than certifying through an application for both the households and the
+
+school districts. Direct certification removes the application from the certification process, and
+
+while districts still need to conduct the match with the SNAP records and enrollment lists and
+
+notify parents or guardians, they do not have to distribute, collect, and process the applications.
+
+
+        Household burden estimates. There are an estimated 736,000 children in States without
+
+universal free meal policies or in schools without CEP who would need to either be directly
+
+certified through another program or to fill out an application to be certified at the free or
+
+reduced price level.
+
+        We assume that about 376,000 of these children would be directly certified using
+
+Medicaid data. Since households typically submit one application for all children in the
+
+household, this is about 189,000 households that would need to apply, assuming 1.9 children per
+
+household per 2023 SNAP QC data. We assume that 5 percent of these households would not
+
+submit an application. For the 180,000 households that do apply, it takes on average about 7
+
+minutes for a household to complete a school meal application.60 However, since these are
+
+
+
+60 7 CFR Part 245 - Determining Eligibility for Free & Reduced Price Meals and Free Milk in Schools, OMB No.
+
+0584-0026. Approved September 5, 2023.
+
+
+                                                     45
+households that are likely not familiar with the application process, it is reasonable to assume it
+
+may take longer to complete. Assuming that it takes these households, on average, 10 minutes to
+
+complete an application in order to get reduced price or free meals twice a day at school, this will
+
+lead to about 30,000 additional burden hours incurred by the households impacted by this rule in
+
+the first year. These burden hours will likely decrease once these households are familiar with
+
+the process to about 21,000 hours to match the average time of 7 minutes per application.
+
+
+       We apply the same calculations to the 134,000 eligible children in States with universal
+
+free meal policies that would need to be directly certified or apply because they do not currently
+
+submit school meals applications nor do they attend special provision schools. Note that these
+
+students are not accounted for in the estimates of children no longer receiving free school meals
+
+because they are assumed to continue receiving free meals regardless of their certification status;
+
+however, schools in States with expanded free meals eligibility (such as universal free meals) try
+
+to get as many children correctly certified as possible to maximize Federal reimbursements for
+
+meals. We estimate that about 68,000 of these students are certified through Medicaid data, and
+
+the remaining 66,000 children (35,000 households) would need to submit an application. We also
+
+assume that, because the application does not affect meal benefits (i.e. these children will
+
+continue receiving free meals even if they are not certified), only half of eligible households
+
+would submit an application to maximize Federal reimbursements, as previously mentioned. As
+
+a result, we estimate that households in these States would submit 17,500 applications incurring
+
+2,900 additional burden hours in these States at the outset, dropping to 2,000 hours after gaining
+
+familiarity with the process. Using the same wage rate as used for SNAP household burden,
+
+households would incur additional burden hours at a cost of about $925,000 in SY 2028-29 and
+
+about $2.3 million over the five-year period covered by the RIA, FY 2027 to FY 2031.
+
+
+
+                                                 46
+        Changes in the number of NSLP and SBP lunches consumed would also have an impact
+
+on households. Students who receive meals at no cost, whether due to their certification via
+
+application or direct certification, their school’s participation in a special provision, or State-level
+
+universal meal policies, generally are more likely to take a meal than those who have to pay full
+
+price for the meal. We estimate that the total impact on meals served would be about 3.7 million
+
+fewer lunches and 4.2 million breakfasts annually.
+
+
+        School District Burden Estimates. School districts face administrative costs from both
+
+the application and direct certification processes, though the application process is substantially
+
+more burdensome. Activities include mailing or distributing the applications to households,
+
+collecting any hard copy applications, entering application data into systems, managing a
+
+website, reviewing the applications for completeness, and making certification determinations.
+
+Schools also conduct verification activities for those children who were certified through an
+
+application. All these activities are estimated to take about 10 minutes per application.
+
+
+        By contrast, direct certification can take between one and five minutes depending on the
+
+sophistication of the system. Complex records that require probabilistic matching or additional
+
+match criteria are likely to take closer to five minutes per student. We assume for the purpose of
+
+this analysis that the average direct certification takes about one minute to complete.
+
+        Using the above numbers for households, we estimate that school districts would need to
+
+process 197,000 additional applications for households who were previously directly certified.
+
+Using the difference between the time required to process an application and that required to
+
+directly certify a household, we estimate that it would take school districts about 30,000
+
+additional hours to process applications for students directly impacted by this rule.
+
+
+
+
+                                                  47
+       Using the Bureau of Labor Statistics series on State and local government total
+
+compensation for public administration, in total, school districts will incur additional
+
+administrative costs of about $2.0 million in SY 2028-29 and about $6.3 million over the five-
+
+year period covered by the RIA, FY 2027 to FY 2031.
+
+       State Agencies Burden Estimates. Direct certification with SNAP or Medicaid is usually
+
+conducted at the State level and requires coordination with the State SNAP or Medicaid agency.
+
+While some children would no longer receive direct certification for school meals, many would
+
+be directly certified using Medicaid data. USDA assumes that all States will conduct direct
+
+certification using Medicaid data. Hence the reduction in burden for State agencies from fewer
+
+SNAP direct certifications is offset by the increase in burden of Medicaid direct certifications.
+
+Therefore, the Department does not estimate any additional burden to State agencies.
+
+       Estimates of budget impacts. The Department expects a reduction in Federal transfers
+
+associated with the shift in the number of children certified for free meals to reduced price and
+
+paid meals due to the changes in this proposed SNAP rule. The estimates below account for the
+
+shift in the number of students certified as free, reduced price, and paid, and the typical number
+
+of meals that children consume during the school year at these certification levels.
+
+       The Federal government pays for school meals by reimbursing States for school meals
+
+taken by children in participating schools. Generally, children who receive meals at no cost are
+
+much more likely to take a reimbursable meal on any given school day than those who do not, so
+
+the shift in eligibility not only determines the reimbursement rate per meal taken, but also the
+
+number of reimbursable meals a given child is likely to take over the course of a school year.
+
+These estimates assume that only a small number of eligible households would not directly
+
+certify with another program nor submit a household application. In addition, we assume that
+
+
+
+
+                                                 48
+there are 180 operating days in any given year, and the average student attends 167 days of
+
+school per year.61 As noted earlier, due to the timing of the implementation of this rule and
+
+yearlong eligibility for school meals, the reduction in Federal transfers would begin in FY 2029.
+
+         We estimate that, of the 1.78 million children no longer directly certified through SNAP,
+
+1.66 million would remain certified to have meals reimbursed at the free level, about 93,000 at
+
+the reduced-price level, and 28,000 would no longer be certified at any level. On a yearly basis,
+
+this would result in about 15.5 million fewer lunches and 9 million fewer breakfasts reimbursed
+
+at the highest free level each year, offset somewhat by an increase of 10.1 million reduced price
+
+lunches and 4.3 million breakfasts and 1.7 million paid lunches and 500,000 paid breakfasts. The
+
+resulting decrease in Federal transfers to school districts (i.e. reimbursements) from the direct
+
+impact of this rule are estimated at $27.5 million for NSLP and $23 million for SBP in SY 2028-
+
+29. Over the five-year period covered by the RIA, FY 2027 to FY 2031, the reduction in Federal
+
+transfers is estimated at $84.2 million for NSLP and $70.4 million for SBP.
+
+         Note that, because of special provisions and State-level policies, the level of
+
+reimbursement a school district can claim when a child takes a meal (free, reduced price, and
+
+paid, in order of highest to lowest rate of reimbursement) is not necessarily indicative of the cost
+
+the student’s household pays for that meal. Nor is it one-to-one to the level at which a child is
+
+certified, if indeed they are certified at all. For example, a student may be certified at the reduced
+
+price level but still receive a meal without cost because of a policy in their State, while the
+
+school district will receive only the reimbursement for the reduced price level for that meal.
+
+         For States that have implemented policies that expand eligibility for free meals, including
+
+the nine universal free meal States that require all meals to be served at no cost to students, State
+
+
+
+61 Based on a historical attendance factor of 92.7 percent.
+
+
+
+
+                                                          49
+budgets may be expected to make up for some or all the change in reimbursements from the
+
+Federal government. We estimate that the cost to States because of this rule could be at least $15
+
+million annually beginning in SY 2028-29. Over the five-year period covered by the RIA, FY
+
+2027 to FY 2031, the increase costs to State are estimated at $45.8 million. This may be a lower-
+
+bound estimate because it only considers the proportion of children (29.6 percent) in the nine
+
+States with universal free meal policies. It does not include other States that have implemented
+
+intermediate policies such as eliminating the cost of a meal for students certified at the reduced
+
+price level or extending free meal eligibility to a higher income threshold. In these States, some
+
+of the Federal savings we estimate would also be borne as costs under this proposed rule.
+
+
+         This analysis assumes that all relevant States continue these subsidies despite the added
+
+costs, but it is possible that some States would choose to eliminate or change their State-level
+
+subsidization of school meals. In that case, the number of additional children who would have to
+
+pay for school meals because of this proposed rule could exceed the 120,000 that we estimated
+
+above.
+
+   2. Summer Electronic Benefit Transfer
+   Summer Electronic Benefit Transfer (SEBT), a program that began in its current form in
+
+2023, provides $120 in benefits per eligible school-age child when school is out for summer.
+
+SEBT can be used to purchase food from authorized retailers in participating States, Tribes, and
+
+territories. Of the States with BBCE in SNAP, 37 currently participate in SEBT as of summer
+
+2025 (as well as areas in Oklahoma administered by Indian Tribal Organizations). Students who
+
+are directly certified for free or reduced price meals and those who were certified through
+
+applications are automatically eligible for SEBT in the summer after a school year. Students in
+
+
+
+
+                                                 50
+schools that use a special provision, including CEP, are required to submit an application for
+
+SEBT.
+
+    Among children impacted by this proposed rule, we estimate that about 29,000 children
+
+would become ineligible for SEBT upon no longer being categorically eligible for SNAP. This
+
+means they are currently receiving SEBT even though they are beyond the income limit set in
+
+Federal law. In addition, we estimate that about 13,000 children who would no longer be
+
+categorically eligible for SNAP but remain eligible for SEBT would choose not to apply, even
+
+though they remain eligible.62 In total, we estimate that of the approximately 21 million children
+
+who receive a SEBT card benefit, about 42,000 fewer children would receive SEBT beginning in
+
+the summer of 2029, resulting in a reduction of Federal transfers of $5.5 million in FY 2029 and
+
+total approximately $16.8 million over the five-year period covered by the RIA, FY 2027 to FY
+
+2031.
+
+
+    3. Special Supplemental Nutrition Program for Women, Infants, and Children (WIC)
+       WIC serves to safeguard the health of eligible pregnant, breastfeeding, and postpartum
+
+women, as well as infants and children up to age five by providing supplemental foods, health
+
+care referrals, nutrition education, and breastfeeding promotion and support. Eligibility for WIC
+
+is based on income at or below 185 percent of the FPG and the identification of at least one
+
+nutrition risk. There is no resource limit for WIC. Per statute and regulation, recipients of
+
+Medicaid, SNAP, and TANF are considered adjunctively income-eligible63 for WIC and are not
+
+subject to WIC income limits. State agencies are not required to conduct an income
+
+determination for those individuals. The proposed rule would increase the paperwork burden on
+
+
+
+62 We base this on estimates of impacted children multiplied by the share of total NSLP-participating school
+
+enrollment in States that participate in SEBT (71.1 percent, FNS-742 data SY 2024-25).
+63 WIC refers to categorically eligible households as adjunctively income-eligible households.
+
+
+
+
+                                                        51
+State and local WIC agencies and on WIC participants, who were previously adjunctively
+
+income-eligible for WIC through SNAP but would be newly required to undergo a formal
+
+income determination to be able to participate in WIC.
+
+Estimated Number of WIC Recipients Impacted. The Department analyzed WIC Participant
+
+and Program Characteristics64 (WIC PC) data to calculate the number of current WIC enrollees
+
+who may no longer receive WIC benefits due to this proposed SNAP rule, based on reported
+
+income above 185 percent of the FPGs and participation in SNAP, but not in Medicaid or TANF.
+
+It is a reasonable assumption that these individuals were eligible for WIC solely due to the
+
+adjunctive income eligibility conferred by their SNAP participation and that they would no
+
+longer receive WIC benefits if they no longer receive SNAP benefits as a result of this rule.
+
+Approximately 0.08 percent of WIC enrollees fell into this category in 2022. Consistent with
+
+estimates prepared for the Midsession Review of the FY 2026 President’s Budget, USDA
+
+expects baseline average monthly WIC participation to remain at approximately 6.8 million
+
+individuals per month for FY 2027 through FY 2031. Therefore, the Department estimates that
+
+5,500 of the 6.8 million WIC participants, or about 0.08 percent of all participants, may no
+
+longer be eligible for WIC because they are ineligible for SNAP under Federal statutory income
+
+limits.
+
+          Average monthly food and WIC administrative costs in FY 2024 totaled $89.19 per
+
+participant. The Department estimates that removing these 5,500 individuals from WIC would
+
+
+
+
+64 WIC Participant and Program Characteristics Study summarizes the demographic characteristics of participants in
+
+the Special Supplemental Nutrition Program for Women, Infants, and Children (WIC) nationwide. It includes
+information on participant income and nutrition risk characteristics, estimates breastfeeding initiation rates for WIC
+infants, and describes WIC members of migrant farm-worker families. This series is generated from WIC State
+management information system data biennially since 1992. The latest report can be found at:
+https://www.fna.usda.gov/research/wic/participant-program-characteristics-2022.
+
+
+                                                          52
+reduce Federal transfers in WIC by $24 million between FY 2027 and FY 2031, or about $7
+
+million per year once fully implemented in FY 2029.65
+
+
+Table 12. Changes in Federal Transfers due to decrease in WIC participation ($millions)
+
+     FY 2027            FY 2028           FY 2029             FY 2030            FY 2031           5-year cost
+       $0.00              -$3.26            -$6.70              -$6.85             -$7.03             -$23.84
+Notes: Estimated savings reflect decreases in both total WIC food costs and administrative costs. Food costs are
+adjusted for inflation using Thrifty Food Plan Index projections and WIC administrative costs are inflated using the
+State and Local Expenditure Index, both provided by the Office of Management and Budget (OMB) for the
+Midsession Review of the FY 2026 President’s Budget request.
+
+
+
+Estimates of Increased Burden Due to No Longer Being Adjunctively Eligible for WIC. In
+
+2022, 1.9 percent of WIC participants in the 46 States with BBCE in SNAP that are impacted by
+
+this rule reported receiving SNAP but not Medicaid or TANF; this accounts for 1.8 percent of
+
+total WIC participants across all State agencies.66 Applying this 1.8 percent to the projected
+
+national WIC baseline of 6.8 million average monthly participants in FY 2029 translates to
+
+119,000 WIC participants expected to be certified as adjunctively income-eligible for WIC
+
+through SNAP, but not Medicaid or TANF. However, this estimate of 119,000 includes many
+
+enrollees who would remain eligible for WIC but must have their eligibility determined by
+
+submitting an application.
+
+         An internal USDA analysis of SNAP data found this rule would remove approximately
+
+18.2 percent of current SNAP participants living in households with children under 5 years old
+
+from the program. Multiplying this 18.2 percent by the 119,000 WIC participants estimated to be
+
+certified as adjunctively income-eligible for WIC only through eligibility for SNAP, gives a final
+
+estimate of approximately 22,000 WIC participants who would no longer be adjunctively income
+
+
+
+65 Impacts are phased for FY 2028. This analysis assumes that the rule will be fully implemented in FY 2028, but
+
+that only half the impacts on eligibility and participation will occur in the FY 2028 given certification cycles.
+66 Internal analysis of WIC Participant and Program Characteristics Study 2022 data.
+
+
+
+
+                                                           53
+eligible for WIC via SNAP as a result of this proposed rule. However, the Department estimates
+
+that approximately 16,500 of these participants would continue to be eligible for WIC and could
+
+continue to participate in WIC after an income determination, and the remaining 5,500
+
+participants would no longer receive WIC benefits
+
+        Assuming conducting a formal income determination costs around $15 per application in
+
+WIC clinic staff time and about 10 minutes of time in WIC household burden, this would
+
+translate into additional administrative costs for State agencies of about $250,000 per year and
+
+household burden costs of about $70,000 per year.67
+
+
+Table 13. WIC State agency administrative costs and household burden associated with
+additional income determinations ($millions)68
+                     FY 2027         FY 2028         FY 2029          FY 2030          FY 2031         5-year cost
+ State agency           $0.00           $0.12           $0.25            $0.25            $0.25              $0.88
+ Household              $0.00           $0.03           $0.07            $0.07            $0.07              $0.24
+
+
+
+
+V.      Distributive Impacts
+     A. Subgroup Impacts
+     The existing policy to confer categorical eligibility for SNAP through BBCE has resulted in
+
+variation in populations served, eligibility determinations, and other program rules associated
+
+with these non-cash benefits, particularly when compared to the receipt of TANF cash benefits.
+
+For example, in the majority of States, households not normally served through TANF cash
+
+assistance (e.g., households with elderly individuals or households without dependent children)
+
+are conferred SNAP categorical eligibility through receipt of non-cash TANF benefits. Similarly,
+
+in most States there are higher gross income limits and/or no resource test for these non-cash
+
+
+67 In most cases, income determination likely takes no more than 10 minutes. Depending on labor costs, the actual
+
+administrative costs may be lower.
+68 Impacts are phased for FY 2028. This analysis assumes that the rule will be fully implemented in FY 2028, but
+
+that only half the impacts on eligibility and participation will occur in the FY 2028 given certification cycles.
+
+
+                                                        54
+TANF benefits. Because of this variation, the proposed rule changes affect different household
+
+types in different ways.
+
+         About one-fourth of affected households (729,000 households in FY 2029) are one- or
+
+two-person households that receive the minimum SNAP benefit69 only because they are
+
+categorically eligible for SNAP based on receipt of a non-cash TANF benefit. Nearly all (94
+
+percent) would qualify for a $0 benefit in the absence of BBCE.
+
+    Overall, about 16.9 percent of all households participating in SNAP are ineligible under
+
+Federal statutory income and resource limits, but the share of households no longer receiving
+
+SNAP benefits vary by subgroup. The population least affected is households with disabled
+
+individuals – 7.1 percent are ineligible under Federal statutory limits for SNAP. (3.4 percent
+
+exceed the income limit and an additional 3.7 percent would exceed the resource limit).
+
+Approximately 17.9 percent of all SNAP households with elderly members are ineligible under
+
+Federal statutory limits for SNAP (7.2 percent would exceed the income limit and 10.7 percent
+
+would exceed the resource limit), as are 17.9 percent of households with children (approximately
+
+4.6 percent exceed the income limit, and an additional 13.3 percent would exceed the resource
+
+limit). 24.1 percent of households with earnings would no longer receive SNAP benefits due to
+
+enforcing the Federal statutory limits for SNAP (10.1 percent exceed the income limit and
+
+another 14 percent exceed the resource limit).
+
+Approximately 16.4 percent of households without children no longer receive SNAP benefits
+
+due to enforcing the Federal statutory limits for SNAP (5.8 percent exceed the income limit and
+
+10.6 percent exceed the resource limit). Table 14 summarizes the impacts on SNAP households
+
+
+69 In accordance with Sec. 8(a) of the Food and Nutrition Act and regulations at § 273.10(e)(2)(ii)(C), all one- or
+
+two-person SNAP households receive at least a minimum benefit, which is 8 percent of the maximum allotment for
+a household of one, rounded to the nearest whole dollar. In FY 2025, the minimum SNAP benefit is $23.
+
+
+
+                                                          55
+by subgroup. These estimated subgroup impacts are consistent with earlier studies on SNAP
+
+participants, income, and resources.
+
+ Table 14. Share of SNAP households and individuals with specified characteristics
+ that exceed a combination of the Federal income and resource limits
+
+                                     With        With Elderly     With Disabled       With         Without
+                        ALL
+                                    Children     Individuals       Individuals       Earnings      Children
+
+                         (n)           (n)             (n)              (n)             (n)           (n)
+ All SNAP
+                      22,130,759       7,590,850      7,303,150         3,886,161        6,108,089 14,539,909
+ households*
+ Exceeding the
+ Federal income           5.4%            4.6%           7.2%             3.4%             10.1%         5.8%
+ limit(s)**
+ Exceeding the
+ Federal resource        11.5%           13.3%          10.7%             3.7%             14.0%        10.6%
+ limit***
+   Total                 16.9%           17.9%          17.9%             7.1%             24.1%        16.4%
+ All participating
+                      42,176,946 25,497,197           9,095,374         6,962,682        7,295,703 16,679,749
+ individuals*
+ Exceeding the
+ Federal income           4.7%            4.0%           7.3%             2.8%              7.7%         6.2%
+ limit(s)**
+ Exceeding the
+ Federal resource        12.9%           14.0%          11.4%             4.2%             14.9%        11.2%
+ limit***
+   Total                 17.6%           18.0%          18.7%             7.0%             22.6%        17.4%
+ * The number of all SNAP households was derived from State-reported administrative data for FY 2024. The
+ characteristic subgroup totals were calculated by first determining the proportion of each subgroup in the FY
+ 2023 SNAP QC data and applying those percentages to the full caseload in FY 2024 (22,130,759 households).
+ **Estimates of households exceeding the income limit apply only the net income test to households with
+ elderly or disabled members. Both the gross income and net income tests are applied to all other households.
+ ***To avoid double-counting, households and individuals who exceed both the income and resource limits are
+ only included in the total for those exceeding the income limits.
+ Source: Special tabulations of 2019 SNAP QC data for the Federal income test predictions and FY 2023 for
+ the Federal resource test predictions (using December 2019 SIPP data to predict resource eligibility).
+
+
+
+1.      Households with Elderly
+
+        Previous studies, such as the 2016 report on Asset Limits, SNAP Participation and
+
+Financial Stability,70 and program data indicate that elderly participants tend to have higher
+
+
+70 Ratcliffe, Caroline, Sara Armstrong, Emma Kalish, Signe-Mary McKernan, Christina Oberlin, Catherine Ruggles,
+
+and Laura Wheaton. 2016. “Asset Limits, SNAP Participation, and Financial Stability.” Washington, DC. Prepared
+
+
+
+                                                       56
+income and resources than other SNAP households. In FY 2023, the average gross monthly
+
+income for SNAP households with an elderly individual was $957 per person, while the average
+
+gross monthly income for all SNAP households was $557 per person.71 Due to their higher
+
+incomes and smaller household sizes, elderly households were nearly twice as likely as all
+
+households to receive the minimum benefit (16 percent versus 8.7 percent).72 Likewise, elderly
+
+households were more likely to have resources above the SNAP limit, even taking into account
+
+the higher resource limit for these households. The 2016 Asset Limits study determined that
+
+nearly two-thirds (62 percent) of low-income households with resources above the Federal limit
+
+contained an elderly individual, compared to 37 percent of households below the Federal
+
+resource limit.
+
+2.      Households with Children
+
+        Similar to households with elderly, the 2016 report on Asset Limits, SNAP Participation
+
+and Financial Stability73 found that households with children tend to have higher resources (22
+
+percent with resources above the Federal limit) than households with disabled individuals (14
+
+percent with resources above the Federal limit) and households without children, elderly, or
+
+disabled individuals (13 percent with resources above the Federal limit). SNAP households with
+
+children also tend to have more earned income than other households. In FY 2023, the average
+
+
+
+
+by the Urban Institute and Orlin Research for the U.S. Food and Nutrition Service. Available online:
+https://www.urban.org/sites/default/files/publication/81966/2000843-Asset-Limits-SNAP-Participation-and-
+Financial-Stability.pdf.
+71 See Tables A. 17 and A.18: “Characteristics of Supplemental Nutrition Assistance Program (SNAP) Households:
+
+Fiscal Year 2023.” Available online: https://fna-prod.azureedge.us/sites/default/files/resource-files/snap-FY23-
+Characteristics-Report.pdf.
+72 Ibid, Table A. 12.
+73 Ratcliffe, Caroline, Sara Armstrong, Emma Kalish, Signe-Mary McKernan, Christina Oberlin, Catherine Ruggles,
+
+and Laura Wheaton. 2016. “Asset Limits, SNAP Participation, and Financial Stability.” Washington, DC. Prepared
+by the Urban Institute and Orlin Research for the U.S. Food and Nutrition Service. Available online: https://fna-
+prod.azureedge.us/sites/default/files/ops/SNAPAssets.pdf.
+
+
+                                                       57
+monthly earned income for SNAP households with children was $959, while the average
+
+monthly earned income for all SNAP households was $428.74
+
+3.      Households with Earnings
+
+        Our analysis demonstrates that the income test has a greater impact on households with
+
+earnings, which is consistent with program data and prior studies that suggest that SNAP
+
+households with earnings are more likely to be impacted by income limits than resource limits.
+
+Households with earnings have higher average incomes than other households, both on a per-
+
+household and per-person basis.75 In FY 2023, the average gross monthly income for households
+
+with earnings was $1,795 per household or $641 per person, and the average gross monthly
+
+income for all SNAP households was $1,059 per household or $557 per person. The 2016 Asset
+
+Limits study found that households with earned income were less likely to have resources above
+
+the SNAP limit. Based on an internal USDA estimate using FY 2019 SNAP QC data,76 about
+
+half of households that would become income ineligible if BBCE were eliminated had earned
+
+income (53.7 percent). About 74 percent of the reduction in benefits among those exceeding the
+
+Federal income limit came from households with earnings.
+
+        Regarding households with earned income, the Department believes that SNAP’s benefit
+
+formula, which includes features such as an earned income deduction, already accounts for any
+
+concerns regarding the phase-out of benefits as income rises. Based on internal USDA estimates,
+
+among households that exceed the income and/or resource limits, approximately 8 percent of
+
+households have monthly income up to $500 over the SNAP income limit. Additionally, 25
+
+
+74 See Tables A.18: “Characteristics of Supplemental Nutrition Assistance Program (SNAP) Households: Fiscal
+
+Year 2023.” Available online: https://fna-prod.azureedge.us/sites/default/files/resource-files/snap-FY23-
+Characteristics-Report.pdf.
+75 Ibid, Tables A. 2.
+76 As stated elsewhere, the Department used FY 2019 SNAP QC data instead of more recent data to estimate
+
+household income due to the potential influence of pandemic-related emergency allotment payments that may have
+inflated income in the FY 2020-2023 QC datasets.
+
+
+                                                      58
+percent of households have resources up to $5,000.77 Because these households would no longer
+
+receive SNAP benefits under this proposed rule, they may be incentivized to spend down their
+
+resources or reduce hours at work to continue receiving SNAP benefits.
+
+4.       Race and Ethnicity
+
+         The Department’s ability to determine the impacts of the rule by race is limited by
+
+incomplete data on the race and ethnicity of SNAP participants. In the FY 2023 QC data, race
+
+and ethnicity is unknown for 14.5 percent of the SNAP caseload,78 and therefore the Department
+
+is unable to accurately estimate the impact of the proposed rule by race. With that understanding,
+
+the Department analyzed the SNAP QC data to estimate the impact of the proposed rule and
+
+found the impact would be greatest for those households for which race or ethnicity of the
+
+household head is unknown (20.5 percent are expected to no longer receive benefits). Among
+
+households for which race and ethnicity data is available, the proposed rule would impact
+
+African-Americans the least. 13.5 percent of African American households would not receive
+
+SNAP benefits under Federal statutory income and resource limits for SNAP, and 20 percent of
+
+Asian households would no longer receive SNAP benefits due to enforcing the Federal statutory
+
+income and resource limits for SNAP. 18.6 percent of Hispanic households would no longer
+
+receive SNAP benefits due to enforcing the Federal statutory income and resource limits for
+
+SNAP. Similarly, 17.9 percent of multiple race households would no longer receive SNAP
+
+
+77 The Department used FY 2019 SNAP QC data for estimates related for income and FY 2023 SNAP QC data and
+
+December 2019 SIPP data for estimates related to resources and compared each household’s income or resources to
+the limits that were in place during the year of the data source. See Section III.D for more information on the
+methodology and data sources used for this RIA. In FY 2023, the resource limit was $4,250 for households with an
+elderly or disabled member and $2,750 for other households. Households with an elderly and disabled member are
+excluded from the income-related estimates in this analysis because they are not subject to the gross income test and
+are unlikely to be affected by the net income test given that they would need a net income low enough to receive a
+positive benefit.
+78 See Tables A.21: “Characteristics of Supplemental Nutrition Assistance Program (SNAP) Households: Fiscal
+
+Year 2023.” Available online: https://fna-prod.azureedge.us/sites/default/files/resource-files/snap-FY23-
+Characteristics-Report.pdf.
+
+
+                                                         59
+benefits due to enforcing the Federal statutory income and resource limits for SNAP. Households
+
+with a White, African-American, or Native American head of household would be slightly less
+
+impacted. 16.3 percent of White households would no longer receive SNAP benefits due to
+
+enforcing the Federal income and statutory resource limits for SNAP. Finally, Native American
+
+heads of household are also less likely to be impacted, with 16.7 percent of these households
+
+would no longer receive SNAP benefits due to enforcing the Federal income and statutory
+
+resource limits for SNAP. See Table 14 below for a detailed breakdown.
+
+
+ Table 15. Share of SNAP households, individuals, and benefits with specified household
+ characteristics that exceed a combination of the federal income and resource limits
+
+                                                             Race/Ethnicity
+
+
+                                                                                               Multiple
+                                             African                                Native
+                                White,                                  Asian,                   races
+                                            American,      Hispanic,               American,                 Race
+                    ALL          Not                                     not                   reported,
+                                               not         Any Race                  not                   Unknown
+                               Hispanic                                Hispanic                   not
+                                            Hispanic                               Hispanic
+                                                                                               Hispanic
+
+                     (n)          (n)          (n)            (n)         (n)         (n)         (n)         (n)
+
+ All SNAP
+                  22,130,759   8,387,558    5,422,036      2,766,345   840,969      287,700    199,177     3,208,960
+ households*
+ Exceeding the
+ Federal
+                    5.4%         5.3%         4.2%           5.7%        5.2%        4.8%        5.1%        8.3%
+ income
+ limit(s)**
+ Exceeding the
+ Federal
+                    11.5%        11.0%        9.3%          12.9%       14.8%       11.9%       12.8%       12.2%
+ resource
+ limit***
+   Total            16.9%        16.3%        13.5%         18.6%       20.0%       16.7%       17.9%       20.5%
+ All
+ participating    42,176,946   16,106,473   11,053,462     7,059,429   1,518,122    680,679    1,579,329   8,655,957
+ individuals
+ Exceeding the
+ Federal
+                    4.7%         4.7%         3.7%           6.2%        5.3%        3.0%       10.3%        6.3%
+ income
+ limit(s)
+ Exceeding the
+ Federal            12.9%        12.2%        10.2%         14.4%       17.1%       13.3%       14.3%       13.5%
+ resource limit
+
+
+
+
+                                                      60
+  Total              17.6%         16.9%         13.9%         20.6%        22.4%         16.3%        24.6%          19.8%
+
+ *The number of all SNAP households was derived from State-reported administrative data for FY 2024. The race subgroup
+ totals were calculated by first determining the proportion of each subgroup in the FY 2023 SNAP QC data and applying
+ those percentages to the full caseload in FY 2024 (22,130,759 households).
+ **Estimates of households exceeding the income limits apply only the net income test to households with elderly or
+ disabled members. Both the gross income and net income tests are applied to all other households.
+ ***To avoid double-counting, households and individuals who exceed both the income and resource limits are only
+ included in the total for those exceeding the income limits.
+ Source: Special tabulations of 2019 SNAP QC data for the Federal income test predictions and FY 2023 for the Federal
+ resource test predictions (using December 2019 SIPP data to predict resource eligibility).
+
+
+
+
+    B. Impacts by State
+
+
+The proposed rule would also have varying impacts by State. By nature of standardizing
+
+guidelines for all States, it would disproportionately affect SNAP households in States that
+
+currently have more expansive categorical eligibility policies. As of August 2025, all but seven
+
+States use some form of non-cash expanded categorical eligibility.79 An analysis using FY 2019
+
+and FY2023 QC data found that the percentage of SNAP households that would no longer
+
+receive SNAP benefits in States that currently use expanded categorical eligibility policies varied
+
+from a high of 29.2 percent to a low of about 8.7 percent.80 For example, the ten States in which
+
+20 percent or more of SNAP households would be ineligible and no longer receive SNAP
+
+benefits (Arizona, California, Colorado, Delaware, Iowa, Massachusetts, Montana, Nevada,
+
+North Dakota, and Oregon) all have relatively high gross-income limits (between 160 and 200
+
+percent of the FPG) for the benefit or service conferring categorical eligibility. None of these ten
+
+
+79 The States that would not be affected by the proposed rule are Kansas, Mississippi, Missouri, South Dakota,
+
+Tennessee, Utah, and Wyoming.
+80 Note that in 2023, Alaska and Arkansas were among the States that did not use any BBCE policies. Since then,
+
+Alaska has begun using categorical eligibility for households that receive a TANF notice of familial support if the
+household has gross income under 200 percent of poverty. Arkansas has begun using categorical eligibility for
+households that receive a TANF brochure if the household gross income is under 130 percent of the federal poverty
+guideline for non-elderly or disabled households and under 160 percent for elderly or disabled households and if
+their resources are below $5,500. Additionally, due to methodological limitations, these results exclude households
+that no longer receive SNAP benefits due to the resource test in Guam and the Virgin Islands.
+
+
+                                                         61
+States have a resource limit.81 A table showing estimated impacts by State is included in
+
+Appendix C.
+
+
+VI.      Uncertainties
+         There are several uncertainties that impact the estimates included in the RIA. Those
+
+uncertainties, and their potential impacts on the estimates, are discussed below.
+
+      A. Baseline
+      This analysis is based on the impact of the proposed rule on SNAP operations, participation
+
+and costs as compared with current SNAP policy baseline as developed for the Midsession
+
+Review of the FY 2026 President’s Budget. The Midsession Review baseline includes all
+
+estimated impacts from changes that affect SNAP participation and benefits in P.L. 119-21.
+
+However, given that most of its provisions were not yet implemented at the time the baseline was
+
+developed and none of their impacts are in the available administrative data, there is inherent
+
+uncertainty regarding the extent of these provisions’ impacts on the baseline. It is possible that
+
+the estimated SNAP participation levels and benefit spending in the baseline are significantly
+
+different from actual participation and spending when all the impacts of P.L. 119-21 are known.
+
+
+      B. Resources
+      Because resource information is not collected during eligibility determination in States that
+
+have eliminated the resource limit through BBCE policies, the Department is uncertain how
+
+precise its estimate is for the number of households that would no longer receive SNAP benefits
+
+after removing households who exceed the Federal statutory income limit. In the absence of
+
+reliable resource data, the Department has estimated resource ineligibility using self-reported
+
+data from the 2019 SIPP. While the Department is confident in its quantitative methods, it is less
+
+
+81 See Broad Based Categorical Eligibility. Available online: https://www.fna.usda.gov/snap/broad-based-
+
+categorical-eligibility#2
+
+
+                                                       62
+confident in the accuracy of the survey data. Self-reported data tends to be less reliable due to
+
+poor recall and/or reporting bias. As a result, there is some uncertainty regarding the accuracy of
+
+the Department’s estimate for how many households would no longer receive SNAP benefits due
+
+to the resource limit. The Department requests comments on the availability of other data sources
+
+that can be used to estimate resources for these SNAP households.
+
+
+    C. Payment Error Rates and Benefit Cost Sharing
+     As stated elsewhere in this RIA, Section 10105 of the OBBB requires that some State
+
+agencies pay a portion of the cost of SNAP benefits based on their payment error rates beginning
+
+in FY 2028. The Department acknowledges that this proposed rule may impact payment errors.
+
+However, the Department is unable to quantify how this proposed rule may impact error rates, as
+
+factors other than BBCE may result in greater changes to payment error rates that outweigh
+
+BBCE-related impacts on errors, as noted in a 2012 GAO report.82 Therefore, the Department is
+
+unable to predict how this rule may impact individual State benefit cost sharing or total State
+
+transfer costs (SNAP benefit payments) at this time.
+
+    D. Academic Literature
+        Numerous academic studies suggest methods and estimates that could be applicable to
+
+assessing the effects of this proposed rule. Especially worth highlighting, in that it illustrates
+
+pitfalls more broadly characterizing this literature, is Garfinkel et al. (2022), an extensive
+
+benefit-cost analysis relevant to programs that make payments to households that include
+
+children.83 These authors compile studies about the effect of cash and near-cash dissemination
+
+
+
+82 Government Accountability Office. “Supplemental Nutrition Assistance Program: Improved Oversight of State
+
+Eligibility Expansions Needed,” July 2012, Available at: https://www.gao.gov/products/gao-12-670. SNAP payment
+errors are the percentage of SNAP benefits paid in error, including both underpayments and overpayments.
+83 Garfinkel, I., L. Saricsany, E. Ananat, S. Collyer, R.P. Hartley, B. Wang, and C. Wimer, “The Benefits and Costs
+
+of a Child Allowance,” Journal of Benefit-Cost Analysis, 13(3): 335–362, doi:10.1017/
+bca.2022.15, 2022.
+
+
+                                                        63
+on recipient households’ own outcomes, as well as beneficial and costly spillover effects on the
+
+rest of society—focusing on the subset of published literature that seems effective at
+
+distinguishing between causation and correlation. If the Garfinkel et al. results could be
+
+extrapolated to the assessment of this proposed rule’s effects on child-inclusive households, it
+
+would provide a notable step toward more thorough quantification of benefits and costs in this
+
+regulatory impact analysis. However, Bakija (2024, p. 53 84) warns that Garfinkel et al.’s
+
+estimates should be taken with a “grain of salt,” and what follows is an exploration of various
+
+technical details that are consistent with this note of skepticism.85
+
+         As regards recipient households’ outcomes, Garfinkel et al. find especially high-
+
+magnitude empirical results for educational attainment, lifetime earnings, and health and
+
+longevity. These outcomes are plausibly part of a chain of causal links:
+
+•   Households that receive cash or near-cash payments use these resources in various ways in
+
+    the near- and medium-term, with a subset of the resource use potentially directed to
+
+    education;
+
+•   Increased educational attainment can then improve lifetime earnings, which in turn yields
+
+    more resources for increased longevity and better health.
+
+An approach that collapses this lifetime of effects into a single moment’s value could be
+
+achieved by assuming that a dollar of payment is worth a dollar to the recipient; adding the
+
+
+
+
+84 Bakija, J., “The US Individual Income Tax: Recent Evolution and Evidence,” Journal of Economic Perspectives,
+
+38(3): 33-60, 2024.
+85 Several of the listed forms of unreliability may be found in other publications, such as: García, J.L., J.J. Heckman,
+
+D.E. Leaf, and M.J. Prados, “Quantifying the Life-Cycle Benefits of an Influential Early-Childhood Program,”
+Journal of Political Economy, 128: 2502–2541, 2020; Hendren, N., and B. Sprung-Keyser, “A Unified Welfare
+Analysis of Government Policies,” Quarterly Journal of Economics, 135(3): 1209–1318, 2020; Bailey, M. J., H.
+Hoynes, M. Rossin-Slater, and R. Walker, “Is the Social Safety Net a Long-Term Investment? Large-Scale Evidence
+from the Food Stamps Program,” Review of Economic Studies 91(3): 1291-1330, 2024.
+
+
+                                                          64
+outcomes that eventually flow from a dollar to the transfer-dollar itself would be a form of
+
+double-counting.
+
+       If there is concern about oversimplification—perhaps due to liquidity constraints for
+
+relevant households—in stating that each dollar is worth no more than a dollar to recipients, then
+
+the analytic task is substantially more challenging. Causal links must be tracked, as illustrated
+
+below in the conceptual diagram; costs (between Time0 and Time1) generate benefits (in Time1),
+
+which feed into a later time period’s costs and then benefits, and so forth for the remaining
+
+lifetime. Resource use between Time0 and Time1 could take myriad forms, some of which
+
+involve life outcomes sufficiently meaningful for data to exist that allow for compelling
+
+econometric studies—education is a key example—whereas others are scattered across less-
+
+momentous transactions, such as the purchase of more nutritious items while grocery-shopping.
+
+Garfinkel et al. include a cost line item of $302 of additional within-household education costs
+
+per $1000 of cash or near-cash program payments received (rising to $322 after adding another
+
+within-household estimate that these authors find to have the same sign). They thus imply that
+
+the other $678 does not flow to any resource use—which might be plausible in an analysis
+
+concluding that subsidization of human capital formation generates deadweight loss, but not
+
+where the estimate of overarching value to recipient households is greater than the original
+
+$1000. Here, if the $1000 is included as a Time0 benefit to recipient households, it should also
+
+be included as an approximate cost (which Garfinkel et al. neglect to do).
+
+
+
+
+                                                65
+ Figure __. Conceptual Diagram, Illustrating Benefit-Cost Links Over Recipient Lifetimes
+ Figure 1. Conceptual Diagram, Illustrating Benefit-Cost Links Over Recipient Lifetime
+           T0                                          Time                                             Time2
+                                                       Time11
+          Time0
+
+
+
+                         nutrition cost                                                             health
+                                                     health
+                        (e.g., healthier                                                           improve-
+                                                  improvement
+         SNAP or             food)                                                                   ment.
+                                                                                                       fo
+
+
+
+          other
+        nutrition-
+        assistance
+         payment           household baseline
+                                                                                                                earnings
+                          resources shift from               earnings
+                                                                         cost of products related to            increase
+                         food to education, etc.             increase     human capital formation
+
+
+
+
+                        costs equal original nutrition-                       costs that may be
+                      assistance payment or the sum of                         easy to overlook
+                         household net benefits over
+                     remaining lifetime, whichever is less
+                             (default assumption)
+
+
+
+
+         Another problematic aspect of the Garfinkel et al. accounting rubric is its simplistic
+
+addition of the value of increased household earnings ($1,083) with the value of improved health
+
+and longevity (the sum of $378 for parents, $10 neonatal and $2,250 for other children). If
+
+improved health and longevity feed into increased earnings—e.g., through enhanced
+
+productivity—then simplistic addition will include double-counting. In a related aspect of how
+
+effects interact as time unfolds, if some of the increased earnings are used for (costly) products
+
+or services that contribute to health and longevity, that associated cost must be included to
+
+achieve appropriate welfare accounting.
+
+         Garfinkel et al. ultimately claim that $1000 of cash or near-cash payments are valued by
+
+recipients at $4,473. They cite Acland (2021) to support the possibility that each dollar of
+
+program payments could be worth more than a dollar to recipients.86 However, in Acland’s
+
+
+
+86 Acland, D., “Poverty, Irrationality, and the Value of Cash Transfers,” Journal of Benefit-Cost Analysis, 12: 227–
+
+257, 2021.
+
+
+                                                                        66
+simulation, the value to recipients is highly unlikely to be more than twice the face value—and
+
+with less-extreme assumptions, could exceed the face value barely at all—rather than being
+
+multiplied by more than four times.
+
+         Further delving into the details of how cited material is reflected in Garfinkel et al.’s
+
+analysis raises more questions. For instance, accompanying the earnings estimate is a tax line
+
+item, in which the now-higher-income recipients pay $303 and broader society receives the
+
+identical amount, for a net zero effect on societal welfare. However, if the supply of human-
+
+capital-enhanced labor has increased, the tax gains contribute to (and, in fact, slightly understate)
+
+a net social gain—per the diagrammatic analysis of a secondary market in Harberger (1971),
+
+revisited in Harberger (2018).87 Alternatively, the net-zero tax result could reflect an implicit
+
+assumption that employment effects are not associated with productivity improvements from a
+
+society-wide perspective but instead reflect the displacement of other workers from high-
+
+remuneration jobs.88 In this case, the $1,083 earnings for recipients (who switch into the higher-
+
+paying jobs) should be offset in the accounting ledger with an equal loss for the rest of society.
+
+         Garfinkel et al. estimate that the highest-magnitude benefit experienced outside recipient
+
+households is due to reductions in crime. The link between SNAP and crime reduction is
+
+established using point-in-time data about incarceration, whereas the available estimates of the
+
+costs of a trajectory of potential criminal activity are tallied over a lifetime. A straightforward
+
+combination of these two inputs—yielding an estimate of $86, per Supplementary Appendix 4
+
+
+
+87 Harberger, A.C., “Three Basic Postulates for Applied Welfare Economics: An Interpretive Essay,” Journal of
+
+Economic Literature, 9(3): 785-797, 1971. Harberger, A.C., “Triangles and All That,” in Teaching Benefit-Cost
+Analysis (pp. 16-39), Edward Elgar Publishing, 2018.
+88 A 2024 report, “Advancing the Frontiers of Benefit-Cost Analysis: Progress on Federal Priorities, Insights for the
+
+Research Community, and Emerging Topics,” https://bidenwhitehouse.archives.gov/wp-
+content/uploads/2024/10/2024-Advancing-the-Frontiers-of-Benefit-Cost-Analaysis-Report.pdf, notes the difficulty
+in distinguishing between job displacement and net societal productivity improvements when interpreting reduced-
+form estimates of earnings effects.
+
+
+                                                         67
+(section A4.IX.b) of Garfinkel et al.’s paper—would have a tendency toward underestimation,
+
+the extent of which depends on the mismatch between point-in-time and lifetime metrics.
+
+Especially serious crimes would tend to receive long sentences, thus lessening the mismatch (by
+
+contrast, perpetrators of petty misdemeanors could cycle in and out of incarceration, and thus be
+
+more likely to be missed by a point-in-time survey). In the weighted-across-crimes average of
+
+costs to victims and law enforcement, homicide strongly dominates—its higher cost per crime
+
+more than offsetting its relative rarity89—and as a result, the tendency of the $86 estimate toward
+
+understatement would be only moderate. By contrast, Garfinkel et al. adjust it to $1,746.
+
+         For the reasons listed above, estimates from the Garfinkel et al. study are not
+
+incorporated into the quantitative portions of this regulatory impact analysis. However, we
+
+request comment on this paper and related publications—whether any of their elements are
+
+sufficiently reliable, or could be made so, to contribute to the goal of reasonable quantification of
+
+potential benefits and costs of lessened nutrition-assistance payments to child-inclusive
+
+households.
+
+
+
+
+VII. Sensitivity Analysis
+
+         Table 16 illustrates how the RIA’s estimates might change if different assumptions were
+
+used in the main analysis for this proposed rule. Sensitivity analysis estimates were produced
+
+using the same general methodology as the primary estimates in the RIA. Alternative
+
+assumptions used for the sensitivity analysis include:
+
+
+
+
+89 Small sample size is another potential weakness in this aspect of the quantification.
+
+
+
+
+                                                          68
+     Scenario A. Assume a 3-percentage point increase in the share of SNAP households
+
+     exceeding the Federal resource limit from 11.5 percent to 14.5 percent due to SNAP
+
+     households underreporting resources in the SIPP.
+
+     Scenario B. Assume a 25 percent decrease (or 2.9-percentage point decrease) in the share of
+
+     SNAP households exceeding the Federal resource limit from 11.5 to 8.6 percent each year
+
+     due to SNAP households spending down resources to continue receiving SNAP benefits.
+
+     Scenario C. Assume a 10 percent increase in the SNAP benefit baseline each year due to
+
+     uncertainty in the baseline related to OBBB or other factors.
+
+     Scenario D. Assume a 10 percent decrease in the SNAP benefit baseline each year due to
+
+     uncertainty in the baseline related to OBBB or other factors.
+
+Table 16 breaks down each scenario’s impact on overall Federal transfers during the first year
+
+that the rule would affect the full caseload (FY 2029),90 as well as over the 5-year analysis period
+
+of this RIA (FY 2027 through FY 2031). This RIA estimates a decrease in Federal transfers of
+
+$12.934 billion in FY 2029 and $44.649 billion over FY 2027 to FY 2031.
+
+ Table 16: Sensitivity Analysis
+                                                            One-Year               Five-Year
+ Estimated Change in SNAP Benefits
+                                                          Transfers (FY          Transfers (FY
+ ($millions)
+                                                             2029)                2027 – 2031)
+
+ In RIA as proposed                                           -$14,270               -$50,821
+ Scenario A: Assume the share of
+ households exceeding the Federal resource
+                                                              -$17,705               -$63,052
+ limit increases from 11.5 percent to 14.5
+ percent
+ Scenario B: Assume the share of
+ households exceeding the Federal resource
+                                                              -$10,950               -$38,997
+ limit decreases from 11.5 percent to 8.6
+ percent.
+
+90 As noted elsewhere, the rule is expected to impact only half the caseload in the first year of implementation (FY
+
+2028) due to the cycle of SNAP certification periods. Therefore, FY 2029 would be the first year that the full
+caseload would be affected by this rule.
+
+
+                                                         69
+ Scenario D: Assume benefit baseline is 10
+                                                            -$15,697              -$55,903
+ percent higher in each year.
+
+ Scenario E: Assume benefit baseline is 10
+                                                            -$12,843              -$45,739
+ percent lower in each year.
+
+
+
+    A. Scenario A: Greater Share of SNAP Households Exceeding Federal Resource Limit
+       Due to Underreporting Resources in the SIPP
+    Scenario A of the Sensitivity Analysis estimates the benefit impact if more SNAP households
+
+exceeded the Federal SNAP resource limit91 due to the change in categorical eligibility. This
+
+RIA assumes that about 11.5 percent of SNAP households have resources above the Federal
+
+SNAP limit in FY 2023.92 Scenario A assumes that households are underreporting their resources
+
+in the SIPP and as a result, there are more SNAP households exceeding the Federal SNAP
+
+resource limit than estimated for the primary estimate in this RIA, increasing from 11.5 percent
+
+of SNAP households exceeding the Federal SNAP resource limit to 14.5 percent. Under this
+
+scenario, more SNAP households would no longer receive SNAP benefits due to changes in
+
+categorical eligibility, resulting in the transfer savings increasing by $3.434 billion in FY 2029
+
+compared to the primary estimates in this RIA. Over the five-year period FY 2027 to FY 2031,
+
+Scenario A would increase transfer savings by approximately $12.231 billion compared to the
+
+primary estimates generated for the proposed rule. The increased transfer savings in this scenario
+
+is due to more SNAP households exceeding the Federal resource limit due to the restriction of
+
+categorical eligibility.
+
+
+
+
+91 In FY 2024, the resource limit was $2,750 for households without an elderly or disabled member, and $4,250 for
+
+households where at least one person is elderly or disabled.
+92 As discussed elsewhere in this RIA, the Department used SIPP data from December 2019 and an algorithm to
+
+estimate the percentage of SNAP households that would exceed the Federal resource limit in FY 2023.
+
+
+                                                       70
+    B. Scenario B: Smaller Share of SNAP Households Exceeding Federal Resource Limit
+       Due to Spending Down Resources to Continue Receiving SNAP Benefits.
+Scenario B of the Sensitivity Analysis assumes that less SNAP households would exceed the
+
+Federal resource limit due to the change in categorical eligibility because SNAP households no
+
+longer receiving SNAP benefits due to this rule may spend down their resources below the
+
+federal SNAP limit so they can continue receiving SNAP benefits. Based on an analysis using
+
+the December 2019 SIPP data, approximately 25 percent of households with resources exceeding
+
+the Federal limit for FY 202393 have resources below $5,000. The Department believes these are
+
+the households that could or would reasonably spend down their savings to maintain SNAP
+
+benefits. For Scenario B of the Sensitivity Analysis, the Department assumes that these SNAP
+
+households spend down their resources so it is within the SNAP Federal resource limit.
+
+Therefore, this scenario assumes that the 11.5 percent of SNAP households exceeding the
+
+resource limit would be reduced by 25 percent, to 8.6 percent of SNAP households exceeding the
+
+federal resource limit. Under this scenario, the transfer savings would reduce by $3.320 billion
+
+in FY 2029 compared to the primary estimates in this RIA. Over the five-year period FY 2027 to
+
+FY 2031, Scenario B would reduce transfer savings by approximately $11.824 billion compared
+
+to the primary estimates generated for the proposed rule. The reduced transfer savings in this
+
+scenario is due to fewer SNAP households exceeding the Federal resource limit due to the
+
+restriction of categorical eligibility proposed in this rule.
+
+
+    C. Scenario C: SNAP Benefit Baseline is Higher than Expected
+    Scenario C of the Sensitivity Analysis assumes that the SNAP benefit baseline is 10 percent
+
+higher each year compared to the Department’s current baseline. The Department’s baseline
+
+
+
+93 In FY 2023, the SNAP Federal resource limit was $4,250 for households with an elderly or disabled member and
+
+$2,750 for all other households.
+
+
+                                                      71
+incorporates SNAP provisions that were recently passed in P.L. 119-21 and not yet implemented
+
+at the time this RIA was written, so the magnitude of the impact is uncertain. Under this
+
+scenario, the transfer savings would increase by $1.427 billion in FY 2029 compared to the
+
+primary estimates in this RIA. Over the five-year period FY 2027 to FY 2031, Scenario D would
+
+increase transfer savings by approximately $5.082 billion compared to the primary estimates
+
+generated for the proposed rule. The increased transfer savings in this scenario is due to a higher
+
+cost of SNAP benefits at baseline than the Department estimated for this RIA.
+
+   D. Scenario D: SNAP Benefit Baseline is Lower than Expected
+       Scenario D of the Sensitivity Analysis assumes that the SNAP benefit baseline is 10
+
+percent lower in each year, compared to the Department’s current estimate. Under this scenario,
+
+the transfer savings would decrease by $1.427 billion in FY 2029 compared to the primary
+
+estimates in this RIA. Over the five-year period FY 2027 to FY 2031, Scenario D would
+
+decrease transfer savings by approximately $5.082 billion compared to the primary estimates
+
+generated for the proposed rule. The reduced transfer savings in this scenario are due to a higher
+
+cost of SNAP benefits at baseline than the Department estimated for this RIA.
+
+
+VIII. Alternatives
+The Department also considered an alternative approach, which is the “ongoing and substantial”
+
+framework proposed in the 2019 proposed rule (described below). The Department believes the
+
+current proposal to align SNAP categorical eligibility with receipt of TANF assistance is the best
+
+solution because it eliminates discrepancies between SNAP and TANF regulations and is easier
+
+to operationalize than the alternative.
+
+   A. Ongoing and Substantial for to All Households
+The Department considered returning to the categorical eligibility framework originally proposed
+
+in the July 24, 2019, proposed rule, “Revision of Categorical Eligibility in the Supplemental
+
+
+                                                72
+Nutrition Assistance Program (SNAP)”.24 Under the “ongoing and substantial” framework of the
+
+2019 proposed rule, both cash and non-cash TANF benefits could confer categorical eligibility
+
+but only if those benefits were “ongoing and substantial”. To be considered “ongoing,” the
+
+benefits would be those a household receives for a period of at least six months. To be
+
+considered “substantial,” the benefits would be valued at a minimum of $50 per month or, should
+
+HHS develop a minimum threshold amount for TANF cash benefits, the higher of the two
+
+standards.
+
+
+In addition, non-cash categorical eligibility would be limited to specific types of TANF
+
+benefits—subsidized employment, work supports, and/or childcare—that support family self-
+
+sufficiency and involve meaningful eligibility determinations. The alternative approach would
+
+remove mention of TANF purposes from § 273.2(j)(2), since the Department understands from
+
+HHS that these distinctions are not necessarily meaningful in conferring non-cash categorical
+
+eligibility because different States may consider similar benefits to be furthering different TANF
+
+purposes.25 Instead, the alternative approach would link categorical eligibility to specific types of
+
+TANF benefits rather than to TANF block grant purposes.
+
+
+Finally, the alternative approach would also simplify the terminology used at § 273.2(j)(2) from
+
+“non-cash or in-kind benefits or services” to “non-cash benefits.” For oversight purposes, the
+
+proposal would also require State agencies to inform FNA of all non-cash TANF benefits
+
+conferring categorical eligibility.
+
+
+With the introduction in the alternative of the “ongoing” and “substantial” requirements, the
+
+Department would seek to eliminate the practice of conferring categorical eligibility based on
+
+receipt of nominal, one-time benefits. Requiring the benefits to be substantial limits categorical
+
+
+
+
+                                                 73
+eligibility to those TANF benefits for which a State is more likely to establish a meaningful
+
+eligibility determination.
+
+
+In addition, the types of benefits conferring categorical eligibility under the alternative approach
+
+would be limited to those that provide opportunities for households to obtain employment and
+
+financial stability. The emphasis on TANF benefits that directly encourage self-sufficiency
+
+aligns with the amendments to the Act made by Sec. 313 of the Fiscal Responsibility Act of 2023
+
+(FRA, Pub. L. 118-5). In June 2023, the FRA expanded SNAP’s purpose to include assisting
+
+low-income adults in obtaining employment and increasing their earnings. The Department
+
+believes this reaffirms efforts to reduce dependency on public assistance programs and increase
+
+self-sufficiency. The framework of the alternative approach would align categorical eligibility
+
+with the new statutory purpose of the program, which is explicitly tailored to support work.
+
+
+In withdrawing the 2019 proposed rule, the Department determined the proposed revisions did
+
+not sufficiently justify the impact on SNAP households or the costs to State agencies to
+
+implement the change. However, the Department believes that the alternative approach merits
+
+reconsideration at this time. Unlike the proposal in this Notice of Public Rulemaking (NPRM), it
+
+acknowledges that some TANF non-assistance, non-cash benefits may comport with SNAP’s
+
+standards for eligibility requirements and SNAP’s mission to support participants’ self-
+
+sufficiency through employment. Ultimately, the Department chose the proposal in this NPRM
+
+because implementation of categorical eligibility based on alignment with TANF assistance
+
+would be less administratively burdensome for State agencies than the “ongoing and substantial”
+
+standard.
+
+
+
+
+                                                 74
+As discussed elsewhere in this rule, most households receiving SNAP benefits because they were
+
+conferred eligibility through BBCE are not receiving “ongoing and substantial” TANF benefits.
+
+Most of these households receive a pamphlet, brochure, or other referral information through
+
+BBCE to confer SNAP eligibility. Additionally, the Department does not have data that permits
+
+it to estimate households receiving “ongoing and substantial” TANF benefits compared to other
+
+TANF benefits that confer SNAP eligibility. While the Department believes the primary
+
+estimates in this RIA would be the best estimates for the alternative approach’s impacts, the
+
+Department requests comments on data sources that can be used to estimate households
+
+receiving “ongoing and substantial” benefits as discussed in this section.
+
+
+proposed
+
+
+
+
+                                                75
+IX.   Appendices
+                                         Appendix A
+
+                 BROAD-BASED CATEGORICAL ELIGIBILITY
+ Broad-based categorical eligibility (BBCE) is a policy in which households may become
+ categorically eligible for SNAP because they qualify for a non-cash Temporary
+ Assistance for Needy Families (TANF) or State maintenance of effort (MOE) funded
+ benefit. The table below shows which States implement BBCE, the programs that confer
+ BBCE, the asset limit of the TANF/MOE program, and the gross income limit of the
+ TANF/MOE program.
+
+ BBCE cannot limit eligibility. Households that are not eligible for the program that
+ confers categorical eligibility may apply for and receive SNAP under regular program
+ rules. Under regular program rules, SNAP households with elderly or disabled members
+ do not need to meet the gross income limit but must meet the net income limit.
+
+                                                                                  Gross
+                                                                 Asset Limit of   Income
+States (46)             TANF/MOE Program Description             TANF/MOE         Limit of
+                                                                 Program          TANF/MOE
+                                                                                  Program1
+Alabama                 All households are eligible (brochure)   No limit on assets 130%
+                        All households are eligible (Support for
+Alaska                                                           No limit on assets 200%
+                        you and your family notice)
+                        All households are eligible (referral on
+Arizona                                                          No limit on assets 185%
+                        application)
+                        All elderly or disabled households are
+Arkansas                                                         $5,5002          165%
+                        eligible (brochure)
+                        All non-elderly or disabled households
+Arkansas                                                       $5,5002            130%
+                        are eligible (brochure)
+California              All households are eligible (pamphlet)   No limit on assets 200%
+                        All households are eligible (notice on
+Colorado                                                         No limit on assets 200%
+                        application)
+                        All households are eligible (Help for
+Connecticut                                                      No limit on assets 200%
+                        People in Need brochure)
+                        All households are eligible (application
+Delaware                                                         No limit on assets 200%
+                        refers to pregnancy prevention hotline)
+
+
+
+
+                                              76
+                                                                                   Gross
+                                                                  Asset Limit of   Income
+States (46)            TANF/MOE Program Description               TANF/MOE         Limit of
+                                                                  Program          TANF/MOE
+                                                                                   Program1
+District of Columbia   All households are eligible (brochure)     No limit on assets 200%
+Florida                All households are eligible (notice)       No limit on assets 200%
+                       All households are eligible (TANF
+Georgia                Community Outreach Services                No limit on assets 130%
+                       brochure)
+Guam                   All households are eligible (brochure)     No limit on assets 165%
+Hawaii                 All households are eligible (brochure)     No limit on assets 200%
+                       All households are eligible (flyer about
+Idaho                                                           $5,000             130%
+                       referral service)
+                       All households are eligible (guide to
+Illinois                                                          No limit on assets 165%
+                       services brochure)
+Indiana                All households are eligible (brochure)     $5,000           130%
+                       All households are eligible (notice of
+Iowa                                                              No limit on assets 160%
+                       eligibility and brochure)
+                       All households are eligible (resource
+Kentucky                                                          No limit on assets 200%
+                       guide)
+Louisiana              All households are eligible (notice)       No limit on assets 200%
+                       All households are eligible (resource
+Maine                                                             No limit on assets 200%
+                       guide)
+                       All households are eligible (referral to
+Maryland                                                          No limit on assets 200%
+                       services on application)
+Massachusetts          All households are eligible (brochure)     No limit on assets 200%
+                       All households are eligible (language
+Michigan                                                          No limit on assets 200%
+                       on application and notice)
+                       All households are eligible (domestic
+Minnesota                                                         No limit on assets 200%
+                       violence brochure)
+Montana                All households are eligible (brochure)     No limit on assets 200%
+                       All households are eligible (pamphlet,     $25,000 for liquid
+Nebraska                                                                             165%
+                       statement on notices and applications)     assets
+
+
+
+
+                                             77
+                                                                             Gross
+                                                          Asset Limit of     Income
+States (46)      TANF/MOE Program Description             TANF/MOE           Limit of
+                                                          Program            TANF/MOE
+                                                                             Program1
+                 All households are eligible (pregnancy
+Nevada                                                  No limit on assets 200%
+                 prevention information on application)
+New Hampshire    All households are eligible (brochure)   No limit on assets 200%
+New Jersey       All households are eligible (brochure)   No limit on assets 185%
+New Mexico       All households are eligible (brochure)   No limit on assets 200%
+                 Households with dependent care
+New York         expenses are eligible (“Helping Hands” No limit on assets 200%
+                 brochure mailed yearly)
+                 Households with earned income are
+New York         eligible (“Helping Hands” brochure       No limit on assets 150%
+                 mailed yearly)
+                 All households are eligible (statement
+North Carolina                                            No limit on assets 200%
+                 on application/recertification forms)
+                 All households are eligible (Statement
+North Dakota     on application/ recertification forms    No limit on assets 200%
+                 and pamphlet)
+                 All households are eligible (Ohio
+Ohio                                                      No limit on assets 130%
+                 Benefit Bank info on approval notice)
+                 All households are eligible (2-1-1
+Oklahoma         number for information and referral to   No limit on assets 130%
+                 community services)
+Oregon           All households are eligible (pamphlet)   No limit on assets 200%
+Pennsylvania     All households are eligible (pamphlet)   No limit on assets 200%
+                 All households are eligible
+Rhode Island                                              No limit on assets 185%
+                 (publication)
+South Carolina   All households are eligible (pamphlet)   No limit on assets 130%
+                                                          Asset limit of
+                                                          $5,000 (excludes
+                 All households are eligible (info on
+                                                          1 vehicle up to
+Texas            various services provided on                                165%
+                                                          $22,000 &
+                 application)
+                                                          includes excess
+                                                          vehicle value)
+
+
+                                       78
+                                                                                                        Gross
+                                                                                Asset Limit of          Income
+ States (46)                  TANF/MOE Program Description                      TANF/MOE                Limit of
+                                                                                Program                 TANF/MOE
+                                                                                                        Program1
+                              All households are eligible (notice with
+ Vermont                                                               No limit on assets 185%
+                              language on website for services)
+ Virginia                     All households are eligible (brochure)            No limit on assets 200%
+ Virgin Islands               All households are eligible (brochure)            No limit on assets 175%
+                              All households are eligible (info &
+ Washington                   referral services provided on approval            No limit on assets 200%
+                              letter)
+                              All households are eligible (information
+ West Virginia                                                         No limit on assets 200%
+                              and referral services program brochure)
+                              All households are eligible (Job Net
+ Wisconsin                    Services language on approval and                 No limit on assets 200%
+                              change notices)
+
+1 All income limits are percentages of the Federal Poverty Guidelines (FPG).
+2 Arkansas’ $5,500 resource limit is permitted for a 12-month consecutive period and can only be granted every five
+
+years. After the 12-month consecutive period, a $4,500 resource limit applies to elderly or disabled households, and
+a $3,000 resource limit applies to non-elderly and disabled households.
+
+
+Last updated: August 07, 2025
+
+
+
+
+                                                         79
+                       Appendix B
+
+      Annual Cost Per Case, Federal Share, FY 2024*
+                       Federal Share of
+                                          Average       Annual
+                            State
+State/Territory                           Monthly     Administrative
+                        Administrative
+                                        Participation Cost Per Case
+                            Costs
+Alabama                $70,612,799      376,039       $187.78
+Alaska**               $13,764,552      35,530        $387.40
+Arizona                $76,411,860      454,029       $168.30
+Arkansas**             $46,351,340      126,866       $365.36
+California             $1,357,623,619   3,129,366     $433.83
+Colorado               $98,647,824      313,050       $315.12
+Connecticut            $80,379,424      229,620       $350.05
+Delaware               $22,643,708      63,534        $356.40
+District of Columbia   $40,649,461      84,117        $483.25
+Florida                $111,128,520     1,653,497     $67.21
+Georgia                $128,580,217     700,551       $183.54
+Guam                   $2,307,354       15,112        $152.68
+Hawaii                 $29,536,872      86,616        $341.01
+Idaho                  $10,468,605      65,298        $160.32
+Illinois               $178,807,508     1,064,454     $167.98
+Indiana                $101,431,740     291,902       $347.49
+Iowa                   $28,804,038      128,521       $224.12
+Kansas***              $31,099,266      96,271        $323.04
+Kentucky               $105,293,047     324,796       $324.18
+Louisiana              $89,075,214      418,002       $213.10
+
+
+Maine                  $15,341,054      101,236       $151.54
+Maryland               $128,480,045     382,057       $336.28
+
+Massachusetts          $109,488,502     679,486       $161.13
+Michigan               $189,253,898     785,334       $240.99
+Minnesota              $88,157,994      216,715       $406.79
+Mississippi            $31,903,433      191,549       $166.55
+Missouri               $65,129,664      323,932       $201.06
+Montana                $13,635,197      41,637        $327.48
+Nebraska               $30,757,583      76,863        $400.16
+Nevada                 $43,880,448      269,679       $162.71
+
+
+New Hampshire          $11,356,333      44,066        $257.71
+New Jersey             $190,213,701     437,311       $434.96
+New Mexico             $34,671,032      241,750       $143.42
+New York               $463,733,060     1,746,250     $265.56
+
+
+                        80
+North Carolina              $168,499,422       706,152         $238.62
+North Dakota                $13,466,832        24,785          $543.35
+Ohio                        $139,874,155       715,597         $195.47
+Oklahoma                    $61,537,445        336,352         $182.96
+Oregon                      $150,360,496       437,069         $344.02
+Pennsylvania                $222,572,739       1,083,316       $205.46
+Rhode Island                $25,317,398        90,208          $280.65
+South Carolina              $35,335,365        277,238         $127.46
+South Dakota                $12,318,358        37,306          $330.20
+Tennessee                   $145,635,688       354,517         $410.80
+Texas                       $219,831,124       1,466,107       $149.94
+Utah                        $22,475,722        84,990          $264.45
+Vermont                     $14,175,017        39,536          $358.53
+Virgin Islands              $2,641,061         11,090          $238.15
+Virginia                    $190,817,908       461,570         $413.41
+Washington                  $137,078,641       513,854         $266.77
+
+West Virginia               $28,360,463        147,957         $191.68
+Wisconsin                   $97,431,908        371,065         $262.57
+Wyoming                     $7,646,279         13,699          $558.18
+United States               $5,734,994,933     22,367,442      $256.40
+Median cost per case                                           $264.45
+
+*Source: USDA Administrative data accessed in the National Data Bank on
+12/03/2025.
+**Alaska implemented categorical eligibility in July 1, 2025, and Arkansas on
+April 1, 2024.
+***Highlighted States did not have BBCE as of August 2025.
+
+
+
+
+                             81
+                  Appendix C
+
+
+  Percentage Reduction in SNAP Households,
+Participants, and Benefits, by State, FY 2019 and
+                     2023*
+                Households   Participants   Benefits
+
+All States         16.9         17.6         15.5
+Alabama             9.7         11.1         10.7
+Alaska**             0           0            0
+Arizona            21.4         22.7         20.9
+Arkansas**          0            0            0
+California         20.4         20.5         18.8
+Colorado           20.8         23.5         23.2
+Connecticut        16.5         17.4         12.3
+Delaware           27.9         29.3         25.8
+District of
+                   13.1          12          10.1
+Columbia
+Florida            18.3         19.3         15.4
+Georgia            14.1         14.9         14.7
+Guam***             8.5          9.7          3.6
+Hawaii             15.6         17.7         16.9
+Idaho              19.2         23.6         24.9
+Illinois           15.2         15.7         14.3
+Indiana            12.4         14.8         15.2
+Iowa               22.0         24.7         20.9
+Kansas               0            0            0
+Kentucky           15.6         15.4         15.2
+Louisiana           8.7          9.8         10.8
+Maine              18.6         21.4         14.9
+Maryland           18.3         19.3         14.7
+Massachusetts      20.3         23.1         17.2
+Michigan           15.6         16.6         12.7
+Minnesota          15.6         17.3         13.4
+Mississippi         1.1          0.7          0.1
+Missouri            1.0          1.4          0.7
+Montana            21.6         24.4         20.4
+Nebraska            16          18.9         19.5
+Nevada             26.6         26.8         23.4
+New Hampshire      14.3         18.5         13.9
+New Jersey         15.6          17          14.8
+New Mexico         17.1         19.7         18.5
+
+
+
+                      82
+New York              17.8            20.6         16.2
+North Carolina        18.2            18.1         15.3
+North Dakota          29.2            32.9         31.7
+Ohio                  12.4            13.2         11.9
+Oklahoma              10.5            12.4         12.9
+Oregon                22.9            24.7         23.2
+Pennsylvania          17.2            18.6         16.4
+Rhode Island          17.7            19.3         14.6
+South Carolina        14.9            16.1         16.4
+South Dakota           0.2             0.4           0
+Tennessee               0               0            0
+Texas                 22.7             21          18.5
+Utah                   0.2             0.2          0.1
+Vermont               18.5             22          15.3
+Virgin
+                       6.0            2.6           0.5
+Islands***
+Virginia              11.3            13.1         15.4
+Washington            27.7            31.2         28.5
+West Virginia         17.8            18.8         13.9
+Wisconsin             19.7            19.4         14.3
+Wyoming                0               0            0
+*Source: FY 2019 SNAP QC data for estimating those
+failing the Federal income test and 2023 SNAP QC data
+file to estimate those failing the Federal asset test,
+December 2019 SIPP data to predict resource eligibility.
+**In FY 2019 and FY 2023, Alaska and Arkansas did not
+implement expanded categorical eligibility. Alaska
+implemented categorical eligibility on July 1, 2025, and
+Arkansas on April 1, 2024.
+***The SIPP-based resource ineligibility imputation does
+not include Guam or the Virgin Islands, so results for
+these territories do not include households that would no
+longer be eligible for SNAP due to the resource limit.
+
+
+
+
+                             83
+

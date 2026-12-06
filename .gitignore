@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.h5
+.pytest_cache/
+.hypothesis/
+logs/
+results/*.npz

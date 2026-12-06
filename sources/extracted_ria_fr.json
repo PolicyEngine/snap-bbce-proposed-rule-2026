@@ -1,0 +1,1064 @@
+{
+ "files": [
+  "/Users/maxghenis/PolicyEngine/snap-bbce-proposed-rule-2026/sources/fr-2026-22936.pdf",
+  "/Users/maxghenis/PolicyEngine/snap-bbce-proposed-rule-2026/sources/fr-2026-22936.txt",
+  "/Users/maxghenis/PolicyEngine/snap-bbce-proposed-rule-2026/sources/ria-FNA-2026-0661-0002.pdf",
+  "/Users/maxghenis/PolicyEngine/snap-bbce-proposed-rule-2026/sources/ria-FNA-2026-0661-0002.txt",
+  "/Users/maxghenis/PolicyEngine/snap-bbce-proposed-rule-2026/sources/extracted_ria_fr.json"
+ ],
+ "figures": [
+  {
+   "key": "baseline_fy2029_participating_households",
+   "value": "19,115 (000s)",
+   "unit_population_window": "SNAP participating households, FY2029, USDA FY2026 Midsession Review baseline without the rule, national (Table 5 row FY2027-FY2031)",
+   "source": "RIA",
+   "pdf_page": 20,
+   "quote": "Participating Households (000s) 19,807 19,458 19,115 18,776 18,725"
+  },
+  {
+   "key": "baseline_fy2029_participating_individuals",
+   "value": "35,887 (000s)",
+   "unit_population_window": "SNAP participating individuals, FY2029, USDA FY2026 Midsession Review baseline without the rule, national",
+   "source": "RIA",
+   "pdf_page": 20,
+   "quote": "Participating Individuals (000s) 37,186 36,531 35,887 35,250 35,155"
+  },
+  {
+   "key": "baseline_fy2029_federal_benefits",
+   "value": "$83,446 ($millions)",
+   "unit_population_window": "Federal SNAP benefits, FY2029, USDA FY2026 Midsession Review baseline without the rule, national; federal-only",
+   "source": "RIA",
+   "pdf_page": 20,
+   "quote": "Federal Benefits ($millions) $88,514 $82,362 $83,446 $80,500 $82,933"
+  },
+  {
+   "key": "baseline_fy2029_state_benefits",
+   "value": "$8,620 ($millions)",
+   "unit_population_window": "State share of SNAP benefits under P.L. 119-21 Sec. 10105 cost sharing, FY2029, aggregate assuming FY2023 payment error rates; not part of the federal baseline",
+   "source": "RIA",
+   "pdf_page": 20,
+   "quote": "State Benefits ($millions) $0 $8,473 $8,620 $13,361 $13,600"
+  },
+  {
+   "key": "baseline_fy2029_total_benefits_fed_state",
+   "value": "$92,066 ($millions)",
+   "unit_population_window": "Total SNAP benefit baseline, federal+state, FY2029 (Table 8); federal 91% / state 9% in FY2029",
+   "source": "RIA",
+   "pdf_page": 31,
+   "quote": "Total SNAP Benefit Baseline (Federal and State) $88,514 $90,835 $92,066 $93,861 $96,533"
+  },
+  {
+   "key": "avg_monthly_benefit_all_snap_fy2023_qc",
+   "value": "$332 per household, or $177 per person",
+   "unit_population_window": "Average monthly SNAP benefit, all SNAP households/participants, FY2023 QC data (no FY2029 baseline average is printed)",
+   "source": "RIA",
+   "pdf_page": 28,
+   "quote": "compared to $332 per household, or $177 per person, for the average SNAP household and participant."
+  },
+  {
+   "key": "fy2029_households_and_individuals_losing",
+   "value": "more than 3.2 million households containing 6.3 million individuals",
+   "unit_population_window": "Households and individuals no longer receiving SNAP, FY2029 (first full year), national",
+   "source": "RIA",
+   "pdf_page": 27,
+   "quote": "approximately 16.9 percent of participating households (more than 3.2 million households containing 6.3 million individuals in FY 2029) would no longer receive SNAP benefits"
+  },
+  {
+   "key": "fy2029_losing_table6",
+   "value": "Participants -6.3; Households -3.2 (millions)",
+   "unit_population_window": "Table 6 yearly path FY2027-FY2031: participants 0/-3.2/-6.3/-6.2/-6.2; households 0/-1.6/-3.2/-3.2/-3.2 (millions)",
+   "source": "RIA",
+   "pdf_page": 27,
+   "quote": "Participants 0 -3.2 -6.3 -6.2 -6.2 / Households 0 -1.6 -3.2 -3.2 -3.2"
+  },
+  {
+   "key": "fr_fy2029_households_and_individuals_losing",
+   "value": "3.2 million households containing 6.3 million individuals",
+   "unit_population_window": "Households and individuals losing SNAP, FY2029, national (FR preamble summary of RIA)",
+   "source": "FR",
+   "pdf_page": 6,
+   "quote": "This represents 3.2 million households containing 6.3 million individuals in FY 2029, the first year the proposed rule is expected to reach its full effects."
+  },
+  {
+   "key": "share_losing_households_participants_benefits",
+   "value": "Households 16.9%; Participants 17.6%; Benefits 15.5%",
+   "unit_population_window": "Shares exceeding federal income limit, resource limit, or both (Table 7); FY2019/FY2023 QC + Dec 2019 SIPP; applied to all years",
+   "source": "RIA",
+   "pdf_page": 28,
+   "quote": "4.7% 12.9% 17.6% 5.4% 11.5% 16.9% 1.2% 14.3% 15.5%"
+  },
+  {
+   "key": "share_participants_losing_summary",
+   "value": "17.6 percent of participants",
+   "unit_population_window": "Share of SNAP participants losing SNAP, national",
+   "source": "RIA",
+   "pdf_page": 4,
+   "quote": "approximately 16.9 percent of current SNAP households (17.6 percent of participants) would no longer receive SNAP benefits"
+  },
+  {
+   "key": "fy2029_federal_benefit_reduction",
+   "value": "-$12,934 ($millions)",
+   "unit_population_window": "Reduction in federal SNAP transfers, FY2029; federal-only (Table 1 row, FY2027..FY2031 and total)",
+   "source": "RIA",
+   "pdf_page": 6,
+   "quote": "Reduction in Federal Transfers $0 -$6,383 -$12,934 -$12,478 -$12,855 -$44,649"
+  },
+  {
+   "key": "fy2029_state_benefit_reduction",
+   "value": "-$1,336 ($millions)",
+   "unit_population_window": "Reduction in state SNAP transfers (OBBB cost share), FY2029; state-only (Table 1)",
+   "source": "RIA",
+   "pdf_page": 7,
+   "quote": "Reduction in State Transfers $0 -$657 -$1,336 -$2,071 -$2,108 -$6,172"
+  },
+  {
+   "key": "fy2029_fed_state_benefit_reduction",
+   "value": "about $14.270 billion (15.5 percent)",
+   "unit_population_window": "Reduction in total federal+state SNAP benefits, FY2029",
+   "source": "RIA",
+   "pdf_page": 27,
+   "quote": "a 15.5 percent reduction in total annual SNAP benefits spending (transfers), or about $14.270 billion."
+  },
+  {
+   "key": "fy2029_federal_benefit_reduction_text",
+   "value": "$12.934 billion",
+   "unit_population_window": "Federal transfers decrease, FY2029; federal-only (sensitivity section text)",
+   "source": "RIA",
+   "pdf_page": 69,
+   "quote": "This RIA estimates a decrease in Federal transfers of $12.934 billion in FY 2029 and $44.649 billion over FY 2027 to FY 2031."
+  },
+  {
+   "key": "income_group_fy2029",
+   "value": "5.4 percent of SNAP households (1.0 million households containing 1.7 million individuals in FY 2029)",
+   "unit_population_window": "Households exceeding federal gross and/or net income limits (fail-both counted here), FY2029, national",
+   "source": "RIA",
+   "pdf_page": 28,
+   "quote": "The Department estimates that 5.4 percent of SNAP households (1.0 million households containing 1.7 million individuals in FY 2029) would exceed the applicable Federal gross and/or net income limits"
+  },
+  {
+   "key": "resource_group_fy2029",
+   "value": "11.5 percent of SNAP households (2.2 million households containing 4.6 million individuals in FY 2029)",
+   "unit_population_window": "Income-eligible households exceeding federal resource limit only, FY2029, national",
+   "source": "RIA",
+   "pdf_page": 28,
+   "quote": "The Department estimates that 11.5 percent of SNAP households (2.2 million households containing 4.6 million individuals in FY 2029) are income eligible but would exceed the Federal resource limit"
+  },
+  {
+   "key": "fr_groups_fy2024",
+   "value": "Resources: 11.5 percent (2.5 million households, 5.4 million individuals); Income: 5.4 percent (1.2 million households, 2.0 million individuals)",
+   "unit_population_window": "Participating households in FY2024 (shares applied to FY2024 caseload), national; FR preamble",
+   "source": "FR",
+   "pdf_page": 4,
+   "quote": "11.5 percent of participating SNAP households in FY2024 (2.5 million households containing 5.4 million individuals) had resources above the SNAP limit and 5.4 percent of households (1.2 million households"
+  },
+  {
+   "key": "income_group_benefit_share",
+   "value": "approximately 1.2 percent; $1.105 billion in FY 2029; $3.935 billion FY 2027-2031",
+   "unit_population_window": "Share and amount of SNAP benefits to income-limit group; federal+state (3.935 + 46.886 = 50.821 = fed+state total)",
+   "source": "RIA",
+   "pdf_page": 28,
+   "quote": "These households receive approximately 1.2 percent of total SNAP benefits totaling $1.105 billion in FY 2029 and $3.935 billion over the five-year period FY 2027 to FY 2031."
+  },
+  {
+   "key": "resource_group_benefit_share",
+   "value": "approximately 14.3 percent; $13.165 billion in FY 2029; $46.886 billion FY 2027-2031",
+   "unit_population_window": "Share and amount of SNAP benefits to resource-only group; federal+state",
+   "source": "RIA",
+   "pdf_page": 28,
+   "quote": "These households receive approximately 14.3 percent of total SNAP benefits totaling $13.165 billion in FY 2029 and $46.886 billion over the five-year period FY 2027 to FY 2031."
+  },
+  {
+   "key": "participant_shares_by_group",
+   "value": "Income 4.7%; Resource 12.9%; Both 17.6%",
+   "unit_population_window": "Share of participants (individuals) exceeding income limit / resource limit only / total (Table 7)",
+   "source": "RIA",
+   "pdf_page": 28,
+   "quote": "Participants: Income 4.7% Resource 12.9% Both 17.6%"
+  },
+  {
+   "key": "income_group_avg_monthly_benefit",
+   "value": "$110 per household, or $59 per person",
+   "unit_population_window": "Average monthly SNAP benefit of households above a federal income limit that would lose SNAP, FY2023 QC",
+   "source": "RIA",
+   "pdf_page": 28,
+   "quote": "in the FY 2023 QC data, these households that would no longer receive SNAP benefits receive $110 per household, or $59 per person"
+  },
+  {
+   "key": "resource_group_avg_monthly_benefit",
+   "value": "$411, or $219 per person",
+   "unit_population_window": "Average monthly SNAP benefit of income-eligible households above the resource limit, FY2023 QC",
+   "source": "RIA",
+   "pdf_page": 28,
+   "quote": "these households receive an average monthly benefit of $411, or $219 per person, higher than the average SNAP household benefit of $332 per household"
+  },
+  {
+   "key": "five_year_federal_transfer_reduction",
+   "value": "approximately $44.649 billion",
+   "unit_population_window": "Reduction in federal SNAP transfers (benefits), FY2027-FY2031; federal-only",
+   "source": "FR",
+   "pdf_page": 6,
+   "quote": "The Department estimates the total reduction in Federal SNAP transfers (SNAP benefit spending) associated with the provisions of this proposed rule to be approximately $44.649 billion"
+  },
+  {
+   "key": "federal_transfer_path_fy2027_2031",
+   "value": "$0 / -$6,383 / -$12,934 / -$12,478 / -$12,855; total -$44,649 ($millions)",
+   "unit_population_window": "Federal SNAP transfer change by FY2027..FY2031 and total; federal-only (Table 1). 3% discounted total -$40,028; 7% -$34,818",
+   "source": "RIA",
+   "pdf_page": 6,
+   "quote": "Reduction in Federal Transfers $0 -$6,383 -$12,934 -$12,478 -$12,855 -$44,649"
+  },
+  {
+   "key": "state_transfer_path_fy2027_2031",
+   "value": "$0 / -$657 / -$1,336 / -$2,071 / -$2,108; total -$6,172 ($millions)",
+   "unit_population_window": "State SNAP transfer change (OBBB cost share), FY2027..FY2031; state-only (Table 1)",
+   "source": "RIA",
+   "pdf_page": 7,
+   "quote": "Reduction in State Transfers $0 -$657 -$1,336 -$2,071 -$2,108 -$6,172"
+  },
+  {
+   "key": "fed_state_transfer_path_fy2027_2031",
+   "value": "$0 / -$7,040 / -$14,270 / -$14,548 / -$14,963; total -$50,821 ($millions)",
+   "unit_population_window": "Federal+state SNAP transfer change, FY2027..FY2031 (Table 1; same in Tables 6 and 8)",
+   "source": "RIA",
+   "pdf_page": 7,
+   "quote": "Total Reduction in Transfers (Federal and State) $0 -$7,040 -$14,270 -$14,548 -$14,963 -$50,821"
+  },
+  {
+   "key": "five_year_net_federal_spending_reduction",
+   "value": "approximately $44.340 billion (also printed as $44.430 billion)",
+   "unit_population_window": "Net federal SNAP spending reduction FY2027-FY2031 = -$44.649B transfers + $309.5M federal SAE share; federal-only",
+   "source": "RIA",
+   "pdf_page": 4,
+   "quote": "approximately $44.340 billion over the Fiscal Years (FYs) 2027 - 2031 ... Included in the $44.430 billion net reduction in Federal spending"
+  },
+  {
+   "key": "fr_net_state_spending",
+   "value": "approximately $5.243 billion net state reduction; state transfers -$6.172 billion; state admin +$928.5 million",
+   "unit_population_window": "State SNAP spending FY2027-FY2031; state-only",
+   "source": "FR",
+   "pdf_page": 6,
+   "quote": "a net reduction in State spending on SNAP (per Section 10105 of Pub. L. 119-21) to be approximately $5.243 billion over the five year period"
+  },
+  {
+   "key": "annualized_transfers",
+   "value": "-$8,740 (3%); -$8,492 (7%) ($millions/year)",
+   "unit_population_window": "Annualized federal SNAP transfers FY2027-FY2031, 2025 dollars (Table 4); state -$1,201/-$1,158",
+   "source": "RIA",
+   "pdf_page": 9,
+   "quote": "Annualized -$8,740 3% SNAP (Federal) ... -$8,492 7%"
+  },
+  {
+   "key": "sensitivity_as_proposed",
+   "value": "-$14,270 (FY 2029); -$50,821 (FY 2027-2031) ($millions)",
+   "unit_population_window": "Primary estimate in Table 16; values equal federal+state transfers (Table 6), though text cites federal $12.934B/$44.649B",
+   "source": "RIA",
+   "pdf_page": 69,
+   "quote": "In RIA as proposed -$14,270 -$50,821"
+  },
+  {
+   "key": "sensitivity_spend_down_scenario_b",
+   "value": "-$10,950 (FY 2029); -$38,997 (FY 2027-2031) ($millions)",
+   "unit_population_window": "Scenario B: resource-limit share 11.5% -> 8.6% (25% of resource-ineligible spend down; ~25% have resources below $5,000); federal+state transfers; one-year FY2029 and five-year",
+   "source": "RIA",
+   "pdf_page": 69,
+   "quote": "Scenario B: Assume the share of households exceeding the Federal resource limit decreases from 11.5 percent to 8.6 percent. -$10,950 -$38,997"
+  },
+  {
+   "key": "sensitivity_spend_down_text",
+   "value": "reduce transfer savings by $3.320 billion in FY 2029; $11.824 billion FY 2027-2031",
+   "unit_population_window": "Change vs primary estimate, Scenario B",
+   "source": "RIA",
+   "pdf_page": 71,
+   "quote": "the transfer savings would reduce by $3.320 billion in FY 2029 compared to the primary estimates in this RIA."
+  },
+  {
+   "key": "sensitivity_underreporting_scenario_a",
+   "value": "-$17,705 (FY 2029); -$63,052 (FY 2027-2031) ($millions)",
+   "unit_population_window": "Scenario A: resource-limit share 11.5% -> 14.5% (SIPP underreporting); federal+state transfers",
+   "source": "RIA",
+   "pdf_page": 69,
+   "quote": "Scenario A: Assume the share of households exceeding the Federal resource limit increases from 11.5 percent to 14.5 percent -$17,705 -$63,052"
+  },
+  {
+   "key": "sensitivity_underreporting_text",
+   "value": "increase transfer savings by $3.434 billion in FY 2029; $12.231 billion FY 2027-2031",
+   "unit_population_window": "Change vs primary estimate, Scenario A",
+   "source": "RIA",
+   "pdf_page": 70,
+   "quote": "resulting in the transfer savings increasing by $3.434 billion in FY 2029 compared to the primary estimates in this RIA."
+  },
+  {
+   "key": "sensitivity_baseline_plus_minus_10",
+   "value": "+10%: -$15,697 / -$55,903; -10%: -$12,843 / -$45,739 ($millions, FY2029 / FY2027-2031)",
+   "unit_population_window": "Benefit baseline +/-10% (table labels these Scenario D and E; text calls them C and D); +/-$1.427B FY2029, +/-$5.082B five-year",
+   "source": "RIA",
+   "pdf_page": 70,
+   "quote": "Scenario D: Assume benefit baseline is 10 percent higher in each year. -$15,697 -$55,903 Scenario E: ... 10 percent lower ... -$12,843 -$45,739"
+  },
+  {
+   "key": "admin_costs_total_fed_state",
+   "value": "$1,238 ($millions) FY2027-2031; by year $645.9 / $83.7 / $168.0 / $168.6 / $171.9",
+   "unit_population_window": "Total federal (25%) + state (75%) SNAP administrative costs (Table 1)",
+   "source": "RIA",
+   "pdf_page": 7,
+   "quote": "Total Federal and State Costs $645.9 $83.7 $168.0 $168.6 $171.9 $1,238"
+  },
+  {
+   "key": "admin_costs_split",
+   "value": "$1.238 billion: $309.5 million federal, $928.5 million state; $645.9 million implementation ($161.5M fed, $484.4M state), $592.2 million ongoing ($148.0M fed, $444.1M state)",
+   "unit_population_window": "SNAP administrative costs FY2027-FY2031",
+   "source": "RIA",
+   "pdf_page": 32,
+   "quote": "The total administrative cost for activities related to revising categorical eligibility is estimated to be approximately $1.238 billion through FY 2031."
+  },
+  {
+   "key": "household_burden",
+   "value": "$20.3 million in FY 2029; $71.7 million FY2027-2031",
+   "unit_population_window": "SNAP household verification burden cost",
+   "source": "RIA",
+   "pdf_page": 5,
+   "quote": "at a cost of approximately $20.3 million in FY 2029 or $71.7 million over the five-year period."
+  },
+  {
+   "key": "effective_date_assumed",
+   "value": "October 1, 2027 (beginning of FY 2028)",
+   "unit_population_window": "Assumed effective date for SNAP impacts",
+   "source": "RIA",
+   "pdf_page": 31,
+   "quote": "the changes to categorical eligibility would go into effect at the beginning of FY 2028 (October 1, 2027) and would be implemented at household certification and recertification."
+  },
+  {
+   "key": "phase_in",
+   "value": "Half of households in FY 2028 (proration 0.50); full caseload FY 2029",
+   "unit_population_window": "Phase-in assumption via ~13-month certification periods",
+   "source": "RIA",
+   "pdf_page": 31,
+   "quote": "these estimates assume that only half of households are impacted in the first year of implementation. The full SNAP caseload would be impacted beginning in FY 2029."
+  },
+  {
+   "key": "phase_in_summary",
+   "value": "phased in during FY 2028; full impacts FY 2029; one-time costs FY 2027",
+   "unit_population_window": "Implementation timing",
+   "source": "RIA",
+   "pdf_page": 4,
+   "quote": "assume rule implementation would be phased in during FY 2028 with full SNAP impacts beginning in FY 2029."
+  },
+  {
+   "key": "bbce_states_dec2025",
+   "value": "forty-six States",
+   "unit_population_window": "State agencies using BBCE as of December 2025",
+   "source": "RIA",
+   "pdf_page": 15,
+   "quote": "As of December 2025, forty-six States use BBCE to expand categorical eligibility to households that receive non-cash TANF benefits of nominal value."
+  },
+  {
+   "key": "bbce_gross_income_above_130",
+   "value": "thirty-seven States",
+   "unit_population_window": "BBCE States with gross income limits above SNAP's (Appendix A shows 38 single-limit States above 130% plus split Arkansas)",
+   "source": "RIA",
+   "pdf_page": 15,
+   "quote": "Of those, thirty-seven States have gross income limits higher than the SNAP gross income limit"
+  },
+  {
+   "key": "bbce_no_resource_limit",
+   "value": "forty-one States",
+   "unit_population_window": "BBCE States with no resource limit (matches Appendix A: 46 minus AR, ID, IN, NE, TX)",
+   "source": "RIA",
+   "pdf_page": 15,
+   "quote": "forty-one States have no resource limit for non-cash TANF benefits that confer SNAP eligibility through BBCE."
+  },
+  {
+   "key": "fr_bbce_46_of_53",
+   "value": "46 out of the 53 State agencies; 41 not assessing resources",
+   "unit_population_window": "State agencies, December 2025 (FR PRA section)",
+   "source": "FR",
+   "pdf_page": 9,
+   "quote": "As of December 2025, 46 out of the 53 State agencies have adopted BBCE, and 41 States are not currently assessing resource information"
+  },
+  {
+   "key": "bbce_aug2025_all_but_seven",
+   "value": "all but seven States",
+   "unit_population_window": "States using non-cash expanded categorical eligibility, August 2025",
+   "source": "RIA",
+   "pdf_page": 61,
+   "quote": "As of August 2025, all but seven States use some form of non-cash expanded categorical eligibility."
+  },
+  {
+   "key": "unaffected_states",
+   "value": "Kansas, Mississippi, Missouri, South Dakota, Tennessee, Utah, Wyoming",
+   "unit_population_window": "States not affected (no BBCE); Idaho is not on the list",
+   "source": "RIA",
+   "pdf_page": 61,
+   "quote": "The States that would not be affected by the proposed rule are Kansas, Mississippi, Missouri, South Dakota, Tennessee, Utah, and Wyoming."
+  },
+  {
+   "key": "admin_estimates_45_states",
+   "value": "45 States",
+   "unit_population_window": "State cost/burden estimates assume 45 BBCE States (prepared before Alaska's July 1, 2025 BBCE)",
+   "source": "RIA",
+   "pdf_page": 32,
+   "quote": "Hence the estimates are based on 45 States, rather than 46 States, having BBCE."
+  },
+  {
+   "key": "bbce_state_range",
+   "value": "high 29.2 percent; low about 8.7 percent",
+   "unit_population_window": "Share of SNAP households losing SNAP among BBCE States (Appendix C)",
+   "source": "RIA",
+   "pdf_page": 61,
+   "quote": "varied from a high of 29.2 percent to a low of about 8.7 percent."
+  },
+  {
+   "key": "school_meals_children_losing_cat_elig",
+   "value": "about 1.78 million children",
+   "unit_population_window": "Children losing categorical free-meal eligibility, SY2029 (SY2028-29)",
+   "source": "RIA",
+   "pdf_page": 5,
+   "quote": "In School Year (SY) 2029, there are about 1.78 million children who would no longer be categorically eligible for free school meals due to this rule"
+  },
+  {
+   "key": "school_meals_share_could_certify",
+   "value": "about 97 percent",
+   "unit_population_window": "Share of those 1.78M children retaining free or reduced-price eligibility by income",
+   "source": "RIA",
+   "pdf_page": 5,
+   "quote": "about 97 percent of these children would retain eligibility for free or reduced price school meals based on their household income"
+  },
+  {
+   "key": "school_meals_outcomes",
+   "value": "1.66 million free; 93,000 reduced price; 28,000 full price (Table 11: 1,785,000 total; 1,664,000 free)",
+   "unit_population_window": "School-meal status of affected children, SY2028-29",
+   "source": "RIA",
+   "pdf_page": 44,
+   "quote": "Children Still Receiving Free Meals 1,664,000 Children Moving from Free to Reduced Price Meals 93,000 Children Moving from Free to Full Price Meals 28,000"
+  },
+  {
+   "key": "school_meals_households",
+   "value": "956,000 households",
+   "unit_population_window": "Households with children 5-17 exceeding federal limits, SY2028-29 (Table 10)",
+   "source": "RIA",
+   "pdf_page": 39,
+   "quote": "About 5 percent of households (956,000 households in SY2028-2029) with children ages 5 - 17 have income or resources that exceed Federal statutory income and/or resource limits"
+  },
+  {
+   "key": "school_meals_federal_transfers",
+   "value": "NSLP -$27.5M, SBP -$23M (SY2028-29); NSLP -$84.2M, SBP -$70.4M (FY2027-2031)",
+   "unit_population_window": "Federal school meal reimbursements",
+   "source": "RIA",
+   "pdf_page": 49,
+   "quote": "are estimated at $27.5 million for NSLP and $23 million for SBP in SY 2028-29."
+  },
+  {
+   "key": "sebt_children",
+   "value": "about 42,000 children; -$5.5 million FY 2029; ~$16.8 million FY2027-2031",
+   "unit_population_window": "Children no longer receiving Summer EBT from summer 2029 (29,000 ineligible + 13,000 not applying), of ~21 million",
+   "source": "RIA",
+   "pdf_page": 51,
+   "quote": "about 42,000 fewer children would receive SEBT beginning in the summer of 2029, resulting in a reduction of Federal transfers of $5.5 million in FY 2029"
+  },
+  {
+   "key": "sebt_components",
+   "value": "29,000 ineligible; 13,000 choose not to apply",
+   "unit_population_window": "SEBT children components",
+   "source": "RIA",
+   "pdf_page": 51,
+   "quote": "we estimate that about 29,000 children would become ineligible for SEBT upon no longer being categorically eligible for SNAP."
+  },
+  {
+   "key": "sebt_summary_annual",
+   "value": "$5.6 million annually",
+   "unit_population_window": "SEBT federal transfer reduction in summary (differs from $5.5M on p51)",
+   "source": "RIA",
+   "pdf_page": 6,
+   "quote": "it is estimated that 42,000 children would no longer have access to SEBT benefits, reducing Federal transfers to States by $5.6 million annually."
+  },
+  {
+   "key": "sebt_bbce_states",
+   "value": "37",
+   "unit_population_window": "BBCE States participating in SEBT as of summer 2025; $120 per child",
+   "source": "RIA",
+   "pdf_page": 50,
+   "quote": "Of the States with BBCE in SNAP, 37 currently participate in SEBT as of summer 2025"
+  },
+  {
+   "key": "wic",
+   "value": "22,000 lose adjunctive eligibility; 16,500 remain eligible; 5,500 lose WIC; -$23.84M FY2027-2031",
+   "unit_population_window": "WIC participants (of ~6.8M)",
+   "source": "RIA",
+   "pdf_page": 54,
+   "quote": "approximately 16,500 of these participants would continue to be eligible for WIC and could continue to participate in WIC after an income determination, and the remaining 5,500"
+  },
+  {
+   "key": "data_qc_years",
+   "value": "FY 2019 and FY 2023 SNAP QC",
+   "unit_population_window": "Primary microdata; FY2019 QC (43,258 hh) for income test, FY2023 QC (43,776 hh) for resources/benefits",
+   "source": "RIA",
+   "pdf_page": 21,
+   "quote": "are primarily based on SNAP Quality Control (QC) data from FY 2019 and FY 2023, and the baselines included in Table 5."
+  },
+  {
+   "key": "data_income_fy2019",
+   "value": "FY 2019 QC for income ineligibility",
+   "unit_population_window": "Pre-pandemic QC year used to avoid emergency-allotment distortion",
+   "source": "RIA",
+   "pdf_page": 22,
+   "quote": "the Department used pre-pandemic FY 2019 SNAP QC data to determine the percentage of households in States with BBCE policies who have incomes above the applicable Federal gross and/or net limits."
+  },
+  {
+   "key": "data_sipp",
+   "value": "SIPP December 2019",
+   "unit_population_window": "Resource imputation algorithm applied to FY2023 QC income-eligible households",
+   "source": "RIA",
+   "pdf_page": 23,
+   "quote": "the Department based its estimates on data from the U.S. Census Bureau's Survey of Income and Program Participation (SIPP) for December 2019"
+  },
+  {
+   "key": "fr_data_sipp",
+   "value": "SIPP December 2019 (prior years: August 2009)",
+   "unit_population_window": "FR footnote 14 data source",
+   "source": "FR",
+   "pdf_page": 3,
+   "quote": "use data from the U.S. Census Bureau's Survey of Income and Program Participation (SIPP) for December 2019"
+  },
+  {
+   "key": "data_fy2024_caseload",
+   "value": "22,130,759 households; 42,176,946 individuals",
+   "unit_population_window": "FY2024 state-reported admin caseload to which QC shares are applied (Table 14)",
+   "source": "RIA",
+   "pdf_page": 56,
+   "quote": "applying those percentages to the full caseload in FY 2024 (22,130,759 households)."
+  },
+  {
+   "key": "fy2024_exceeding_limits",
+   "value": "16.9 percent (3.7 million households containing 7.4 million individuals); nearly $14.619 billion",
+   "unit_population_window": "FY2024 households exceeding federal limits and their benefits",
+   "source": "RIA",
+   "pdf_page": 17,
+   "quote": "16.9 percent of households (3.7 million households containing 7.4 million individuals) exceeded the Federal SNAP income and/or resource limits"
+  },
+  {
+   "key": "cat_elig_shares_fy2023",
+   "value": "96% categorically eligible: 22% TANF assistance or other; 74% non-cash TANF",
+   "unit_population_window": "FY2023 QC households",
+   "source": "RIA",
+   "pdf_page": 22,
+   "quote": "96 percent of all SNAP households were considered categorically eligible for SNAP, with 22 percent that received TANF \"assistance\" or another program"
+  },
+  {
+   "key": "min_benefit_households",
+   "value": "more than 840,000 (2024); 729,000 (FY 2029)",
+   "unit_population_window": "One/two-person minimum-benefit households eligible only via BBCE; 94% would get $0 absent BBCE",
+   "source": "RIA",
+   "pdf_page": 18,
+   "quote": "more than 840,000 one- and two-person households received the minimum SNAP benefit in 2024 only because they were determined to be categorically eligible"
+  },
+  {
+   "key": "alaska_arkansas_appendix_c",
+   "value": "0 / 0 / 0 (households / participants / benefits % reduction)",
+   "unit_population_window": "Appendix C treats Alaska and Arkansas as no BBCE because FY2019/FY2023 data predate their BBCE; both are among the 46 in Appendix A",
+   "source": "RIA",
+   "pdf_page": 83,
+   "quote": "In FY 2019 and FY 2023, Alaska and Arkansas did not implement expanded categorical eligibility. Alaska implemented categorical eligibility on July 1, 2025, and Arkansas on April 1, 2024."
+  },
+  {
+   "key": "alaska_arkansas_current_policy",
+   "value": "Alaska <200% poverty; Arkansas <130% FPG non-elderly/disabled, <160% elderly/disabled, resources < $5,500",
+   "unit_population_window": "Current BBCE conferring policies",
+   "source": "RIA",
+   "pdf_page": 61,
+   "quote": "Note that in 2023, Alaska and Arkansas were among the States that did not use any BBCE policies."
+  },
+  {
+   "key": "arkansas_appendix_a",
+   "value": "$5,500 asset limit; 165% (elderly/disabled) and 130% (others) gross",
+   "unit_population_window": "Appendix A, last updated August 07, 2025; fn2: $5,500 for 12 months then $4,500/$3,000",
+   "source": "RIA",
+   "pdf_page": 76,
+   "quote": "Arkansas All elderly or disabled households are eligible (brochure) $5,500 165% / Arkansas All non-elderly or disabled households are eligible (brochure) $5,500 130%"
+  },
+  {
+   "key": "arkansas_fn16",
+   "value": "above 165 percent FPG (elderly/disabled); 130 percent FPG (others)",
+   "unit_population_window": "Arkansas gross limits per footnote 16 (inconsistent with 160% on p61)",
+   "source": "RIA",
+   "pdf_page": 15,
+   "quote": "one for households with an elderly or disabled member, which has a gross income limit above 165 percent FPG"
+  },
+  {
+   "key": "idaho_bbce",
+   "value": "$5,000 asset limit; 130% gross",
+   "unit_population_window": "Idaho BBCE (Appendix A)",
+   "source": "RIA",
+   "pdf_page": 77,
+   "quote": "Idaho All households are eligible (flyer about referral service) $5,000 130%"
+  },
+  {
+   "key": "idaho_appendix_c",
+   "value": "19.2 / 23.6 / 24.9",
+   "unit_population_window": "Idaho % reduction in households / participants / benefits",
+   "source": "RIA",
+   "pdf_page": 82,
+   "quote": "Idaho 19.2 23.6 24.9"
+  },
+  {
+   "key": "tennessee_appendix_c",
+   "value": "0 / 0 / 0",
+   "unit_population_window": "Tennessee % reduction; no BBCE (highlighted as non-BBCE in Appendix B p81)",
+   "source": "RIA",
+   "pdf_page": 83,
+   "quote": "Tennessee 0 0 0"
+  },
+  {
+   "key": "fr_alaska_fn35",
+   "value": "45 States, rather than 46",
+   "unit_population_window": "FR PRA burden estimates predate Alaska BBCE (July 1, 2025)",
+   "source": "FR",
+   "pdf_page": 9,
+   "quote": "PRA were prepared prior to Alaska implementing BBCE on July 1, 2025. Hence the estimates are based on 45 States, rather than 46 States, having BBCE."
+  },
+  {
+   "key": "fr_tanf_nonassistance_share",
+   "value": "17.6 percent of the SNAP participant caseload",
+   "unit_population_window": "FR characterization of participants eligible solely via TANF non-assistance (the RIA's 17.6% is participants exceeding federal limits)",
+   "source": "FR",
+   "pdf_page": 5,
+   "quote": "close the loophole that has allowed for 17.6 percent of the SNAP participant caseload to be eligible solely due to receiving TANF non-assistance"
+  },
+  {
+   "key": "new_york_partial",
+   "value": "One State (New York)",
+   "unit_population_window": "New York limits BBCE to part of the caseload",
+   "source": "RIA",
+   "pdf_page": 33,
+   "quote": "One State (New York) limits categorical eligibility to only a portion of the SNAP caseload."
+  }
+ ],
+ "state_table": [
+  {
+   "state": "AL",
+   "share_losing": "9.7%",
+   "benefit_change": "-10.7%",
+   "participants_share_losing": "11.1%",
+   "state_name_as_printed": "Alabama",
+   "appendix_b_fy2024_avg_monthly_participation": "376,039"
+  },
+  {
+   "state": "AK",
+   "share_losing": "0%",
+   "benefit_change": "0%",
+   "participants_share_losing": "0%",
+   "state_name_as_printed": "Alaska**",
+   "appendix_b_fy2024_avg_monthly_participation": "35,530"
+  },
+  {
+   "state": "AZ",
+   "share_losing": "21.4%",
+   "benefit_change": "-20.9%",
+   "participants_share_losing": "22.7%",
+   "state_name_as_printed": "Arizona",
+   "appendix_b_fy2024_avg_monthly_participation": "454,029"
+  },
+  {
+   "state": "AR",
+   "share_losing": "0%",
+   "benefit_change": "0%",
+   "participants_share_losing": "0%",
+   "state_name_as_printed": "Arkansas**",
+   "appendix_b_fy2024_avg_monthly_participation": "126,866"
+  },
+  {
+   "state": "CA",
+   "share_losing": "20.4%",
+   "benefit_change": "-18.8%",
+   "participants_share_losing": "20.5%",
+   "state_name_as_printed": "California",
+   "appendix_b_fy2024_avg_monthly_participation": "3,129,366"
+  },
+  {
+   "state": "CO",
+   "share_losing": "20.8%",
+   "benefit_change": "-23.2%",
+   "participants_share_losing": "23.5%",
+   "state_name_as_printed": "Colorado",
+   "appendix_b_fy2024_avg_monthly_participation": "313,050"
+  },
+  {
+   "state": "CT",
+   "share_losing": "16.5%",
+   "benefit_change": "-12.3%",
+   "participants_share_losing": "17.4%",
+   "state_name_as_printed": "Connecticut",
+   "appendix_b_fy2024_avg_monthly_participation": "229,620"
+  },
+  {
+   "state": "DE",
+   "share_losing": "27.9%",
+   "benefit_change": "-25.8%",
+   "participants_share_losing": "29.3%",
+   "state_name_as_printed": "Delaware",
+   "appendix_b_fy2024_avg_monthly_participation": "63,534"
+  },
+  {
+   "state": "DC",
+   "share_losing": "13.1%",
+   "benefit_change": "-10.1%",
+   "participants_share_losing": "12%",
+   "state_name_as_printed": "District of Columbia",
+   "appendix_b_fy2024_avg_monthly_participation": "84,117"
+  },
+  {
+   "state": "FL",
+   "share_losing": "18.3%",
+   "benefit_change": "-15.4%",
+   "participants_share_losing": "19.3%",
+   "state_name_as_printed": "Florida",
+   "appendix_b_fy2024_avg_monthly_participation": "1,653,497"
+  },
+  {
+   "state": "GA",
+   "share_losing": "14.1%",
+   "benefit_change": "-14.7%",
+   "participants_share_losing": "14.9%",
+   "state_name_as_printed": "Georgia",
+   "appendix_b_fy2024_avg_monthly_participation": "700,551"
+  },
+  {
+   "state": "GU",
+   "share_losing": "8.5%",
+   "benefit_change": "-3.6%",
+   "participants_share_losing": "9.7%",
+   "state_name_as_printed": "Guam***",
+   "appendix_b_fy2024_avg_monthly_participation": "15,112"
+  },
+  {
+   "state": "HI",
+   "share_losing": "15.6%",
+   "benefit_change": "-16.9%",
+   "participants_share_losing": "17.7%",
+   "state_name_as_printed": "Hawaii",
+   "appendix_b_fy2024_avg_monthly_participation": "86,616"
+  },
+  {
+   "state": "ID",
+   "share_losing": "19.2%",
+   "benefit_change": "-24.9%",
+   "participants_share_losing": "23.6%",
+   "state_name_as_printed": "Idaho",
+   "appendix_b_fy2024_avg_monthly_participation": "65,298"
+  },
+  {
+   "state": "IL",
+   "share_losing": "15.2%",
+   "benefit_change": "-14.3%",
+   "participants_share_losing": "15.7%",
+   "state_name_as_printed": "Illinois",
+   "appendix_b_fy2024_avg_monthly_participation": "1,064,454"
+  },
+  {
+   "state": "IN",
+   "share_losing": "12.4%",
+   "benefit_change": "-15.2%",
+   "participants_share_losing": "14.8%",
+   "state_name_as_printed": "Indiana",
+   "appendix_b_fy2024_avg_monthly_participation": "291,902"
+  },
+  {
+   "state": "IA",
+   "share_losing": "22.0%",
+   "benefit_change": "-20.9%",
+   "participants_share_losing": "24.7%",
+   "state_name_as_printed": "Iowa",
+   "appendix_b_fy2024_avg_monthly_participation": "128,521"
+  },
+  {
+   "state": "KS",
+   "share_losing": "0%",
+   "benefit_change": "0%",
+   "participants_share_losing": "0%",
+   "state_name_as_printed": "Kansas",
+   "appendix_b_fy2024_avg_monthly_participation": "96,271"
+  },
+  {
+   "state": "KY",
+   "share_losing": "15.6%",
+   "benefit_change": "-15.2%",
+   "participants_share_losing": "15.4%",
+   "state_name_as_printed": "Kentucky",
+   "appendix_b_fy2024_avg_monthly_participation": "324,796"
+  },
+  {
+   "state": "LA",
+   "share_losing": "8.7%",
+   "benefit_change": "-10.8%",
+   "participants_share_losing": "9.8%",
+   "state_name_as_printed": "Louisiana",
+   "appendix_b_fy2024_avg_monthly_participation": "418,002"
+  },
+  {
+   "state": "ME",
+   "share_losing": "18.6%",
+   "benefit_change": "-14.9%",
+   "participants_share_losing": "21.4%",
+   "state_name_as_printed": "Maine",
+   "appendix_b_fy2024_avg_monthly_participation": "101,236"
+  },
+  {
+   "state": "MD",
+   "share_losing": "18.3%",
+   "benefit_change": "-14.7%",
+   "participants_share_losing": "19.3%",
+   "state_name_as_printed": "Maryland",
+   "appendix_b_fy2024_avg_monthly_participation": "382,057"
+  },
+  {
+   "state": "MA",
+   "share_losing": "20.3%",
+   "benefit_change": "-17.2%",
+   "participants_share_losing": "23.1%",
+   "state_name_as_printed": "Massachusetts",
+   "appendix_b_fy2024_avg_monthly_participation": "679,486"
+  },
+  {
+   "state": "MI",
+   "share_losing": "15.6%",
+   "benefit_change": "-12.7%",
+   "participants_share_losing": "16.6%",
+   "state_name_as_printed": "Michigan",
+   "appendix_b_fy2024_avg_monthly_participation": "785,334"
+  },
+  {
+   "state": "MN",
+   "share_losing": "15.6%",
+   "benefit_change": "-13.4%",
+   "participants_share_losing": "17.3%",
+   "state_name_as_printed": "Minnesota",
+   "appendix_b_fy2024_avg_monthly_participation": "216,715"
+  },
+  {
+   "state": "MS",
+   "share_losing": "1.1%",
+   "benefit_change": "-0.1%",
+   "participants_share_losing": "0.7%",
+   "state_name_as_printed": "Mississippi",
+   "appendix_b_fy2024_avg_monthly_participation": "191,549"
+  },
+  {
+   "state": "MO",
+   "share_losing": "1.0%",
+   "benefit_change": "-0.7%",
+   "participants_share_losing": "1.4%",
+   "state_name_as_printed": "Missouri",
+   "appendix_b_fy2024_avg_monthly_participation": "323,932"
+  },
+  {
+   "state": "MT",
+   "share_losing": "21.6%",
+   "benefit_change": "-20.4%",
+   "participants_share_losing": "24.4%",
+   "state_name_as_printed": "Montana",
+   "appendix_b_fy2024_avg_monthly_participation": "41,637"
+  },
+  {
+   "state": "NE",
+   "share_losing": "16%",
+   "benefit_change": "-19.5%",
+   "participants_share_losing": "18.9%",
+   "state_name_as_printed": "Nebraska",
+   "appendix_b_fy2024_avg_monthly_participation": "76,863"
+  },
+  {
+   "state": "NV",
+   "share_losing": "26.6%",
+   "benefit_change": "-23.4%",
+   "participants_share_losing": "26.8%",
+   "state_name_as_printed": "Nevada",
+   "appendix_b_fy2024_avg_monthly_participation": "269,679"
+  },
+  {
+   "state": "NH",
+   "share_losing": "14.3%",
+   "benefit_change": "-13.9%",
+   "participants_share_losing": "18.5%",
+   "state_name_as_printed": "New Hampshire",
+   "appendix_b_fy2024_avg_monthly_participation": "44,066"
+  },
+  {
+   "state": "NJ",
+   "share_losing": "15.6%",
+   "benefit_change": "-14.8%",
+   "participants_share_losing": "17%",
+   "state_name_as_printed": "New Jersey",
+   "appendix_b_fy2024_avg_monthly_participation": "437,311"
+  },
+  {
+   "state": "NM",
+   "share_losing": "17.1%",
+   "benefit_change": "-18.5%",
+   "participants_share_losing": "19.7%",
+   "state_name_as_printed": "New Mexico",
+   "appendix_b_fy2024_avg_monthly_participation": "241,750"
+  },
+  {
+   "state": "NY",
+   "share_losing": "17.8%",
+   "benefit_change": "-16.2%",
+   "participants_share_losing": "20.6%",
+   "state_name_as_printed": "New York",
+   "appendix_b_fy2024_avg_monthly_participation": "1,746,250"
+  },
+  {
+   "state": "NC",
+   "share_losing": "18.2%",
+   "benefit_change": "-15.3%",
+   "participants_share_losing": "18.1%",
+   "state_name_as_printed": "North Carolina",
+   "appendix_b_fy2024_avg_monthly_participation": "706,152"
+  },
+  {
+   "state": "ND",
+   "share_losing": "29.2%",
+   "benefit_change": "-31.7%",
+   "participants_share_losing": "32.9%",
+   "state_name_as_printed": "North Dakota",
+   "appendix_b_fy2024_avg_monthly_participation": "24,785"
+  },
+  {
+   "state": "OH",
+   "share_losing": "12.4%",
+   "benefit_change": "-11.9%",
+   "participants_share_losing": "13.2%",
+   "state_name_as_printed": "Ohio",
+   "appendix_b_fy2024_avg_monthly_participation": "715,597"
+  },
+  {
+   "state": "OK",
+   "share_losing": "10.5%",
+   "benefit_change": "-12.9%",
+   "participants_share_losing": "12.4%",
+   "state_name_as_printed": "Oklahoma",
+   "appendix_b_fy2024_avg_monthly_participation": "336,352"
+  },
+  {
+   "state": "OR",
+   "share_losing": "22.9%",
+   "benefit_change": "-23.2%",
+   "participants_share_losing": "24.7%",
+   "state_name_as_printed": "Oregon",
+   "appendix_b_fy2024_avg_monthly_participation": "437,069"
+  },
+  {
+   "state": "PA",
+   "share_losing": "17.2%",
+   "benefit_change": "-16.4%",
+   "participants_share_losing": "18.6%",
+   "state_name_as_printed": "Pennsylvania",
+   "appendix_b_fy2024_avg_monthly_participation": "1,083,316"
+  },
+  {
+   "state": "RI",
+   "share_losing": "17.7%",
+   "benefit_change": "-14.6%",
+   "participants_share_losing": "19.3%",
+   "state_name_as_printed": "Rhode Island",
+   "appendix_b_fy2024_avg_monthly_participation": "90,208"
+  },
+  {
+   "state": "SC",
+   "share_losing": "14.9%",
+   "benefit_change": "-16.4%",
+   "participants_share_losing": "16.1%",
+   "state_name_as_printed": "South Carolina",
+   "appendix_b_fy2024_avg_monthly_participation": "277,238"
+  },
+  {
+   "state": "SD",
+   "share_losing": "0.2%",
+   "benefit_change": "0%",
+   "participants_share_losing": "0.4%",
+   "state_name_as_printed": "South Dakota",
+   "appendix_b_fy2024_avg_monthly_participation": "37,306"
+  },
+  {
+   "state": "TN",
+   "share_losing": "0%",
+   "benefit_change": "0%",
+   "participants_share_losing": "0%",
+   "state_name_as_printed": "Tennessee",
+   "appendix_b_fy2024_avg_monthly_participation": "354,517"
+  },
+  {
+   "state": "TX",
+   "share_losing": "22.7%",
+   "benefit_change": "-18.5%",
+   "participants_share_losing": "21%",
+   "state_name_as_printed": "Texas",
+   "appendix_b_fy2024_avg_monthly_participation": "1,466,107"
+  },
+  {
+   "state": "UT",
+   "share_losing": "0.2%",
+   "benefit_change": "-0.1%",
+   "participants_share_losing": "0.2%",
+   "state_name_as_printed": "Utah",
+   "appendix_b_fy2024_avg_monthly_participation": "84,990"
+  },
+  {
+   "state": "VT",
+   "share_losing": "18.5%",
+   "benefit_change": "-15.3%",
+   "participants_share_losing": "22%",
+   "state_name_as_printed": "Vermont",
+   "appendix_b_fy2024_avg_monthly_participation": "39,536"
+  },
+  {
+   "state": "VI",
+   "share_losing": "6.0%",
+   "benefit_change": "-0.5%",
+   "participants_share_losing": "2.6%",
+   "state_name_as_printed": "Virgin Islands***",
+   "appendix_b_fy2024_avg_monthly_participation": "11,090"
+  },
+  {
+   "state": "VA",
+   "share_losing": "11.3%",
+   "benefit_change": "-15.4%",
+   "participants_share_losing": "13.1%",
+   "state_name_as_printed": "Virginia",
+   "appendix_b_fy2024_avg_monthly_participation": "461,570"
+  },
+  {
+   "state": "WA",
+   "share_losing": "27.7%",
+   "benefit_change": "-28.5%",
+   "participants_share_losing": "31.2%",
+   "state_name_as_printed": "Washington",
+   "appendix_b_fy2024_avg_monthly_participation": "513,854"
+  },
+  {
+   "state": "WV",
+   "share_losing": "17.8%",
+   "benefit_change": "-13.9%",
+   "participants_share_losing": "18.8%",
+   "state_name_as_printed": "West Virginia",
+   "appendix_b_fy2024_avg_monthly_participation": "147,957"
+  },
+  {
+   "state": "WI",
+   "share_losing": "19.7%",
+   "benefit_change": "-14.3%",
+   "participants_share_losing": "19.4%",
+   "state_name_as_printed": "Wisconsin",
+   "appendix_b_fy2024_avg_monthly_participation": "371,065"
+  },
+  {
+   "state": "WY",
+   "share_losing": "0%",
+   "benefit_change": "0%",
+   "participants_share_losing": "0%",
+   "state_name_as_printed": "Wyoming",
+   "appendix_b_fy2024_avg_monthly_participation": "13,699"
+  }
+ ],
+ "state_table_columns": "RIA Appendix C, 'Percentage Reduction in SNAP Households, Participants, and Benefits, by State, FY 2019 and 2023'. Columns verbatim: 'Households' | 'Participants' | 'Benefits' = percent reduction in SNAP households / participants / benefits. Mapped: share_losing = Households column; participants_share_losing = Participants column; benefit_change = Benefits column with a minus sign added (printed values are unsigned percent reductions). The table prints shares only: no baseline counts and no households-losing counts, so baseline_households and households_losing are omitted. All States row: 16.9 / 17.6 / 15.5. appendix_b_fy2024_avg_monthly_participation is a separate table (Appendix B, pp. 80-81, FY2024 admin data, column 'Average Monthly Participation', used as cases for 'Cost Per Case'; US 22,367,442), included only to help scale shares, not part of Appendix C. Footnotes: ** Alaska and Arkansas had no BBCE in FY2019/FY2023 (AK BBCE July 1, 2025; AR April 1, 2024); *** Guam and Virgin Islands exclude resource-test losers. Source: FY2019 QC (income test), FY2023 QC (asset test), Dec 2019 SIPP.",
+ "state_table_page": "RIA PDF pages 82-83 (Appendix C); verified against rendered page images",
+ "notes": "CAPTURE. FR notice (govinfo, PDF 1.7, 12 pages per pdfinfo, sha256 21f65d43...7b4a) and RIA (regulations.gov FNA-2026-0661-0002, PDF 1.7, 83 pages, sha256 d993a913...b9). Plain curl to regulations.gov returned a CloudFront 403 HTML page; one retry with a generic desktop User-Agent returned the real PDF. Both converted with pdftotext -layout. Page numbers are 1-based PDF indices. FR PDF p1 = 91 FR 72454 (starts with the tail of a different rule, FR Doc 2026-22944, ABAWD waivers); the BBCE rule runs PDF pp1-12 (72454-72465); p12 also holds an unrelated FAA AD. RIA printed page numbers equal PDF indices.\n\nCHECK AGAINST EXPECTED VALUES. All confirmed: 5.4% / 11.5% household shares and 1.2% / 14.3% benefit shares (RIA p28 Table 7); $110 per household, FY2023 QC (p28); $44.649B five-year federal transfers (FR p6; RIA p4, p6); admin $1.238B federal+state (RIA p4, p7, p32); October 1, 2027 effective date with half impact in FY2028 and full impact in FY2029 (p31); 46 / 41 / 37 States (p15); 1.78M children and 97% (p5). The two sensitivity values are one-year FY2029 numbers from Table 16 (p69): spend-down Scenario B -$10,950M (five-year -$38,997M); underreporting Scenario A -$17,705M (five-year -$63,052M). Table 16 values are federal+state: its 'as proposed' row is -$14,270M / -$50,821M, the same as Table 6, while the text beside it cites federal $12.934B / $44.649B. The RIA prints no federal-only sensitivity figures.\n\nFY2029 SUMMARY. Baseline: 19.115M households, 35.887M participants, $83.446B federal benefits, $8.620B state cost share, $92.066B total (Table 5 p20; Table 8 p31). Losing: >3.2M households, 6.3M individuals, 16.9% of households, 17.6% of participants, 15.5% of benefits. Benefit cut: federal -$12.934B, state -$1.336B, total -$14.270B. Groups in FY2029: income 1.0M households / 1.7M people; resource 2.2M / 4.6M. These sum to 3.2M / 6.3M. The FR p4 gives FY2024 counts for the same shares instead (1.2M/2.0M; 2.5M/5.4M); RIA p17 gives FY2024 totals of 3.7M households and 7.4M people. Method: 15.5% x $83,446M = $12,934M and 15.5% x $92,066M = $14,270M, so the national loss share is applied flat to the baseline.\n\nDERIVED, NOT PRINTED (labelled). The RIA prints no FY2029 average monthly benefit per household; dividing gives $363.79 federal and $401.37 federal+state (83,446 or 92,066 / 19,115 / 12). Federal-only sensitivity analogs at the FY2029 federal ratio of 12,934/14,270 = 0.906: Scenario B about -$9.92B, Scenario A about -$16.05B.\n\nINTERNAL INCONSISTENCIES IN THE RIA (quote these carefully):\n- p4 gives both $44.340B and $44.430B for net federal savings. $44.649B - $0.3095B = $44.3395B, so $44.340B is correct.\n- p37 says \"$6.172 million\" of state transfers; it should be billion.\n- Table 4 p10 prints a total of \"-$9,9970\".\n- Table 16 labels the baseline scenarios D/E; the text calls them C/D, and the Scenario C paragraph refers to \"Scenario D\".\n- Minimum benefit is $23 in FY2025 (p12, p16, p55) but $25 in p18 fn24.\n- Arkansas elderly/disabled gross limit is \"above 165 percent\" (p15 fn16), 165% (p76) and 160% (p61 fn80).\n- SEBT savings are $5.6M a year (p6) but $5.5M in FY2029 (p51).\n- p50 says \"could exceed the 120,000\".\n- WIC fn65/fn68 say \"fully implemented in FY 2028\".\n- p31 fn48 cites the FY2026 President's Budget; elsewhere the baseline is the Midsession Review.\n- FR p5 says 17.6% of participants are eligible \"solely due to receiving TANF non-assistance\". The RIA's 17.6% is participants above the federal limits; 74% of households are categorically eligible through non-cash TANF.\n- \"37 States with gross limits above SNAP\" does not reconcile exactly with Appendix A. Appendix A has 7 States at 130% only (AL, GA, ID, IN, OH, OK, SC), 38 single-limit States above 130%, and Arkansas split. The 41 no-asset-limit count does reconcile: 46 minus AR, ID, IN, NE, TX.\n\nSTATE COVERAGE. Appendix A (pp76-79, updated August 7, 2025) lists the 46 BBCE States, including Alaska, Arkansas and Idaho, with Arkansas and New York on two rows each. The 7 non-BBCE States are Kansas, Mississippi, Missouri, South Dakota, Tennessee, Utah and Wyoming (p61 fn79; highlighted on p81, visually confirmed). Alaska and Arkansas are counted among the 46, but Appendix C shows 0/0/0 for both because the FY2019/FY2023 QC data predate their BBCE. Their losses therefore appear absent from the USDA estimates. State admin cost estimates use 45 States (they exclude Alaska, p32 fn50). Small nonzero Appendix C reductions appear in non-BBCE States: MS 1.1, MO 1.0, SD 0.2, UT 0.2 (households %). Guam and the Virgin Islands exclude resource-test losers. Tennessee has no BBCE, is not affected, and shows 0 (p61, p81, p83). Idaho has BBCE with a $5,000 asset limit and a 130% gross limit (p77); 19.2% of its households lose SNAP (p82). Arkansas has had BBCE since April 1, 2024 (p81, p83). Neither document says anything else about Tennessee, Idaho or Arkansas BBCE. In the FR, Tennessee appears only in the preceding ABAWD rule's Memphis example (p1).\n\nMECHANISM, as modelled (context for the parametric-reform question). The RIA scores the rule as follows:\n- Households that are categorically eligible only through non-cash TANF become subject to the federal tests: gross 130% FPG (not applied to elderly/disabled households), net 100% FPG, and resources $2,750 / $4,250 (p59 fn77, p70 fn91). The income test uses FY2019 QC; the resource test uses Dec 2019 SIPP imputed onto FY2023 QC.\n- Households with TANF assistance, SSI or GA stay categorically eligible (FR p9: 21.8% of households).\n- Removing \"authorized to receive\" is not quantified (RIA p26).\n- The 'ongoing and substantial' alternative gets no separate estimate (p75).\n\nProgress file: /Users/maxghenis/reviews/snap-bbce-nprm-2026-12-06/runs/sources/progress-extract-fr-ria.md"
+}

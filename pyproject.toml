@@ -1,0 +1,17 @@
+[project]
+name = "snap-bbce-proposed-rule-2026"
+version = "0.1.0"
+description = "PolicyEngine estimates of USDA's November 2026 proposed rule ending SNAP broad-based categorical eligibility"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "policyengine==6.22.2",
+    "policyengine-us==2.171.3",
+    "spm-calculator>=1.1.0,<1.2",
+    "pandas>=3.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "hypothesis>=6.100"]
+
+[tool.uv]
+package = false
