@@ -45,7 +45,10 @@ def main() -> None:
         "figure_1": example(RESULTS / "example_earnings.csv", "earnings"),
         "figure_2": example(RESULTS / "example_savings.csv", "savings"),
         "figure_3": [
-            {"decile": str(int(r.decile)), "change": round(float(r.avg_change_per_household))}
+            {
+                "decile": str(int(r.decile)),
+                "change": round(float(r.avg_change_per_household)),
+            }
             for r in deciles.itertuples()
         ],
         "figure_4": {
@@ -57,7 +60,9 @@ def main() -> None:
         },
     }
     (RESULTS / "post_charts.json").write_text(json.dumps(out, indent=2))
-    print({k: (len(v) if isinstance(v, list) else len(v["data"])) for k, v in out.items()})
+    print(
+        {k: (len(v) if isinstance(v, list) else len(v["data"])) for k, v in out.items()}
+    )
 
 
 if __name__ == "__main__":

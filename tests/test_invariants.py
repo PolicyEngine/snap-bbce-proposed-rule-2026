@@ -170,7 +170,9 @@ def test_states_sum_to_national(summary):
     assert np.isclose(states["snap_baseline"].sum(), b["snap_baseline"], rtol=1e-9)
     assert np.isclose(states["snap_change"].sum(), b["snap_change"], rtol=1e-9)
     p = summary["participation_cy2029"]
-    assert np.isclose(states["avg_month_losers"].sum(), p["avg_month_losers"], rtol=1e-9)
+    assert np.isclose(
+        states["avg_month_losers"].sum(), p["avg_month_losers"], rtol=1e-9
+    )
     assert np.isclose(states["avg_month_units"].sum(), p["avg_month_units"], rtol=1e-9)
 
 
@@ -179,7 +181,11 @@ def test_monthly_and_annual_totals_agree(summary):
     # The model stores SNAP as float32, so sums taken in a different order
     # differ in the eighth significant digit.
     b = summary["budget_cy2029"]
-    assert np.isclose(-b["snap_change"], summary["participation_cy2029"]["monthly_total_check"], rtol=1e-6)
+    assert np.isclose(
+        -b["snap_change"],
+        summary["participation_cy2029"]["monthly_total_check"],
+        rtol=1e-6,
+    )
 
 
 @needs_summary
@@ -197,7 +203,9 @@ def test_losers_split_into_groups(summary):
 def test_deciles_cover_every_household(summary, runs):
     deciles = pd.read_csv(RESULTS / "deciles.csv")
     total = runs.b["household_weight_2029"].astype(float).sum()
-    covered = deciles["households"].sum() + summary["deciles_negative_income_households"]
+    covered = (
+        deciles["households"].sum() + summary["deciles_negative_income_households"]
+    )
     assert np.isclose(covered, total, rtol=1e-9)
 
 
@@ -215,7 +223,9 @@ def test_bridge_ends_at_usda(summary):
     usda = json.loads((ROOT / "sources" / "usda_inputs.json").read_text())
     last = summary["bridge"][-1]
     assert np.isclose(-last["snap_change"], usda["benefit_reduction_fy2029"])
-    assert np.isclose(last["avg_month_households_losing"], usda["households_losing_fy2029"])
+    assert np.isclose(
+        last["avg_month_households_losing"], usda["households_losing_fy2029"]
+    )
 
 
 @needs_summary
@@ -226,4 +236,6 @@ def test_take_up_flags_cover_participants(summary):
     assert t["participants_without_flag"] == 0
     assert 0 < t["reporters_receiving_snap_share"] < 1
     assert 0 < t["all_flagged_caseload_share"] < 1
-    assert set(t["all_flagged_jurisdictions"]) <= set(pd.read_csv(RESULTS / "states.csv")["state"])
+    assert set(t["all_flagged_jurisdictions"]) <= set(
+        pd.read_csv(RESULTS / "states.csv")["state"]
+    )

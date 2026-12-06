@@ -93,9 +93,11 @@ def values(sim, variable: str, period) -> np.ndarray:
 
 def annual(sim, variable: str, year: int) -> np.ndarray:
     """Annual total of a monthly variable."""
-    return np.asarray(sim.calculate_add(variable, year).values) if hasattr(
-        sim, "calculate_add"
-    ) else np.asarray(sim.calc(variable, period=year).values)
+    return (
+        np.asarray(sim.calculate_add(variable, year).values)
+        if hasattr(sim, "calculate_add")
+        else np.asarray(sim.calc(variable, period=year).values)
+    )
 
 
 def check_dataset() -> None:
@@ -109,7 +111,9 @@ def check_dataset() -> None:
         raise ValueError(f"{DATASET} is not the certified {DATA_BUILD_ID} file")
 
 
-def reported_snap_by_spm_unit(dataset_path: str, spm_unit_ids: np.ndarray) -> np.ndarray:
+def reported_snap_by_spm_unit(
+    dataset_path: str, spm_unit_ids: np.ndarray
+) -> np.ndarray:
     """Whether the SPM unit reported SNAP in the CPS (SPM_SNAPSUB > 0)."""
     import pandas as pd
 
@@ -168,23 +172,31 @@ def main(scenario: str, part: str) -> None:
         # Annual outcomes.
         log(f"{scenario}: annual outcomes")
         out["snap_2029"] = annual(sim, "snap", YEAR)
-        out["school_meal_net_subsidy_2029"] = values(sim, "school_meal_net_subsidy", YEAR)
+        out["school_meal_net_subsidy_2029"] = values(
+            sim, "school_meal_net_subsidy", YEAR
+        )
         out["wic_2029"] = annual(sim, "wic", YEAR)
         out["tanf_2029"] = annual(sim, "tanf", YEAR)
         out["snap_assets_2029"] = values(sim, "snap_assets", YEAR)
         log(f"{scenario}: household income and poverty")
         out["household_benefits_2029"] = values(sim, "household_benefits", YEAR)
         out["household_net_income_2029"] = values(sim, "household_net_income", YEAR)
-        out["household_income_decile_2029"] = values(sim, "household_income_decile", YEAR)
+        out["household_income_decile_2029"] = values(
+            sim, "household_income_decile", YEAR
+        )
         out["spm_poverty_2029"] = values(sim, "spm_unit_is_in_spm_poverty", YEAR)
-        out["spm_deep_poverty_2029"] = values(sim, "spm_unit_is_in_deep_spm_poverty", YEAR)
+        out["spm_deep_poverty_2029"] = values(
+            sim, "spm_unit_is_in_deep_spm_poverty", YEAR
+        )
 
     RESULTS.mkdir(exist_ok=True)
     stem = f"{scenario}_{part}"
     if scenario == "baseline" and part == "cy2029":
         # Save first, so a failure here never loses the simulation output.
         np.savez_compressed(RESULTS / f"arrays_{stem}.npz", **out)
-        out["reported_snap"] = reported_snap_by_spm_unit(str(DATASET), out["spm_unit_id"])
+        out["reported_snap"] = reported_snap_by_spm_unit(
+            str(DATASET), out["spm_unit_id"]
+        )
 
     np.savez_compressed(RESULTS / f"arrays_{stem}.npz", **out)
     meta = {
@@ -203,7 +215,11 @@ def main(scenario: str, part: str) -> None:
             )
         },
         "dataset": {"build_id": DATA_BUILD_ID, "sha256": CERTIFIED_SHA256},
-        "bundle": {k: v for k, v in bundle.items() if isinstance(v, (str, int, float, bool, type(None)))},
+        "bundle": {
+            k: v
+            for k, v in bundle.items()
+            if isinstance(v, (str, int, float, bool, type(None)))
+        },
     }
     (RESULTS / f"run_{stem}.json").write_text(json.dumps(meta, indent=2, default=str))
     log(f"{scenario} {part}: done")

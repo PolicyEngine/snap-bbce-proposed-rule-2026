@@ -37,7 +37,13 @@ GROUPS = ("income", "asset", "pass")
 NOT_IN_USDA_DATA = ("AK", "AR")
 # run_scenarios.py writes each scenario in these parts.
 PARTS = ("fy2028", "cy2029")
-ID_ARRAYS = ("spm_unit_id", "person_id", "household_id", "person_spm_unit_id", "person_household_id")
+ID_ARRAYS = (
+    "spm_unit_id",
+    "person_id",
+    "household_id",
+    "person_spm_unit_id",
+    "person_household_id",
+)
 
 
 def key(month: str) -> str:
@@ -129,7 +135,9 @@ def take_up_flags(spm_unit_ids: np.ndarray) -> np.ndarray:
     spec.loader.exec_module(run_scenarios)
     run_scenarios.check_dataset()
     with pd.HDFStore(run_scenarios.DATASET, mode="r") as store:
-        spm = store.select("spm_unit", columns=["spm_unit_id", "takes_up_snap_if_eligible"])
+        spm = store.select(
+            "spm_unit", columns=["spm_unit_id", "takes_up_snap_if_eligible"]
+        )
     flags = spm.set_index("spm_unit_id")["takes_up_snap_if_eligible"]
     missing = ~pd.Index(spm_unit_ids).isin(flags.index)
     if missing.any():
@@ -173,7 +181,9 @@ def monthly_totals(runs: Runs, months, mask=None, multiplier=None) -> dict:
             in_g = part & (group == g)
             out["group_units"][g] += (w * in_g).sum()
             out["group_baseline_snap"][g] += (w * m["sb"] * in_g).sum()
-            out["loser_group_baseline_snap"][g] += (w * m["sb"] * (lose & (group == g))).sum()
+            out["loser_group_baseline_snap"][g] += (
+                w * m["sb"] * (lose & (group == g))
+            ).sum()
             out["loser_group_cut"][g] += (w * cut * (lose & (group == g))).sum()
     n = len(months)
     for name in ("units", "losers", "losers_income", "losers_asset", "losers_other"):
@@ -236,10 +246,17 @@ def main() -> None:
         "snap_reform": snap_r,
         "snap_change": snap_r - snap_b,
         "snap_change_pct": (snap_r - snap_b) / snap_b,
-        "school_meals_change": (w29 * (r["school_meal_net_subsidy_2029"] - b["school_meal_net_subsidy_2029"])).sum(),
+        "school_meals_change": (
+            w29
+            * (r["school_meal_net_subsidy_2029"] - b["school_meal_net_subsidy_2029"])
+        ).sum(),
         "wic_change": (pw * (r["wic_2029"] - b["wic_2029"])).sum(),
-        "household_benefits_change": (hw * (r["household_benefits_2029"] - b["household_benefits_2029"])).sum(),
-        "household_net_income_change": (hw * (r["household_net_income_2029"] - b["household_net_income_2029"])).sum(),
+        "household_benefits_change": (
+            hw * (r["household_benefits_2029"] - b["household_benefits_2029"])
+        ).sum(),
+        "household_net_income_change": (
+            hw * (r["household_net_income_2029"] - b["household_net_income_2029"])
+        ).sum(),
         "tanf_units_baseline": (w29 * (b["tanf_2029"] > 0)).sum(),
     }
     cy = monthly_totals(runs, CY_MONTHS)
@@ -268,7 +285,8 @@ def main() -> None:
     s["participation_cy2029"].update(
         {
             "units_losing_all_year": (w29 * lose_all).sum(),
-            "avg_annual_loss_losing_all": (w29 * (annual_b - annual_r) * lose_all).sum() / (w29 * lose_all).sum(),
+            "avg_annual_loss_losing_all": (w29 * (annual_b - annual_r) * lose_all).sum()
+            / (w29 * lose_all).sum(),
             "units_losing_part_year": (w29 * partial).sum(),
             "avg_people_per_participating_unit": size_num / size_den,
             "people_in_units_losing_all_year": (w29 * size * lose_all).sum(),
@@ -288,7 +306,10 @@ def main() -> None:
 
     def poverty_table(weights):
         out = {}
-        for measure, var in (("spm", "spm_poverty_2029"), ("deep", "spm_deep_poverty_2029")):
+        for measure, var in (
+            ("spm", "spm_poverty_2029"),
+            ("deep", "spm_deep_poverty_2029"),
+        ):
             pb = b[var][pidx].astype(bool)
             pr = r[var][pidx].astype(bool)
             for name, g in groups.items():
@@ -318,9 +339,14 @@ def main() -> None:
                 "decile": d,
                 "households": (hw * g).sum(),
                 "avg_change_per_household": (hw * d_net * g).sum() / (hw * g).sum(),
-                "pct_change_net_income": (hw * d_net * g).sum() / (hw * b["household_net_income_2029"] * g).sum(),
-                "share_people_in_losing_households": (hw * people * losing).sum() / (hw * people * g).sum(),
-                "share_losing_households_with_2plus_spm_units": (hw * losing * (spm_count >= 2)).sum() / max((hw * losing).sum(), 1e-9),
+                "pct_change_net_income": (hw * d_net * g).sum()
+                / (hw * b["household_net_income_2029"] * g).sum(),
+                "share_people_in_losing_households": (hw * people * losing).sum()
+                / (hw * people * g).sum(),
+                "share_losing_households_with_2plus_spm_units": (
+                    hw * losing * (spm_count >= 2)
+                ).sum()
+                / max((hw * losing).sum(), 1e-9),
             }
         )
     deciles = pd.DataFrame(rows)
@@ -342,7 +368,9 @@ def main() -> None:
                 "snap_change_pct": (sr_ - sb_) / sb_ if sb_ else 0.0,
                 "avg_month_units": tot["units"],
                 "avg_month_losers": tot["losers"],
-                "share_units_losing": tot["losers"] / tot["units"] if tot["units"] else 0.0,
+                "share_units_losing": tot["losers"] / tot["units"]
+                if tot["units"]
+                else 0.0,
             }
         )
     states = pd.DataFrame(state_rows)
@@ -358,19 +386,24 @@ def main() -> None:
             "snap_baseline": g["snap_baseline"].sum(),
             "snap_change": g["snap_change"].sum(),
             "snap_change_pct": g["snap_change"].sum() / g["snap_baseline"].sum(),
-            "share_units_losing": g["avg_month_losers"].sum() / g["avg_month_units"].sum(),
+            "share_units_losing": g["avg_month_losers"].sum()
+            / g["avg_month_units"].sum(),
         }
     s["states_by_bbce"] = groups_by_bbce
     top5 = states.nsmallest(5, "snap_change")
     s["top5_states"] = {
         "states": list(top5["state"]),
         "snap_change": list(top5["snap_change"]),
-        "share_of_national_change": top5["snap_change"].sum() / states["snap_change"].sum(),
+        "share_of_national_change": top5["snap_change"].sum()
+        / states["snap_change"].sum(),
     }
 
     # Assets of participating units, average month of 2029 ---------------------
     assets = b["snap_assets_2029"]
-    above = sum((m["w"] * m["part"] * (assets > 3_000)).sum() for m in map(runs.month, CY_MONTHS))
+    above = sum(
+        (m["w"] * m["part"] * (assets > 3_000)).sum()
+        for m in map(runs.month, CY_MONTHS)
+    )
     part_units = sum((m["w"] * m["part"]).sum() for m in map(runs.month, CY_MONTHS))
     s["participants_with_assets_above_3000_share"] = above / part_units
 
@@ -382,7 +415,11 @@ def main() -> None:
     fy_nonrep = monthly_totals(runs, FY_MONTHS, mask=like_usda * (1 - rep))
     months_fy = len(FY_MONTHS)
     s["fy2029"] = {
-        "all": {"cut": fy["cut"], "avg_month_losers": fy["losers"], "avg_month_units": fy["units"]},
+        "all": {
+            "cut": fy["cut"],
+            "avg_month_losers": fy["losers"],
+            "avg_month_units": fy["units"],
+        },
         "excluding_ak_ar": {
             "cut": fy_x["cut"],
             "avg_month_losers": fy_x["losers"],
@@ -390,8 +427,10 @@ def main() -> None:
             "baseline_snap": fy_x["baseline_snap"],
             "group_unit_shares": fy_x["group_units"] / fy_x["units"],
             "group_benefit_shares": fy_x["group_baseline_snap"] / fy_x["baseline_snap"],
-            "avg_monthly_benefit_by_group": fy_x["group_baseline_snap"] / (fy_x["group_units"] * months_fy),
-            "avg_monthly_benefit_all": fy_x["baseline_snap"] / (fy_x["units"] * months_fy),
+            "avg_monthly_benefit_by_group": fy_x["group_baseline_snap"]
+            / (fy_x["group_units"] * months_fy),
+            "avg_monthly_benefit_all": fy_x["baseline_snap"]
+            / (fy_x["units"] * months_fy),
             "loser_shares": {
                 "income": fy_x["losers_income"] / fy_x["units"],
                 "asset": fy_x["losers_asset"] / fy_x["units"],
@@ -427,7 +466,8 @@ def main() -> None:
         "reporters_receiving_snap_share": rep_paid / rep_units,
         "all_flagged_jurisdictions": saturated,
         "all_flagged_caseload_share": fy_sat["units"] / fy_x["units"],
-        "all_flagged_selected_caseload_share": fy_sat_nonrep["units"] / fy_nonrep["units"],
+        "all_flagged_selected_caseload_share": fy_sat_nonrep["units"]
+        / fy_nonrep["units"],
     }
 
     H, B = usda["baseline_households_fy2029"], usda["baseline_benefits_fy2029"]
@@ -439,7 +479,9 @@ def main() -> None:
     bridge.append(("Exclude Alaska and Arkansas", -fy_x["cut"], fy_x["losers"]))
     hh_rate = fy_x["losers"] / fy_x["units"]
     ben_rate = fy_x["cut"] / fy_x["baseline_snap"]
-    bridge.append(("PolicyEngine loss rates on USDA's baseline", -B * ben_rate, H * hh_rate))
+    bridge.append(
+        ("PolicyEngine loss rates on USDA's baseline", -B * ben_rate, H * hh_rate)
+    )
     rep_hh = {
         "income": fy_rep["losers_income"] / fy_rep["units"],
         "asset": fy_rep["losers_asset"] / fy_rep["units"],
@@ -450,7 +492,13 @@ def main() -> None:
         "asset": fy_rep["loser_group_cut"][1] / fy_rep["baseline_snap"],
         "other": fy_rep["loser_group_cut"][2] / fy_rep["baseline_snap"],
     }
-    bridge.append(("Composition of households that reported SNAP", -B * sum(rep_ben.values()), H * sum(rep_hh.values())))
+    bridge.append(
+        (
+            "Composition of households that reported SNAP",
+            -B * sum(rep_ben.values()),
+            H * sum(rep_hh.values()),
+        )
+    )
     bridge.append(
         (
             "USDA's income-limit group shares",
@@ -465,17 +513,38 @@ def main() -> None:
             H * (t["income_households"] + t["asset_households"] + rep_hh["other"]),
         )
     )
-    bridge.append(("USDA RIA, fiscal 2029", -usda["benefit_reduction_fy2029"], usda["households_losing_fy2029"]))
-    s["bridge"] = [{"step": a, "snap_change": c, "avg_month_households_losing": h} for a, c, h in bridge]
-    s["bridge_components"] = {"reporters_households": rep_hh, "reporters_benefits": rep_ben}
+    bridge.append(
+        (
+            "USDA RIA, fiscal 2029",
+            -usda["benefit_reduction_fy2029"],
+            usda["households_losing_fy2029"],
+        )
+    )
+    s["bridge"] = [
+        {"step": a, "snap_change": c, "avg_month_households_losing": h}
+        for a, c, h in bridge
+    ]
+    s["bridge_components"] = {
+        "reporters_households": rep_hh,
+        "reporters_benefits": rep_ben,
+    }
 
     # Reweighted caseload (fiscal 2029, excluding Alaska and Arkansas) -------------------
     shares = fy_x["group_units"] / fy_x["units"]
     targets = np.array(
-        [t["income_households"], t["asset_households"], 1 - t["income_households"] - t["asset_households"]]
+        [
+            t["income_households"],
+            t["asset_households"],
+            1 - t["income_households"] - t["asset_households"],
+        ]
     )
     mult = reweight_multipliers(shares, targets)
-    rw = monthly_totals(runs, FY_MONTHS, mask=like_usda, multiplier=lambda m: np.where(m["part"], mult[m["group"]], 1.0))
+    rw = monthly_totals(
+        runs,
+        FY_MONTHS,
+        mask=like_usda,
+        multiplier=lambda m: np.where(m["part"], mult[m["group"]], 1.0),
+    )
     s["reweighted_fy2029_excluding_ak_ar"] = {
         "multipliers": dict(zip(GROUPS, mult)),
         "pe_group_shares": dict(zip(GROUPS, shares)),
@@ -496,7 +565,9 @@ def main() -> None:
     # Correlation with USDA's state shares, where USDA gives them ------------
     usda_states = usda.get("state_share_losing") or {}
     if usda_states:
-        merged = states.set_index("state").join(pd.Series(usda_states, name="usda"), how="inner")
+        merged = states.set_index("state").join(
+            pd.Series(usda_states, name="usda"), how="inner"
+        )
         # Compare only states where both show losses: USDA prints zero for
         # Alaska and Arkansas because its data predate their BBCE policies.
         merged = merged[(merged["share_units_losing"] > 0) & (merged["usda"] > 0)]
@@ -509,7 +580,12 @@ def main() -> None:
     (RESULTS / "summary.json").write_text(json.dumps(to_jsonable(s), indent=2))
     states.to_csv(RESULTS / "states.csv", index=False)
     deciles.to_csv(RESULTS / "deciles.csv", index=False)
-    print(json.dumps(to_jsonable({k: s[k] for k in ("budget_cy2029", "participation_cy2029")}), indent=1))
+    print(
+        json.dumps(
+            to_jsonable({k: s[k] for k in ("budget_cy2029", "participation_cy2029")}),
+            indent=1,
+        )
+    )
 
 
 if __name__ == "__main__":

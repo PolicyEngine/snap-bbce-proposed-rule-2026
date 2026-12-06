@@ -64,7 +64,9 @@ def situation(earnings: float = 0, savings: float = 0, axis=None) -> dict:
     return s
 
 
-def sweep(variable: str, start: float, stop: float, count: int, base: dict) -> pd.DataFrame:
+def sweep(
+    variable: str, start: float, stop: float, count: int, base: dict
+) -> pd.DataFrame:
     axis = {"name": variable, "min": start, "max": stop, "count": count, "period": YEAR}
     frames = {}
     for name, reform in SCENARIOS.items():
@@ -90,7 +92,9 @@ def point(earnings: float, savings: float = 0) -> dict:
     for name, reform in SCENARIOS.items():
         sim = Simulation(situation=situation(earnings, savings), reform=reform)
         row[f"snap_{name}"] = float(sim.calculate("snap", YEAR).sum())
-        row[f"net_income_{name}"] = float(sim.calculate("household_net_income", YEAR).sum())
+        row[f"net_income_{name}"] = float(
+            sim.calculate("household_net_income", YEAR).sum()
+        )
         row[f"school_meals_{name}"] = float(
             sim.calculate("school_meal_net_subsidy", YEAR).sum()
         )
@@ -106,7 +110,13 @@ def point(earnings: float, savings: float = 0) -> dict:
 def cliffs() -> dict:
     """Highest annual earnings with SNAP in January and in October under the rule."""
     out = {}
-    axis = {"name": "employment_income", "min": 36_000, "max": 40_000, "count": 4_001, "period": YEAR}
+    axis = {
+        "name": "employment_income",
+        "min": 36_000,
+        "max": 40_000,
+        "count": 4_001,
+        "period": YEAR,
+    }
     sim = Simulation(situation=situation(axis=axis), reform=REFORM)
     x = np.linspace(36_000, 40_000, 4_001)
     for month in ("2029-01", "2029-10"):
@@ -116,7 +126,9 @@ def cliffs() -> dict:
     base = Simulation(situation=situation())
     for month in ("2029-01", "2029-10"):
         # snap_fpg is the monthly guideline for the SNAP unit.
-        out[f"snap_fpg_annual_{month}"] = float(base.calculate("snap_fpg", month).sum()) * 12
+        out[f"snap_fpg_annual_{month}"] = (
+            float(base.calculate("snap_fpg", month).sum()) * 12
+        )
     return out
 
 
@@ -139,11 +151,17 @@ def main() -> None:
         .sort_values("earnings")
     )
     extra_s = pd.DataFrame([point(30_000, s) for s in (3_000.01,)])
-    extra_s = extra_s.rename(columns={})[["savings"] + [c for c in savings.columns if c != "savings"]]
-    savings = pd.concat([savings, extra_s]).drop_duplicates("savings").sort_values("savings")
+    extra_s = extra_s.rename(columns={})[
+        ["savings"] + [c for c in savings.columns if c != "savings"]
+    ]
+    savings = (
+        pd.concat([savings, extra_s]).drop_duplicates("savings").sort_values("savings")
+    )
     earnings.to_csv(RESULTS / "example_earnings.csv", index=False)
     savings.to_csv(RESULTS / "example_savings.csv", index=False)
-    facts["table"] = [point(e) for e in (30_000, 37_000, 38_500, 40_000, 41_500, 45_000)]
+    facts["table"] = [
+        point(e) for e in (30_000, 37_000, 38_500, 40_000, 41_500, 45_000)
+    ]
     facts["savings_points"] = [point(30_000, s) for s in (0, 3_000, 3_000.01, 5_000)]
     (RESULTS / "example_facts.json").write_text(json.dumps(facts, indent=2))
     print(json.dumps({k: v for k, v in facts.items() if k != "table"}, indent=1))
