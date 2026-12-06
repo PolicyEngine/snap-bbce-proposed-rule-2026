@@ -176,8 +176,10 @@ def test_states_sum_to_national(summary):
 
 @needs_summary
 def test_monthly_and_annual_totals_agree(summary):
+    # The model stores SNAP as float32, so sums taken in a different order
+    # differ in the eighth significant digit.
     b = summary["budget_cy2029"]
-    assert np.isclose(-b["snap_change"], summary["participation_cy2029"]["monthly_total_check"], rtol=1e-9)
+    assert np.isclose(-b["snap_change"], summary["participation_cy2029"]["monthly_total_check"], rtol=1e-6)
 
 
 @needs_summary
@@ -194,7 +196,7 @@ def test_losers_split_into_groups(summary):
 @needs_summary
 def test_deciles_cover_every_household(summary, runs):
     deciles = pd.read_csv(RESULTS / "deciles.csv")
-    total = runs.b["household_weight_2029"].sum()
+    total = runs.b["household_weight_2029"].astype(float).sum()
     covered = deciles["households"].sum() + summary["deciles_negative_income_households"]
     assert np.isclose(covered, total, rtol=1e-9)
 
