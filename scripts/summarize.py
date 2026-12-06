@@ -33,6 +33,7 @@ FY_MONTHS = [f"2028-{m:02d}" for m in (10, 11, 12)] + [
 ]
 CY_MONTHS = [f"2029-{m:02d}" for m in range(1, 13)]
 GROUPS = ("income", "asset", "pass")
+NOT_IN_USDA_DATA = ("AK", "AR")
 # run_scenarios.py writes each scenario in these parts.
 PARTS = ("fy2028", "cy2029")
 ID_ARRAYS = ("spm_unit_id", "person_id", "household_id", "person_spm_unit_id", "person_household_id")
@@ -196,7 +197,9 @@ def main() -> None:
     b, r = runs.b, runs.r
     usda = json.loads((SOURCES / "usda_inputs.json").read_text())
     state = runs.spm_state()
-    not_ak = (state != "AK").astype(float)
+    # USDA's data predate Alaska's and Arkansas's BBCE policies, so its
+    # Appendix C shows no losses there. The comparison leaves both out.
+    like_usda = (~np.isin(state, list(NOT_IN_USDA_DATA))).astype(float)
     w29 = b["spm_unit_weight_2029"].astype(float)
     pw = b["person_weight_2029"].astype(float)
     hw = b["household_weight_2029"].astype(float)
@@ -320,17 +323,44 @@ def main() -> None:
             }
         )
     states = pd.DataFrame(state_rows)
+    params = pd.read_csv(SOURCES / "pe-us-2.171.3-bbce-params-2029-07.csv")
+    bbce = set(params.loc[params["has_bbce_2029_07_01"].astype(bool), "state"])
+    states["bbce_2029"] = states["state"].isin(bbce)
+    groups_by_bbce = {}
+    for flag, name in ((True, "bbce"), (False, "non_bbce")):
+        g = states[states["bbce_2029"] == flag]
+        groups_by_bbce[name] = {
+            "jurisdictions": int(len(g)),
+            "states": sorted(g["state"]) if not flag else None,
+            "snap_baseline": g["snap_baseline"].sum(),
+            "snap_change": g["snap_change"].sum(),
+            "snap_change_pct": g["snap_change"].sum() / g["snap_baseline"].sum(),
+            "share_units_losing": g["avg_month_losers"].sum() / g["avg_month_units"].sum(),
+        }
+    s["states_by_bbce"] = groups_by_bbce
+    top5 = states.nsmallest(5, "snap_change")
+    s["top5_states"] = {
+        "states": list(top5["state"]),
+        "snap_change": list(top5["snap_change"]),
+        "share_of_national_change": top5["snap_change"].sum() / states["snap_change"].sum(),
+    }
+
+    # Assets of participating units, average month of 2029 ---------------------
+    assets = b["snap_assets_2029"]
+    above = sum((m["w"] * m["part"] * (assets > 3_000)).sum() for m in map(runs.month, CY_MONTHS))
+    part_units = sum((m["w"] * m["part"]).sum() for m in map(runs.month, CY_MONTHS))
+    s["participants_with_assets_above_3000_share"] = above / part_units
 
     # Fiscal 2029 and comparison with USDA ----------------------------------
     fy = monthly_totals(runs, FY_MONTHS)
-    fy_x = monthly_totals(runs, FY_MONTHS, mask=not_ak)
+    fy_x = monthly_totals(runs, FY_MONTHS, mask=like_usda)
     rep = b["reported_snap"].astype(float)
-    fy_rep = monthly_totals(runs, FY_MONTHS, mask=not_ak * rep)
-    fy_nonrep = monthly_totals(runs, FY_MONTHS, mask=not_ak * (1 - rep))
+    fy_rep = monthly_totals(runs, FY_MONTHS, mask=like_usda * rep)
+    fy_nonrep = monthly_totals(runs, FY_MONTHS, mask=like_usda * (1 - rep))
     months_fy = len(FY_MONTHS)
     s["fy2029"] = {
         "all": {"cut": fy["cut"], "avg_month_losers": fy["losers"], "avg_month_units": fy["units"]},
-        "excluding_ak": {
+        "excluding_ak_ar": {
             "cut": fy_x["cut"],
             "avg_month_losers": fy_x["losers"],
             "avg_month_units": fy_x["units"],
@@ -356,7 +386,7 @@ def main() -> None:
     bridge = []
     bridge.append(("PolicyEngine, calendar 2029", snap_r - snap_b, cy["losers"]))
     bridge.append(("Fiscal 2029", -fy["cut"], fy["losers"]))
-    bridge.append(("Exclude Alaska", -fy_x["cut"], fy_x["losers"]))
+    bridge.append(("Exclude Alaska and Arkansas", -fy_x["cut"], fy_x["losers"]))
     hh_rate = fy_x["losers"] / fy_x["units"]
     ben_rate = fy_x["cut"] / fy_x["baseline_snap"]
     bridge.append(("PolicyEngine loss rates on USDA's baseline", -B * ben_rate, H * hh_rate))
@@ -389,14 +419,14 @@ def main() -> None:
     s["bridge"] = [{"step": a, "snap_change": c, "avg_month_households_losing": h} for a, c, h in bridge]
     s["bridge_components"] = {"reporters_households": rep_hh, "reporters_benefits": rep_ben}
 
-    # Reweighted caseload (fiscal 2029, excluding Alaska) -------------------
+    # Reweighted caseload (fiscal 2029, excluding Alaska and Arkansas) -------------------
     shares = fy_x["group_units"] / fy_x["units"]
     targets = np.array(
         [t["income_households"], t["asset_households"], 1 - t["income_households"] - t["asset_households"]]
     )
     mult = reweight_multipliers(shares, targets)
-    rw = monthly_totals(runs, FY_MONTHS, mask=not_ak, multiplier=lambda m: np.where(m["part"], mult[m["group"]], 1.0))
-    s["reweighted_fy2029_excluding_ak"] = {
+    rw = monthly_totals(runs, FY_MONTHS, mask=like_usda, multiplier=lambda m: np.where(m["part"], mult[m["group"]], 1.0))
+    s["reweighted_fy2029_excluding_ak_ar"] = {
         "multipliers": dict(zip(GROUPS, mult)),
         "pe_group_shares": dict(zip(GROUPS, shares)),
         "targets": dict(zip(GROUPS, targets)),

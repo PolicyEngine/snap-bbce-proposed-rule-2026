@@ -201,8 +201,8 @@ def test_deciles_cover_every_household(summary, runs):
 
 @needs_summary
 def test_reweighting_keeps_caseload(summary):
-    rw = summary["reweighted_fy2029_excluding_ak"]
-    fy = summary["fy2029"]["excluding_ak"]
+    rw = summary["reweighted_fy2029_excluding_ak_ar"]
+    fy = summary["fy2029"]["excluding_ak_ar"]
     assert np.isclose(rw["avg_month_units"], fy["avg_month_units"], rtol=1e-9)
     for g in summarize.GROUPS:
         assert np.isclose(rw["reweighted_group_shares"][g], rw["targets"][g], rtol=1e-6)
