@@ -436,6 +436,15 @@ def main() -> None:
                 "asset": fy_x["losers_asset"] / fy_x["units"],
                 "other": fy_x["losers_other"] / fy_x["units"],
             },
+            # Current-rules benefit of units that lose SNAP, by the federal
+            # test they fail.
+            "avg_monthly_benefit_losers": {
+                "income": fy_x["loser_group_baseline_snap"][0]
+                / (fy_x["losers_income"] * months_fy),
+                "asset": fy_x["loser_group_baseline_snap"][1]
+                / (fy_x["losers_asset"] * months_fy),
+            },
+            "jurisdictions": int(len(np.unique(state[like_usda > 0]))),
         },
         "reported_snap_share_of_units": fy_rep["units"] / fy_x["units"],
         "loss_rate_reporters": fy_rep["losers"] / fy_rep["units"],
@@ -472,6 +481,17 @@ def main() -> None:
 
     H, B = usda["baseline_households_fy2029"], usda["baseline_benefits_fy2029"]
     t = usda["shares"]
+    # USDA's fiscal 2029 average benefit, overall and for the households it
+    # projects to lose SNAP (its Table 7 benefit share over household share).
+    usda_avg = B / (H * 12)
+    s["usda_implied_avg_monthly_benefit_fy2029"] = {
+        "all": usda_avg,
+        "income": usda_avg * t["income_benefits"] / t["income_households"],
+        "asset": usda_avg * t["asset_benefits"] / t["asset_households"],
+    }
+    s["take_up_fy2029_excluding_ak_ar"]["all_flagged_jurisdictions_in_comparison"] = [
+        st for st in saturated if st not in NOT_IN_USDA_DATA
+    ]
     # Bridge from PolicyEngine's calendar-2029 estimate to USDA's.
     bridge = []
     bridge.append(("PolicyEngine, calendar 2029", snap_r - snap_b, cy["losers"]))
