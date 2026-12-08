@@ -26,6 +26,7 @@ for s in baseline reform; do for p in fy2028 cy2029; do
 done; done
 .venv/bin/python -I scripts/bbce_params.py
 .venv/bin/python -I scripts/summarize.py
+.venv/bin/python -I scripts/post_charts.py
 .venv/bin/python -I -m pytest tests
 ```
 
@@ -36,5 +37,6 @@ Each national run needs up to about 20 GB of memory. One process per simulated y
 - `results/example_*.csv` and `results/example_facts.json`: the household examples.
 - `results/summary.json`: national budget, participation, poverty, fiscal-year comparison with USDA, and the reweighted estimates.
 - `results/states.csv` and `results/deciles.csv`.
+- `results/post_charts.json`: the data behind the post's charts.
 
 `tests/test_invariants.py` checks that the rule never raises SNAP, changes nothing in states without BBCE, changes SNAP only where categorical eligibility is lost, and that the state and decile tables add up to the national totals.
