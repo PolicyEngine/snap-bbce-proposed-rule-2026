@@ -25,9 +25,10 @@ import net_test_gap  # noqa: E402
 import summarize  # noqa: E402
 
 RESULTS = ROOT / "results"
-# States without broad-based categorical eligibility in July 2029 under
-# policyengine-us 2.171.3 (Arkansas adopted it in 2025; Idaho ended it in 2026).
-NON_BBCE = {"ID", "KS", "MS", "MO", "SD", "TN", "UT", "WY"}
+# States without broad-based categorical eligibility in July 2029 in these runs
+# (policyengine-us 2.171.3 with the Indiana, Louisiana and Ohio rules). A test
+# checks the list against the parameter table.
+NON_BBCE = {"ID", "IN", "KS", "MS", "MO", "SD", "TN", "UT", "WY"}
 MONTHS = [f"2028-{m:02d}" for m in (10, 11, 12)] + [
     f"2029-{m:02d}" for m in range(1, 13)
 ]
@@ -39,47 +40,214 @@ MONTHS = [f"2028-{m:02d}" for m in (10, 11, 12)] + [
 def test_gap_comparison_states_have_no_net_test_or_asset_limit():
     params = pd.read_csv(net_test_gap.PARAMS).set_index("state")
     states = net_test_gap.comparison_states(params.reset_index())
-    assert states and not set(states) & set(net_test_gap.LEFT_OUT)
+    estimated = {*net_test_gap.MAIN, *net_test_gap.SCENARIO, *net_test_gap.COUNTED}
+    assert states and not set(states) & estimated
     chosen = params.loc[states]
     assert (chosen["asset_limit_usd"] == "none").all()
     tested = chosen[["net_income_test_non_hheod", "net_income_test_hheod"]]
     assert not tested.to_numpy().any()
 
 
-@settings(max_examples=100, deadline=None)
+def test_gap_covers_every_bbce_state_with_a_net_test():
+    """The estimated states are exactly the BBCE states the model tests in July
+    2029, and the non-BBCE list matches the same table."""
+    params = pd.read_csv(net_test_gap.PARAMS).set_index("state")
+    bbce = params["has_bbce_2029_07_01"]
+    tested = params[["net_income_test_non_hheod", "net_income_test_hheod"]]
+    tested = tested.eq(True).any(axis=1)
+    assert set(params.index[bbce & tested]) == {
+        *net_test_gap.MAIN,
+        *net_test_gap.SCENARIO,
+        *net_test_gap.COUNTED,
+    }
+    assert set(params.index[~bbce]) == NON_BBCE
+    assert set(net_test_gap.MAIN) == {"AR", "HI", "LA", "ND", "RI"}
+    assert set(net_test_gap.SCENARIO) == set(net_test_gap.SCENARIO_BROAD) == {"AL"}
+    assert set(net_test_gap.COUNTED) == {"NE", "OK"}
+
+
+def test_gap_states_use_their_bands_and_asset_groups():
+    """Arkansas uses units that pass or are exempt from the gross test, Louisiana
+    units that pass the asset test, and Alabama units whose members are all
+    elderly or disabled."""
+    split = lambda asset: (("gross_test", asset), ("above_gross", asset))  # noqa: E731
+    assert net_test_gap.MAIN == {
+        "AR": (("gross_test", False),),
+        "HI": (("all", False),),
+        "LA": (("all", True),),
+        "ND": (("all", False),),
+        "RI": (("all", False),),
+    }
+    assert net_test_gap.BANDED == {
+        "AR": (("gross_test", False),),
+        "HI": split(False),
+        "LA": split(True),
+        "ND": split(False),
+        "RI": split(False),
+    }
+    assert net_test_gap.SCENARIO == {"AL": (("all_ed", False),)}
+    assert net_test_gap.SCENARIO_BROAD == {"AL": (("all_ed_broad", False),)}
+
+
+@settings(max_examples=300, deadline=None)
 @given(
-    counts=st.lists(st.floats(min_value=1, max_value=1e6), min_size=4, max_size=4),
+    part=st.floats(min_value=1, max_value=1e6),
+    share=st.floats(min_value=0, max_value=0.99),
+    cut_per_unit=st.floats(min_value=0, max_value=1e4),
     scale=st.floats(min_value=0.01, max_value=100),
+    failing=st.floats(min_value=0, max_value=1e6),
+    band=st.sampled_from(net_test_gap.BANDS),
+    asset=st.booleans(),
 )
-def test_gap_estimate_scales_the_comparison_counts(counts, scale):
-    """Four states `scale` times a comparison state get its counts times `scale`."""
-    small, large, small_pass, large_pass = counts
-    units, units_pass = small + large + 1, small_pass + large_pass + 1
-    row = {
-        "units": units,
-        "units_pass_asset": units_pass,
-        "lose": units,
-        "cut": units,
-        "small": small,
-        "large": large,
-        "small_pass_asset": small_pass,
-        "large_pass_asset": large_pass,
+def test_gap_ratio_recovers_a_state_that_applied_the_test(
+    part, share, cut_per_unit, scale, failing, band, asset
+):
+    """A state `scale` times a comparison state, but with its units over the net
+    limit removed, gets back `scale` times the comparison state's units over it.
+
+    Where the ratio uses units passing the asset test, units failing it in either
+    state don't count."""
+    over = part * share
+    suffix = "_pass_asset" if asset else ""
+    row = {f"{kind}_{b}{sfx}": 0.0 for kind in ("part", "over", "over_cut")
+           for b in net_test_gap.BANDS for sfx in ("", "_pass_asset")}
+    row.update({
+        f"part_{band}{suffix}": part,
+        f"over_{band}{suffix}": over,
+        f"over_cut_{band}{suffix}": over * cut_per_unit,
+    })
+    target = {k: 0.0 for k in row}
+    target[f"part_{band}{suffix}"] = (part - over) * scale
+    if asset:
+        row[f"part_{band}"] = part + failing
+        row[f"over_{band}"] = over + failing * share
+        row[f"over_cut_{band}"] = (over + failing * share) * cut_per_unit * 3
+        target[f"part_{band}"] = (part - over) * scale + failing
+    else:
+        target[f"part_{band}_pass_asset"] = failing
+    states = pd.DataFrame({"XX": row, "YY": target}).T
+    got = net_test_gap.ratio_estimate(
+        states, states.loc[["XX"]], {"YY": ((band, asset),)}
+    )["YY"]
+    assert np.isclose(got["units"], over * scale)
+    assert np.isclose(got["cut"], over * cut_per_unit * scale)
+
+
+def synthetic_runs(units: list[dict]) -> summarize.Runs:
+    """One person per unit and household, the same in every fiscal-year month."""
+    n = len(units)
+    ids = np.arange(1, n + 1)
+    col = lambda name: np.array([u[name] for u in units])  # noqa: E731
+    b = {
+        "spm_unit_id": ids,
+        "person_id": ids,
+        "household_id": ids,
+        "person_spm_unit_id": ids,
+        "person_household_id": ids,
+        "household_state_code": col("state").astype(object),
+        "spm_unit_weight_2028": col("w").astype(float),
+        "spm_unit_weight_2029": col("w").astype(float),
     }
-    for name in ("small", "large"):
-        for suffix in ("", "_pass_asset"):
-            row[f"{name}_cut{suffix}"] = row[f"{name}{suffix}"]
-    four = pd.DataFrame({s: {"units": units * scale} for s in net_test_gap.LEFT_OUT}).T
-    states = pd.concat([pd.DataFrame({"XX": row}).T, four]).fillna(0.0)
-    got = net_test_gap.estimate(states, states.loc[["XX"]])["by_state"]
-    expected = {
-        "HI": small + large,
-        "ND": small + large,
-        "RI": small,
-        "LA": small_pass * units / units_pass,
+    r = {}
+    for month in summarize.FY_MONTHS:
+        k = summarize.key(month)
+        b[f"snap_{k}"] = col("sb").astype(float)
+        b[f"categorical_{k}"] = col("cat").astype(bool)
+        b[f"meets_snap_net_income_test_{k}"] = col("net").astype(bool)
+        b[f"meets_snap_gross_income_test_{k}"] = col("gross").astype(bool)
+        b[f"meets_snap_asset_test_{k}"] = col("asset").astype(bool)
+        r[f"snap_{k}"] = col("sr").astype(float)
+        r[f"categorical_{k}"] = col("cat_reform").astype(bool)
+    return summarize.Runs(b, r)
+
+
+def test_gap_unit_months_selects_only_bbce_units_over_the_net_limit():
+    base = dict(sb=100.0, sr=0.0, cat=True, cat_reform=False, net=True,
+                gross=True, asset=True, w=1.0)
+    units = [
+        # Counted: loses BBCE under the proposal and fails the net test.
+        {**base, "state": "NE", "w": 10.0, "net": False},
+        # Over the limit but keeps categorical eligibility another way.
+        {**base, "state": "NE", "w": 20.0, "net": False, "sr": 100.0,
+         "cat_reform": True},
+        # Within the limit.
+        {**base, "state": "NE", "w": 30.0},
+        # Exempt from the federal gross test (an elderly or disabled member).
+        {**base, "state": "XX", "w": 5.0, "sb": 50.0, "net": False},
+        # Fails the gross test and the asset test.
+        {**base, "state": "XX", "w": 7.0, "sb": 40.0, "net": False,
+         "gross": False, "asset": False},
+        # Passes the gross test and fails the asset test.
+        {**base, "state": "XX", "w": 11.0, "sb": 30.0, "net": False,
+         "asset": False},
+        # Fails the gross test and passes the asset test.
+        {**base, "state": "XX", "w": 13.0, "sb": 20.0, "net": False,
+         "gross": False},
+        # Doesn't receive SNAP.
+        {**base, "state": "XX", "w": 100.0, "sb": 0.0, "net": False},
+        {**base, "state": "OK", "w": 4.0, "sb": 0.0},
+    ]
+    ed = {
+        "narrow": np.array([0, 0, 0, 1, 0, 0, 0, 0, 0], dtype=bool),
+        "broad": np.array([0, 0, 0, 1, 1, 0, 0, 0, 0], dtype=bool),
     }
-    for state, value in expected.items():
-        assert np.isclose(got[state]["units"], value * scale)
-        assert np.isclose(got[state]["cut"], value * scale)
+    months = len(summarize.FY_MONTHS)
+    got = net_test_gap.unit_months(synthetic_runs(units), ed)
+    assert got.at["NE", "part_all"] == 60.0
+    assert got.at["NE", "over_all"] == 10.0
+    assert got.at["NE", "over_cut_all"] == 10.0 * 100.0 * months
+    assert got.at["NE", "lose"] == 40.0
+    assert got.at["XX", "over_all"] == 36.0
+    assert got.at["XX", "over_gross_test"] == 16.0
+    assert got.at["XX", "over_above_gross"] == 20.0
+    assert got.at["XX", "over_all_pass_asset"] == 18.0
+    assert got.at["XX", "part_all_pass_asset"] == 18.0
+    assert got.at["XX", "over_gross_test_pass_asset"] == 5.0
+    assert got.at["XX", "over_above_gross_pass_asset"] == 13.0
+    assert got.at["XX", "over_cut_above_gross_pass_asset"] == 13.0 * 20.0 * months
+    assert got.at["XX", "over_all_ed"] == 5.0
+    assert got.at["XX", "over_all_ed_broad"] == 12.0
+    assert got.at["OK", "over_all"] == 0.0
+    net = net_test_gap.estimate(got, got.loc[["XX"]], rules={})
+    assert net["counted"] == {
+        "NE": {"units": 10.0, "cut": 10.0 * 100.0 * months},
+        "OK": {"units": 0.0, "cut": 0.0},
+    }
+    assert net["net"] == {"units": -10.0, "cut": -10.0 * 100.0 * months}
+
+
+def test_gap_estimate_takes_louisiana_among_units_that_pass_the_asset_test():
+    """With the production rules, Louisiana's ratio and target units both come
+    from units that pass the asset test."""
+    base = dict(sb=100.0, sr=0.0, cat=True, cat_reform=False, net=True,
+                gross=True, asset=True, w=1.0)
+    units = [
+        # Comparison state: within the limit and over it, passing and failing
+        # the asset test.
+        {**base, "state": "XX", "w": 90.0},
+        {**base, "state": "XX", "w": 10.0, "net": False},
+        {**base, "state": "XX", "w": 50.0, "asset": False},
+        {**base, "state": "XX", "w": 50.0, "net": False, "asset": False},
+        # Louisiana's units, passing and failing the asset test.
+        {**base, "state": "LA", "w": 45.0},
+        {**base, "state": "LA", "w": 30.0, "asset": False},
+        *({**base, "state": s} for s in ("AR", "HI", "ND", "RI", "NE", "OK")),
+    ]
+    ed = {k: np.zeros(len(units), dtype=bool) for k in ("narrow", "broad")}
+    months = len(summarize.FY_MONTHS)
+    got = net_test_gap.unit_months(synthetic_runs(units), ed)
+    la = net_test_gap.estimate(got, got.loc[["XX"]])["added"]["LA"]
+    assert np.isclose(la["units"], 10.0 * 45.0 / 90.0)
+    assert np.isclose(la["cut"], 10.0 * 100.0 * months * 45.0 / 90.0)
+
+
+def test_gap_every_member_needs_all_members():
+    flag = np.array([True, False, True, True, False])
+    person_unit = np.array([1, 1, 2, 2, 3])
+    assert net_test_gap.every_member(flag, person_unit, np.array([3, 2, 1])).tolist() == [
+        False, True, False]
+    with pytest.raises(ValueError):
+        net_test_gap.every_member(flag, person_unit, np.array([1, 4]))
 
 
 # Reweighting ---------------------------------------------------------------
