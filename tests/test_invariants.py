@@ -21,6 +21,7 @@ from hypothesis import strategies as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import net_test_gap  # noqa: E402
 import summarize  # noqa: E402
 
 RESULTS = ROOT / "results"
@@ -30,6 +31,55 @@ NON_BBCE = {"ID", "KS", "MS", "MO", "SD", "TN", "UT", "WY"}
 MONTHS = [f"2028-{m:02d}" for m in (10, 11, 12)] + [
     f"2029-{m:02d}" for m in range(1, 13)
 ]
+
+
+# Net income test gap -------------------------------------------------------
+
+
+def test_gap_comparison_states_have_no_net_test_or_asset_limit():
+    params = pd.read_csv(net_test_gap.PARAMS).set_index("state")
+    states = net_test_gap.comparison_states(params.reset_index())
+    assert states and not set(states) & set(net_test_gap.LEFT_OUT)
+    chosen = params.loc[states]
+    assert (chosen["asset_limit_usd"] == "none").all()
+    tested = chosen[["net_income_test_non_hheod", "net_income_test_hheod"]]
+    assert not tested.to_numpy().any()
+
+
+@settings(max_examples=100, deadline=None)
+@given(
+    counts=st.lists(st.floats(min_value=1, max_value=1e6), min_size=4, max_size=4),
+    scale=st.floats(min_value=0.01, max_value=100),
+)
+def test_gap_estimate_scales_the_comparison_counts(counts, scale):
+    """Four states `scale` times a comparison state get its counts times `scale`."""
+    small, large, small_pass, large_pass = counts
+    units, units_pass = small + large + 1, small_pass + large_pass + 1
+    row = {
+        "units": units,
+        "units_pass_asset": units_pass,
+        "lose": units,
+        "cut": units,
+        "small": small,
+        "large": large,
+        "small_pass_asset": small_pass,
+        "large_pass_asset": large_pass,
+    }
+    for name in ("small", "large"):
+        for suffix in ("", "_pass_asset"):
+            row[f"{name}_cut{suffix}"] = row[f"{name}{suffix}"]
+    four = pd.DataFrame({s: {"units": units * scale} for s in net_test_gap.LEFT_OUT}).T
+    states = pd.concat([pd.DataFrame({"XX": row}).T, four]).fillna(0.0)
+    got = net_test_gap.estimate(states, states.loc[["XX"]])["by_state"]
+    expected = {
+        "HI": small + large,
+        "ND": small + large,
+        "RI": small,
+        "LA": small_pass * units / units_pass,
+    }
+    for state, value in expected.items():
+        assert np.isclose(got[state]["units"], value * scale)
+        assert np.isclose(got[state]["cut"], value * scale)
 
 
 # Reweighting ---------------------------------------------------------------
