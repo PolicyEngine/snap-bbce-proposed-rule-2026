@@ -29,6 +29,12 @@ In fiscal 2029, about 72,000 more units would lose SNAP in an average month (0.8
 
 State sources conflict on larger BBCE households above the net limit in Louisiana and Rhode Island. Counting them too would raise the estimate to about 99,000 units (1.2%) and $73 million (0.3%).
 
+## Known gap: Iowa and South Carolina limits
+
+The runs predate two limits we added in [PolicyEngine/policyengine-us#12654](https://github.com/PolicyEngine/policyengine-us/pull/12654): Iowa's $15,000 asset limit for BBCE households, effective June 2025, and South Carolina's gross income limit of 130% of the poverty guideline, rather than 200%, for BBCE households in which every member is elderly or disabled, effective January 2021. The model therefore counts some units in these states as losing SNAP that don't qualify for it today.
+
+Applying the limits can only remove units that lose SNAP in these two states. In an average month of fiscal 2029 they total 110,000 units (1.3% of the national total), with $485 million in benefits (1.7%), so the national estimates are too high by no more than that.
+
 ## Run
 
 ```bash
