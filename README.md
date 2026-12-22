@@ -41,6 +41,7 @@ With the limits, the model would drop only units that lose SNAP in these two sta
 
 ```bash
 uv sync
+.venv/bin/python -I scripts/run_scenarios.py check
 .venv/bin/python -I scripts/households.py
 for s in baseline reform; do for p in fy2028 cy2029; do
   .venv/bin/python -I scripts/run_scenarios.py $s $p
@@ -50,7 +51,10 @@ done; done
 .venv/bin/python -I scripts/net_test_gap.py
 .venv/bin/python -I scripts/post_charts.py
 .venv/bin/python -I -m pytest tests
+.venv/bin/python -I scripts/stamp.py
 ```
+
+`sources/run_config.json` names the model commit and the dataset. The scripts stop before a simulation starts if the installed policyengine-us, the dataset file or its columns don't match. The model check compares every installed policyengine-us file with that commit in a local clone, whose path `POLICYENGINE_US_REPO` can set.
 
 Each national run needs up to about 20 GB of memory. One process per simulated year keeps each run under that.
 

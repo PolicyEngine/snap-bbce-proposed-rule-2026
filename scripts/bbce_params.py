@@ -3,22 +3,24 @@
     .venv/bin/python -I scripts/bbce_params.py
 
 Reads gov.hhs.tanf.non_cash at 2029-07-01 and writes
-sources/pe-us-<version>-bbce-params-2029-07.csv. A state has BBCE when its
+the table that sources/run_config.json names. A state has BBCE when its
 gross income limit is finite; non-BBCE states show "non-BBCE" for every
-limit. Missing net-test keys read as false.
+limit. Missing net-test keys read as false. Stops if the installed model isn't
+the configured commit, or if a state rule that run_config.json requires (such
+as Louisiana's asset limit) is missing.
 """
 
-from importlib.metadata import version
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import run_config  # noqa: E402
+
 INSTANT = "2029-07-01"
-# The state-fix run installs 2.171.3 plus PolicyEngine/policyengine-us#11969,
-# cherry-picked as 9f3b8f3653f on branch snap-bbce-post-2.171.3-state-fix.
-PATCH = " + 9f3b8f3653f (IN, LA, OH BBCE updates)"
 STATES = [
     "AL",
     "AK",
@@ -91,13 +93,47 @@ def share(value) -> str:
     return f"{value:g}"
 
 
+def uses_snap_asset_limit(p, state) -> bool:
+    """Whether a state's BBCE asset test is the federal SNAP test.
+
+    The model keeps this by state in older versions and in the state's own
+    folder (la/uses_snap_asset_limit) in newer ones.
+    """
+    by_state = getattr(p, "uses_snap_asset_limit", None)
+    if by_state is not None:
+        return bool(child(by_state, state) or False)
+    folder = getattr(p, state.lower(), None)
+    return bool(getattr(folder, "uses_snap_asset_limit", False))
+
+
+def hheod_definition(p, state) -> str:
+    """Which members must be elderly or disabled for the higher gross limit."""
+    if state in getattr(p, "all_adults_hheod_states", ()):
+        return "all adults"
+    return "all members" if child(p.requires_all_for_hheod, state) else "any member"
+
+
+def check_required(rows: list[dict]) -> None:
+    """Stop if a state rule the results depend on is missing from the model."""
+    by_state = {row["state"]: row for row in rows}
+    wrong = [
+        f"{state} {name} is {by_state[state][name]!r}, not {value!r}"
+        for state, rules in run_config.CONFIG["required_bbce_params"].items()
+        for name, value in rules.items()
+        if by_state[state][name] != value
+    ]
+    if wrong:
+        raise ValueError("; ".join(wrong))
+
+
 def main() -> None:
     from policyengine_us import CountryTaxBenefitSystem
 
-    pe_version = version("policyengine-us")
+    model = run_config.check_model()
     p = CountryTaxBenefitSystem().parameters.gov.hhs.tanf.non_cash(INSTANT)
     source = (
-        f"policyengine-us {pe_version}{PATCH} parameters/gov/hhs/tanf/non_cash, read via "
+        f"policyengine-us {model['version']} at {model['rev'][:11]} "
+        "parameters/gov/hhs/tanf/non_cash, read via "
         f"CountryTaxBenefitSystem at {INSTANT}; missing keys read as 0/false"
     )
     rows = []
@@ -105,10 +141,6 @@ def main() -> None:
         gross = child(p.income_limit.gross, st)
         has_bbce = gross is not None and gross > -np.inf
         asset = child(p.asset_limit, st)
-        # Louisiana from 2026-11-15: the BBCE asset test is the federal SNAP test.
-        uses_snap_limit = bool(
-            child(getattr(p, "uses_snap_asset_limit", None), st) or False
-        )
         row = {
             "state": st,
             "has_bbce_2029_07_01": has_bbce,
@@ -118,7 +150,7 @@ def main() -> None:
             if not has_bbce or asset is None or asset == -np.inf
             else (
                 "SNAP limits"
-                if uses_snap_limit
+                if uses_snap_asset_limit(p, st)
                 else ("none" if asset == np.inf else f"{asset:.0f}")
             ),
             "net_income_test_non_hheod": "",
@@ -134,11 +166,10 @@ def main() -> None:
             row["net_income_test_hheod"] = bool(
                 child(p.income_limit.net_applies.hheod, st) or False
             )
-            row["hheod_definition"] = (
-                "all members" if child(p.requires_all_for_hheod, st) else "any member"
-            )
+            row["hheod_definition"] = hheod_definition(p, st)
         rows.append(row)
-    out = ROOT / "sources" / f"pe-us-{pe_version}-bbce-params-2029-07.csv"
+    check_required(rows)
+    out = run_config.BBCE_PARAMS
     # The first snapshot was written with CRLF line endings; keep them so
     # regenerating an unchanged version is byte-identical.
     pd.DataFrame(rows).to_csv(out, index=False, lineterminator="\r\n")

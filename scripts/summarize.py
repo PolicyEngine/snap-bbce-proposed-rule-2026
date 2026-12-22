@@ -19,11 +19,16 @@ Terms:
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import run_config  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -126,15 +131,8 @@ def take_up_flags(spm_unit_ids: np.ndarray) -> np.ndarray:
 
     Reads the same hash-checked file the runs used.
     """
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location(
-        "run_scenarios", Path(__file__).with_name("run_scenarios.py")
-    )
-    run_scenarios = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(run_scenarios)
-    run_scenarios.check_dataset()
-    with pd.HDFStore(run_scenarios.DATASET, mode="r") as store:
+    run_config.check_dataset()
+    with pd.HDFStore(run_config.DATASET, mode="r") as store:
         spm = store.select(
             "spm_unit", columns=["spm_unit_id", "takes_up_snap_if_eligible"]
         )
@@ -374,7 +372,7 @@ def main() -> None:
             }
         )
     states = pd.DataFrame(state_rows)
-    params = pd.read_csv(SOURCES / "pe-us-2.171.3-bbce-params-2029-07.csv")
+    params = pd.read_csv(run_config.BBCE_PARAMS)
     bbce = set(params.loc[params["has_bbce_2029_07_01"].astype(bool), "state"])
     states["bbce_2029"] = states["state"].isin(bbce)
     groups_by_bbce = {}

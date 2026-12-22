@@ -1,0 +1,19 @@
+{
+  "policyengine_us": {
+    "release": "2.171.3",
+    "rev": "9f3b8f3653fcf3dbfd7f268c0b3d91a4a6cc4b5f",
+    "clone": "~/PolicyEngine/policyengine-us",
+    "description": "release 2.171.3 plus PolicyEngine/policyengine-us#11969's Indiana, Louisiana and Ohio BBCE rules"
+  },
+  "dataset": {
+    "build_id": "populace-us-2024-spm-20260915",
+    "sha256": "6496cc4393d4d3c6574f76eca231de5898c803b9067645591fd5c4d3e65aee84",
+    "path": "~/.cache/huggingface/hub/datasets--policyengine--populace-us/snapshots/8ab57ffc2ca41d8af631ff62ebbce95e966299f3/populace_us_2024.h5"
+  },
+  "bbce_params": "pe-us-2.171.3-bbce-params-2029-07.csv",
+  "required_bbce_params": {
+    "IN": {"has_bbce_2029_07_01": false},
+    "LA": {"asset_limit_usd": "SNAP limits"},
+    "OH": {"gross_limit_share_fpg": "2"}
+  }
+}

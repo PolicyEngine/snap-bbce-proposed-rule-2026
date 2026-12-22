@@ -24,13 +24,16 @@ directly, so this parametric change is the whole reform.
 
 from __future__ import annotations
 
-import importlib.metadata as metadata
 import json
 import sys
 import time
 from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import run_config  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -42,20 +45,6 @@ PARTS = {
     "cy2029": {"year": 2029, "months": [f"2029-{m:02d}" for m in range(1, 13)]},
 }
 YEAR = 2029
-
-# The certified Microcosm release that policyengine.py 6.22.2's bundle pins
-# (build populace-us-2024-spm-20260915). The bundle certifies it for
-# policyengine-us 2.2.2 only, so policyengine.py refuses the managed route for
-# 2.171.3. We pass the same file explicitly (allow_unmanaged) after checking
-# its SHA-256 against the bundle's certified artifact. The national release is
-# not on policyengine.py's legacy-SPM registry, so the explicit route applies
-# the same SPM handling as the managed one.
-CERTIFIED_SHA256 = "6496cc4393d4d3c6574f76eca231de5898c803b9067645591fd5c4d3e65aee84"
-DATA_BUILD_ID = "populace-us-2024-spm-20260915"
-DATASET = Path(
-    "~/.cache/huggingface/hub/datasets--policyengine--populace-us/snapshots/"
-    "8ab57ffc2ca41d8af631ff62ebbce95e966299f3/populace_us_2024.h5"
-).expanduser()
 
 REFORMS = {
     "baseline": None,
@@ -100,42 +89,43 @@ def annual(sim, variable: str, year: int) -> np.ndarray:
     )
 
 
-def check_dataset() -> None:
-    import hashlib
-
-    digest = hashlib.sha256()
-    with open(DATASET, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 24), b""):
-            digest.update(chunk)
-    if digest.hexdigest() != CERTIFIED_SHA256:
-        raise ValueError(f"{DATASET} is not the certified {DATA_BUILD_ID} file")
-
-
-def reported_snap_by_spm_unit(
-    dataset_path: str, spm_unit_ids: np.ndarray
-) -> np.ndarray:
-    """Whether the SPM unit reported SNAP in the CPS (SPM_SNAPSUB > 0)."""
+def reported_snap_by_spm_unit(spm_unit_ids: np.ndarray) -> np.ndarray:
+    """Whether each SPM unit reported SNAP in the CPS."""
     import pandas as pd
 
-    with pd.HDFStore(dataset_path, mode="r") as store:
-        person = store.select("person", columns=["person_spm_unit_id", "SPM_SNAPSUB"])
-    reported = person.groupby("person_spm_unit_id")["SPM_SNAPSUB"].max() > 0
+    table, column = run_config.check_columns(run_config.dataset_columns())
+    ids = "spm_unit_id" if table == "spm_unit" else "person_spm_unit_id"
+    with pd.HDFStore(run_config.DATASET, mode="r") as store:
+        rows = store.select(table, columns=[ids, column])
+    reported = rows.groupby(ids)[column].max() > 0
     missing = ~pd.Index(spm_unit_ids).isin(reported.index)
     if missing.any():
         raise ValueError(f"{missing.sum()} SPM units missing from the dataset")
     return reported.reindex(spm_unit_ids).to_numpy(dtype=bool)
 
 
+def check() -> dict:
+    """Check the model, the dataset and its columns before a long run."""
+    stamp = run_config.stamp()
+    run_config.check_dataset()
+    table, column = run_config.check_columns(run_config.dataset_columns())
+    return {**stamp, "reported_snap": f"{table}.{column}"}
+
+
 def main(scenario: str, part: str) -> None:
+    # Check first: a wrong model, file or column must not surface hours in.
+    stamp = check()
+
     import policyengine as pe
 
     reform = REFORMS[scenario]
     year, months = PARTS[part]["year"], PARTS[part]["months"]
     log(f"building {scenario} {part} simulation")
-    check_dataset()
+    # The file goes in explicitly (allow_unmanaged), so policyengine.py doesn't
+    # refuse a dataset its bundle certified for another policyengine-us.
     kwargs = {} if reform is None else {"reform": reform}
     sim = pe.us.managed_microsimulation(
-        dataset=str(DATASET), allow_unmanaged=True, **kwargs
+        dataset=str(run_config.DATASET), allow_unmanaged=True, **kwargs
     )
     bundle = dict(getattr(sim, "policyengine_bundle", {}) or {})
 
@@ -194,9 +184,7 @@ def main(scenario: str, part: str) -> None:
     if scenario == "baseline" and part == "cy2029":
         # Save first, so a failure here never loses the simulation output.
         np.savez_compressed(RESULTS / f"arrays_{stem}.npz", **out)
-        out["reported_snap"] = reported_snap_by_spm_unit(
-            str(DATASET), out["spm_unit_id"]
-        )
+        out["reported_snap"] = reported_snap_by_spm_unit(out["spm_unit_id"])
 
     np.savez_compressed(RESULTS / f"arrays_{stem}.npz", **out)
     meta = {
@@ -204,17 +192,7 @@ def main(scenario: str, part: str) -> None:
         "part": part,
         "months": months,
         "reform": reform,
-        "packages": {
-            name: metadata.version(name)
-            for name in (
-                "policyengine",
-                "policyengine-us",
-                "policyengine-core",
-                "spm-calculator",
-                "microdf-python",
-            )
-        },
-        "dataset": {"build_id": DATA_BUILD_ID, "sha256": CERTIFIED_SHA256},
+        **stamp,
         "bundle": {
             k: v
             for k, v in bundle.items()
@@ -226,6 +204,11 @@ def main(scenario: str, part: str) -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["check"]:
+        print(json.dumps(check(), indent=2))
+        raise SystemExit
     if len(sys.argv) != 3 or sys.argv[1] not in REFORMS or sys.argv[2] not in PARTS:
-        raise SystemExit("usage: run_scenarios.py baseline|reform fy2028|cy2029")
+        raise SystemExit(
+            "usage: run_scenarios.py check | baseline|reform fy2028|cy2029"
+        )
     main(sys.argv[1], sys.argv[2])

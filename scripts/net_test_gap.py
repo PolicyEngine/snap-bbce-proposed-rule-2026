@@ -72,7 +72,6 @@ writes and the dataset the runs used. Writes results/net_test_gap.json.
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -82,9 +81,10 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from summarize import FY_MONTHS, RESULTS, SOURCES, Runs, key  # noqa: E402
+import run_config  # noqa: E402
+from summarize import FY_MONTHS, RESULTS, Runs, key  # noqa: E402
 
-PARAMS = SOURCES / "pe-us-2.171.3-bbce-params-2029-07.csv"
+PARAMS = run_config.BBCE_PARAMS
 # Bands: "gross_test" passes the federal gross test (at or below 130% of the
 # guideline, or has an elderly or disabled member); "above_gross" doesn't;
 # "all_ed" has every member elderly or disabled ("_broad": the broader variant).
@@ -130,19 +130,14 @@ def all_elderly_or_disabled(runs: Runs) -> dict[str, np.ndarray]:
     "narrow": 60 or older, or receives Social Security disability benefits.
     "broad": also counts members who meet SSI's disability criteria.
     """
-    spec = importlib.util.spec_from_file_location(
-        "run_scenarios", Path(__file__).with_name("run_scenarios.py")
-    )
-    run_scenarios = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(run_scenarios)
-    run_scenarios.check_dataset()
+    run_config.check_dataset()
     columns = [
         "person_id",
         "age",
         "social_security_disability",
         "meets_ssi_disability_criteria",
     ]
-    with pd.HDFStore(run_scenarios.DATASET, mode="r") as store:
+    with pd.HDFStore(run_config.DATASET, mode="r") as store:
         people = store.select("person", columns=columns).set_index("person_id")
     people = people.reindex(runs.b["person_id"])
     if people["age"].isna().any():
@@ -152,7 +147,10 @@ def all_elderly_or_disabled(runs: Runs) -> dict[str, np.ndarray]:
     )
     broad = narrow | people["meets_ssi_disability_criteria"].to_numpy().astype(bool)
     units = runs.b["person_spm_unit_id"], runs.b["spm_unit_id"]
-    return {"narrow": every_member(narrow, *units), "broad": every_member(broad, *units)}
+    return {
+        "narrow": every_member(narrow, *units),
+        "broad": every_member(broad, *units),
+    }
 
 
 def every_member(
