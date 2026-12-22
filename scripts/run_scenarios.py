@@ -20,6 +20,9 @@ eligibility) from SNAP's list of categorical eligibility programs,
 ``gov.usda.snap.categorical_eligibility``, leaving SSI and TANF cash. The
 baseline formula for ``meets_snap_categorical_eligibility`` reads that list
 directly, so this parametric change is the whole reform.
+
+If ``batches.py count`` prints more than 1, run ``batches.py split``, then each of
+the four with every batch number (``baseline fy2028 1``), then ``batches.py join``.
 """
 
 from __future__ import annotations
@@ -33,10 +36,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import batches  # noqa: E402
 import run_config  # noqa: E402
-
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
 
 # The rule reaches the full caseload in fiscal 2029 (RIA). We need the months
 # of fiscal 2029 (October 2028 to September 2029) and calendar 2029.
@@ -112,7 +113,7 @@ def check() -> dict:
     return {**stamp, "reported_snap": f"{table}.{column}"}
 
 
-def main(scenario: str, part: str) -> None:
+def main(scenario: str, part: str, batch: int | None = None) -> None:
     # Check first: a wrong model, file or column must not surface hours in.
     stamp = check()
 
@@ -125,7 +126,7 @@ def main(scenario: str, part: str) -> None:
     # refuse a dataset its bundle certified for another policyengine-us.
     kwargs = {} if reform is None else {"reform": reform}
     sim = pe.us.managed_microsimulation(
-        dataset=str(run_config.DATASET), allow_unmanaged=True, **kwargs
+        dataset=str(batches.dataset_path(batch)), allow_unmanaged=True, **kwargs
     )
     bundle = dict(getattr(sim, "policyengine_bundle", {}) or {})
 
@@ -179,19 +180,19 @@ def main(scenario: str, part: str) -> None:
             sim, "spm_unit_is_in_deep_spm_poverty", YEAR
         )
 
-    RESULTS.mkdir(exist_ok=True)
-    stem = f"{scenario}_{part}"
+    arrays, record = batches.outputs(scenario, part, batch)
     if scenario == "baseline" and part == "cy2029":
         # Save first, so a failure here never loses the simulation output.
-        np.savez_compressed(RESULTS / f"arrays_{stem}.npz", **out)
+        np.savez_compressed(arrays, **out)
         out["reported_snap"] = reported_snap_by_spm_unit(out["spm_unit_id"])
 
-    np.savez_compressed(RESULTS / f"arrays_{stem}.npz", **out)
+    np.savez_compressed(arrays, **out)
     meta = {
         "scenario": scenario,
         "part": part,
         "months": months,
         "reform": reform,
+        **({} if batch is None else {"batch": f"{batch} of {batches.count()}"}),
         **stamp,
         "bundle": {
             k: v
@@ -199,7 +200,7 @@ def main(scenario: str, part: str) -> None:
             if isinstance(v, (str, int, float, bool, type(None)))
         },
     }
-    (RESULTS / f"run_{stem}.json").write_text(json.dumps(meta, indent=2, default=str))
+    record.write_text(json.dumps(meta, indent=2, default=str))
     log(f"{scenario} {part}: done")
 
 
@@ -207,8 +208,13 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["check"]:
         print(json.dumps(check(), indent=2))
         raise SystemExit
-    if len(sys.argv) != 3 or sys.argv[1] not in REFORMS or sys.argv[2] not in PARTS:
+    scenario, part, *batch = sys.argv[1:] if len(sys.argv) in (3, 4) else ("", "")
+    allowed = [[]]
+    if batches.count() > 1:
+        allowed = [[str(b)] for b in range(1, batches.count() + 1)]
+    if scenario not in REFORMS or part not in PARTS or batch not in allowed:
         raise SystemExit(
             "usage: run_scenarios.py check | baseline|reform fy2028|cy2029"
+            + (f" 1..{batches.count()}" if batches.count() > 1 else "")
         )
-    main(sys.argv[1], sys.argv[2])
+    main(scenario, part, int(batch[0]) if batch else None)

@@ -58,6 +58,20 @@ done; done
 
 Each national run needs up to about 20 GB of memory. One process per simulated year keeps each run under that.
 
+A larger dataset can run in household batches. Set `"households_per_batch"` in `sources/run_config.json`; the dataset's own household count then sets the number of batches. Replace the loop above with:
+
+```bash
+.venv/bin/python -I scripts/batches.py split
+for s in baseline reform; do for p in fy2028 cy2029; do
+  for b in $(seq "$(.venv/bin/python -I scripts/batches.py count)"); do
+    .venv/bin/python -I scripts/run_scenarios.py $s $p $b
+  done
+  .venv/bin/python -I scripts/batches.py join $s $p
+done; done
+```
+
+Each batch holds whole households. The join recomputes income deciles over all of them with the model's own formula, because a decile is the only saved output that depends on other households.
+
 ## Outputs
 
 - `results/example_*.csv` and `results/example_facts.json`: the household examples.
