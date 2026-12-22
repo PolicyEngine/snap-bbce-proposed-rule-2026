@@ -41,36 +41,44 @@ With the limits, the model would drop only units that lose SNAP in these two sta
 
 ```bash
 uv sync
+(
+set -e
 .venv/bin/python -I scripts/run_scenarios.py check
+.venv/bin/python -I scripts/bbce_params.py
 .venv/bin/python -I scripts/households.py
 for s in baseline reform; do for p in fy2028 cy2029; do
   .venv/bin/python -I scripts/run_scenarios.py $s $p
 done; done
-.venv/bin/python -I scripts/bbce_params.py
 .venv/bin/python -I scripts/summarize.py
 .venv/bin/python -I scripts/net_test_gap.py
 .venv/bin/python -I scripts/post_charts.py
 .venv/bin/python -I -m pytest tests
 .venv/bin/python -I scripts/stamp.py
+)
 ```
 
-`sources/run_config.json` names the model commit and the dataset. The scripts stop before a simulation starts if the installed policyengine-us, the dataset file or its columns don't match. The model check compares every installed policyengine-us file with that commit in a local clone, whose path `POLICYENGINE_US_REPO` can set.
+The parentheses and `set -e` stop the whole sequence at the first failure. If `bbce_params.py` changes the table in `sources/`, commit it before the next step: `stamp.py` refuses results made from uncommitted code or inputs.
+
+`sources/run_config.json` names the model commit and the dataset. The scripts stop before a simulation starts if the installed policyengine-us, the dataset file or its columns don't match. The model check compares every installed policyengine-us file except tests with that commit in a local clone, whose path `POLICYENGINE_US_REPO` can set.
+
+Each script writes a record last (`results/run_*.json` or `results/record_*.json`) with the model, dataset, code commit and the hashes of the files it read and wrote. A script that uses another's files checks them against that record first, so an interrupted run or a file from an older run stops it.
 
 Each national run needs up to about 20 GB of memory. One process per simulated year keeps each run under that.
 
-A larger dataset can run in household batches. Set `"households_per_batch"` in `sources/run_config.json`; the dataset's own household count then sets the number of batches. Replace the loop above with:
+A larger dataset can run in household batches. Set `"households_per_batch"` in `sources/run_config.json`; the dataset's own household count then sets the number of batches, which `batches.py count` prints. If it prints more than 1, replace the loop above with:
 
 ```bash
 .venv/bin/python -I scripts/batches.py split
+n=$(.venv/bin/python -I scripts/batches.py count)
 for s in baseline reform; do for p in fy2028 cy2029; do
-  for b in $(seq "$(.venv/bin/python -I scripts/batches.py count)"); do
+  for b in $(seq "$n"); do
     .venv/bin/python -I scripts/run_scenarios.py $s $p $b
   done
   .venv/bin/python -I scripts/batches.py join $s $p
 done; done
 ```
 
-Each batch holds whole households. The join recomputes income deciles over all of them with the model's own formula, because a decile is the only saved output that depends on other households.
+Each batch holds whole households. That gives the same results as one run only if nothing depends on people in another household, so the scripts use policyengine-us's own checks for that: `split` stops if a link in the dataset crosses households, and a batch stops if a formula needs the whole population. Income deciles do need it, so the join computes them over all households with the model's own formula.
 
 ## Outputs
 
@@ -79,5 +87,6 @@ Each batch holds whole households. The join recomputes income deciles over all o
 - `results/states.csv` and `results/deciles.csv`.
 - `results/post_charts.json`: the data behind the post's charts.
 - `results/net_test_gap.json`: the size of the gap described below.
+- `results/PROVENANCE.json`: every record above, written by `stamp.py` once it finds one complete set.
 
 `tests/test_invariants.py` checks that the rule never raises SNAP, changes nothing in states without BBCE, changes SNAP only where categorical eligibility is lost, and that the state and decile tables add up to the national totals.

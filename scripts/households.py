@@ -7,25 +7,28 @@ earnings and by bank balance, plus the federal gross income cliffs.
     .venv/bin/python -I scripts/households.py
 
 Writes results/example_earnings.csv, results/example_savings.csv and
-results/example_facts.json.
+results/example_facts.json, then results/record_households.json. Stops if the
+installed policyengine-us isn't the configured commit.
 """
 
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from policyengine_us import Simulation
 
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
-YEAR = 2029
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import records  # noqa: E402
+import run_config  # noqa: E402
+from run_config import RESULTS, YEAR  # noqa: E402
+
 RENT = 1_500 * 12
-REFORM = {
-    "gov.usda.snap.categorical_eligibility": {"2026-01-01.2100-12-31": ["ssi", "tanf"]}
-}
+REFORM = run_config.REFORMS["reform"]
 SCENARIOS = {"current": None, "proposed": REFORM}
 
 
@@ -133,7 +136,7 @@ def cliffs() -> dict:
 
 
 def main() -> None:
-    RESULTS.mkdir(exist_ok=True)
+    stamp = run_config.stamp()
     earnings = sweep("employment_income", 0, 70_000, 141, {"savings": 0})
     earnings = earnings.rename(columns={"employment_income": "earnings"})
     savings = sweep("bank_account_assets", 0, 10_000, 101, {"earnings": 30_000})
@@ -157,13 +160,21 @@ def main() -> None:
     savings = (
         pd.concat([savings, extra_s]).drop_duplicates("savings").sort_values("savings")
     )
-    earnings.to_csv(RESULTS / "example_earnings.csv", index=False)
-    savings.to_csv(RESULTS / "example_savings.csv", index=False)
     facts["table"] = [
         point(e) for e in (30_000, 37_000, 38_500, 40_000, 41_500, 45_000)
     ]
     facts["savings_points"] = [point(30_000, s) for s in (0, 3_000, 3_000.01, 5_000)]
-    (RESULTS / "example_facts.json").write_text(json.dumps(facts, indent=2))
+    records.publish(
+        RESULTS / "record_households.json",
+        stamp,
+        {
+            RESULTS / "example_earnings.csv": lambda p: earnings.to_csv(p, index=False),
+            RESULTS / "example_savings.csv": lambda p: savings.to_csv(p, index=False),
+            RESULTS / "example_facts.json": lambda p: p.write_text(
+                json.dumps(facts, indent=2)
+            ),
+        },
+    )
     print(json.dumps({k: v for k, v in facts.items() if k != "table"}, indent=1))
     for row in facts["table"]:
         print(row)

@@ -113,6 +113,15 @@ def hheod_definition(p, state) -> str:
     return "all members" if child(p.requires_all_for_hheod, state) else "any member"
 
 
+def check_limits(state: str, gross, gross_hheod, required: bool) -> None:
+    """Stop if a missing or leftover limit makes a state's BBCE status unclear."""
+    if required and gross is None:
+        raise ValueError(f"the model has no BBCE gross limit for {state}")
+    ended = gross is None or gross == -np.inf
+    if ended and gross_hheod is not None and gross_hheod > -np.inf:
+        raise ValueError(f"{state} has no BBCE gross limit but keeps an HHEOD limit")
+
+
 def check_required(rows: list[dict]) -> None:
     """Stop if a state rule the results depend on is missing from the model."""
     by_state = {row["state"]: row for row in rows}
@@ -136,16 +145,19 @@ def main() -> None:
         "parameters/gov/hhs/tanf/non_cash, read via "
         f"CountryTaxBenefitSystem at {INSTANT}; missing keys read as 0/false"
     )
+    required = run_config.CONFIG["required_bbce_params"]
     rows = []
     for st in STATES:
         gross = child(p.income_limit.gross, st)
+        gross_hheod = child(p.income_limit.gross_hheod, st)
+        check_limits(st, gross, gross_hheod, required=st in required)
         has_bbce = gross is not None and gross > -np.inf
         asset = child(p.asset_limit, st)
         row = {
             "state": st,
             "has_bbce_2029_07_01": has_bbce,
             "gross_limit_share_fpg": share(gross),
-            "gross_limit_hheod_share_fpg": share(child(p.income_limit.gross_hheod, st)),
+            "gross_limit_hheod_share_fpg": share(gross_hheod),
             "asset_limit_usd": "non-BBCE"
             if not has_bbce or asset is None or asset == -np.inf
             else (

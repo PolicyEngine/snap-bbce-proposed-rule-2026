@@ -1,81 +1,72 @@
-"""Record what produced each file in results/, as results/PROVENANCE.json.
+"""Check that results/ is one complete set, and list it in PROVENANCE.json.
 
     .venv/bin/python -I scripts/stamp.py
 
-Run it last. Stops if the four runs don't share one model and dataset, or if a
-summary file is older than the runs it summarizes.
+Run it last. Every script records the hashes of the files it read and wrote.
+This stops unless each file is there, matches its record, came from the
+configured model and dataset and from committed code, and was made from the files
+now in results/ and sources/.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
-import subprocess
-from datetime import datetime, timezone
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
-RUNS = [f"{s}_{p}" for s in ("baseline", "reform") for p in ("fy2028", "cy2029")]
-# Which script writes each file. A file missing from this list is an error.
-SCRIPTS = {
-    **{f"arrays_{r}.npz": "run_scenarios.py" for r in RUNS},
-    **{f"run_{r}.json": "run_scenarios.py" for r in RUNS},
-    "example_earnings.csv": "households.py",
-    "example_savings.csv": "households.py",
-    "example_facts.json": "households.py",
-    "summary.json": "summarize.py",
-    "states.csv": "summarize.py",
-    "deciles.csv": "summarize.py",
-    "post_charts.json": "post_charts.py",
-    "net_test_gap.json": "net_test_gap.py",
-}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import records  # noqa: E402
+import run_config  # noqa: E402
+from run_config import RESULTS, ROOT  # noqa: E402
+
+PROVENANCE = "PROVENANCE.json"
+SCRIPTS = ("households", "summarize", "post_charts", "net_test_gap")
 
 
-def shared_stamp(runs: list[dict]) -> dict:
-    """The model, packages and dataset that every run used."""
-    keys = ("model", "packages", "dataset")
-    first = {k: runs[0][k] for k in keys}
-    if any({k: r[k] for k in keys} != first for r in runs):
-        raise ValueError("the runs don't share one model and dataset")
-    return first
+def check_inputs(name: str, record: dict) -> None:
+    """Stop if a file has changed since a script read it."""
+    for path, digest in record.get("inputs", {}).items():
+        if not (ROOT / path).exists() or records.sha256(ROOT / path) != digest:
+            raise ValueError(f"{path} changed after {name} read it")
 
 
-def utc(timestamp: float) -> str:
-    return datetime.fromtimestamp(timestamp, timezone.utc).strftime(
-        "%Y-%m-%dT%H:%M:%SZ"
-    )
+def check_code(name: str, record: dict) -> None:
+    """Stop if a result came from code or inputs that aren't in a commit."""
+    for analysis in (record["analysis"], *record.get("batch_analysis", ())):
+        if analysis["uncommitted"]:
+            raise ValueError(f"{name} ran with uncommitted changes")
+
+
+def collect() -> dict[str, dict]:
+    """Every record, by file name, after checking it and its files."""
+    source = run_config.source()
+    found = {
+        f"run_{run}.json": record for run, record in run_config.national_runs().items()
+    }
+    for script in SCRIPTS:
+        name = f"record_{script}.json"
+        found[name] = records.read(RESULTS / name, source)
+    for name, record in found.items():
+        check_inputs(name, record)
+        check_code(name, record)
+    known = {PROVENANCE, *found, *(f for r in found.values() for f in r["files"])}
+    unknown = {path.name for path in RESULTS.iterdir()} - known
+    if unknown:
+        raise ValueError(f"no record names {', '.join(sorted(unknown))}")
+    return found
 
 
 def main() -> None:
-    runs = [json.loads((RESULTS / f"run_{r}.json").read_text()) for r in RUNS]
-    out = shared_stamp(runs)
-    names = sorted(p.name for p in RESULTS.iterdir() if p.name != "PROVENANCE.json")
-    unknown = [n for n in names if n not in SCRIPTS]
-    if unknown:
-        raise ValueError(f"no script is known to write {', '.join(unknown)}")
-    newest_run = max((RESULTS / f"arrays_{r}.npz").stat().st_mtime for r in RUNS)
-    summaries = ("summarize.py", "post_charts.py", "net_test_gap.py")
-    stale = [
-        n
-        for n in names
-        if SCRIPTS[n] in summaries and (RESULTS / n).stat().st_mtime < newest_run
-    ]
-    if stale:
-        raise ValueError(f"older than the runs: {', '.join(stale)}")
-    head = ["git", "-C", str(ROOT), "rev-parse", "HEAD"]
-    out["analysis_commit"] = subprocess.check_output(head, text=True).strip()
-    out["run_utc"] = {r: run["run_utc"] for r, run in zip(RUNS, runs, strict=True)}
-    out["files"] = [
-        {
-            "file": n,
-            "sha256": hashlib.sha256((RESULTS / n).read_bytes()).hexdigest(),
-            "modified_utc": utc((RESULTS / n).stat().st_mtime),
-            "script": f"scripts/{SCRIPTS[n]}",
-        }
-        for n in names
-    ]
-    (RESULTS / "PROVENANCE.json").write_text(json.dumps(out, indent=2) + "\n")
+    found = collect()
+    out = {**run_config.stamp(), "records": found}
+    records.replace(
+        RESULTS / PROVENANCE,
+        lambda part: part.write_text(json.dumps(out, indent=2) + "\n"),
+    )
+    print(
+        f"{sum(len(r['files']) for r in found.values())} files, one model and dataset"
+    )
 
 
 if __name__ == "__main__":

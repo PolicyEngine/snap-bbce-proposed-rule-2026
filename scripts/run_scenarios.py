@@ -7,7 +7,8 @@ process holding 2028 and 2029 passed the machine's 20 GB per-run ceiling):
 - ``fy2028``: October to December 2028, the first three months of fiscal 2029;
 - ``cy2029``: the twelve months of 2029 and the annual 2029 outcomes.
 
-Each part saves ``results/arrays_<scenario>_<part>.npz``. Run them under the
+Each part saves ``results/arrays_<scenario>_<part>.npz``, then a record of what
+produced it, ``results/run_<scenario>_<part>.json``. Run them under the
 machine's heavy-run lock:
 
     heavy_run.sh bbce-baseline-fy2028 .venv/bin/python -I scripts/run_scenarios.py baseline fy2028
@@ -37,24 +38,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import batches  # noqa: E402
+import records  # noqa: E402
 import run_config  # noqa: E402
-
-# The rule reaches the full caseload in fiscal 2029 (RIA). We need the months
-# of fiscal 2029 (October 2028 to September 2029) and calendar 2029.
-PARTS = {
-    "fy2028": {"year": 2028, "months": [f"2028-{m:02d}" for m in (10, 11, 12)]},
-    "cy2029": {"year": 2029, "months": [f"2029-{m:02d}" for m in range(1, 13)]},
-}
-YEAR = 2029
-
-REFORMS = {
-    "baseline": None,
-    "reform": {
-        "gov.usda.snap.categorical_eligibility": {
-            "2026-01-01.2100-12-31": ["ssi", "tanf"]
-        }
-    },
-}
+from run_config import PARTS, REFORMS, YEAR  # noqa: E402
 
 # Federal SNAP tests do not depend on the categorical eligibility list, so
 # they are saved from the baseline run only.
@@ -110,12 +96,15 @@ def check() -> dict:
     stamp = run_config.stamp()
     run_config.check_dataset()
     table, column = run_config.check_columns(run_config.dataset_columns())
+    if batches.count() > 1:
+        batches.model_tool()
     return {**stamp, "reported_snap": f"{table}.{column}"}
 
 
 def main(scenario: str, part: str, batch: int | None = None) -> None:
     # Check first: a wrong model, file or column must not surface hours in.
     stamp = check()
+    dataset, batch_details = batches.dataset(batch)
 
     import policyengine as pe
 
@@ -126,8 +115,10 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
     # refuse a dataset its bundle certified for another policyengine-us.
     kwargs = {} if reform is None else {"reform": reform}
     sim = pe.us.managed_microsimulation(
-        dataset=str(batches.dataset_path(batch)), allow_unmanaged=True, **kwargs
+        dataset=str(dataset), allow_unmanaged=True, **kwargs
     )
+    if batch is not None:
+        batches.guard(sim)
     bundle = dict(getattr(sim, "policyengine_bundle", {}) or {})
 
     out: dict[str, np.ndarray] = {}
@@ -146,6 +137,8 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
         out["age"] = values(sim, "age", YEAR)
         out["person_weight_2029"] = values(sim, "person_weight", YEAR)
         out["household_weight_2029"] = values(sim, "household_weight", YEAR)
+        if scenario == "baseline":
+            out["reported_snap"] = reported_snap_by_spm_unit(out["spm_unit_id"])
 
     # Monthly SNAP and eligibility.
     for month in months:
@@ -172,27 +165,17 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
         log(f"{scenario}: household income and poverty")
         out["household_benefits_2029"] = values(sim, "household_benefits", YEAR)
         out["household_net_income_2029"] = values(sim, "household_net_income", YEAR)
-        out["household_income_decile_2029"] = values(
-            sim, "household_income_decile", YEAR
-        )
+        if batch is None:
+            out[batches.DECILE] = values(sim, "household_income_decile", YEAR)
         out["spm_poverty_2029"] = values(sim, "spm_unit_is_in_spm_poverty", YEAR)
         out["spm_deep_poverty_2029"] = values(
             sim, "spm_unit_is_in_deep_spm_poverty", YEAR
         )
 
     arrays, record = batches.outputs(scenario, part, batch)
-    if scenario == "baseline" and part == "cy2029":
-        # Save first, so a failure here never loses the simulation output.
-        np.savez_compressed(arrays, **out)
-        out["reported_snap"] = reported_snap_by_spm_unit(out["spm_unit_id"])
-
-    np.savez_compressed(arrays, **out)
-    meta = {
-        "scenario": scenario,
-        "part": part,
-        "months": months,
-        "reform": reform,
-        **({} if batch is None else {"batch": f"{batch} of {batches.count()}"}),
+    details = {
+        **run_config.scenario(scenario, part),
+        **batch_details,
         **stamp,
         "bundle": {
             k: v
@@ -200,7 +183,9 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
             if isinstance(v, (str, int, float, bool, type(None)))
         },
     }
-    record.write_text(json.dumps(meta, indent=2, default=str))
+    records.publish(
+        record, details, {arrays: lambda path: np.savez_compressed(path, **out)}
+    )
     log(f"{scenario} {part}: done")
 
 

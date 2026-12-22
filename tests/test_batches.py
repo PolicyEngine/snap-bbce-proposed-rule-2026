@@ -1,5 +1,8 @@
+"""Batches must hold the dataset's rows once, and join only what belongs together."""
+
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -9,48 +12,97 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import batches  # noqa: E402
+import records  # noqa: E402
+import run_config  # noqa: E402
+
+SOURCE = {
+    "model": {"rev": "a"},
+    "packages": {"policyengine-us": "1"},
+    "dataset": {"sha256": "d"},
+}
+ANALYSIS = {"commit": "c", "uncommitted": []}
 
 
-def tables(sizes=(1, 3, 2, 4, 1, 2)) -> dict[str, pd.DataFrame]:
-    """Made-up households, each with one of every group."""
+def tables(sizes=(1, 3, 2, 4, 1, 2), seed=0) -> dict[str, pd.DataFrame]:
+    """Made-up households. People come in a mixed-up order, and households of
+    three or more hold two of every group."""
+    rng = np.random.default_rng(seed)
     household = np.repeat(np.arange(len(sizes)) + 10, sizes)
+    second = np.concatenate([np.arange(n) >= 2 for n in sizes]).astype(int)
     person = pd.DataFrame(
-        {"person_id": np.arange(len(household)), "person_household_id": household}
+        {
+            "person_id": np.arange(len(household)) + 100,
+            "person_household_id": household,
+            "age": rng.integers(0, 90, len(household)),
+            "employment_income": rng.uniform(0, 1e5, len(household)),
+        }
     )
-    out = {"household": pd.DataFrame({"household_id": np.arange(len(sizes)) + 10})}
-    for i, group in enumerate(batches.GROUPS, start=1):
-        person[f"person_{group}_id"] = household * 10 + i
-        out[group] = pd.DataFrame({f"{group}_id": np.unique(household * 10 + i)})
-    return {"person": person, **out}
+    ids = pd.DataFrame({"household_id": np.arange(len(sizes)) + 10})
+    out = {"household": ids.assign(household_weight=rng.uniform(1, 9, len(ids)))}
+    for i, group in enumerate(run_config.GROUPS[1:], start=1):
+        person[f"person_{group}_id"] = household * 100 + 10 * i + second
+        groups = np.unique(person[f"person_{group}_id"])
+        out[group] = pd.DataFrame({f"{group}_id": rng.permutation(groups)})
+    return {"person": person.sample(frac=1, random_state=seed), **out}
 
 
-@pytest.mark.parametrize("count", [1, 2, 4, 6])
+def dataset(**changes):
+    return SimpleNamespace(**{**tables(), **changes})
+
+
+# Splitting ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("count", [1, 2, 3])
 def test_batches_hold_every_row_once_in_order(count):
     source = tables()
-    parts = [
-        batches.take(source, ids)
-        for ids in np.array_split(source["household"].household_id.to_numpy(), count)
-    ]
+    cut = batches.cutter(SimpleNamespace(**source), count)
+    parts = [cut(batch) for batch in range(1, count + 1)]
     for part in parts:
-        batches.check_closed(part)
+        # The model's own check: every link stays inside the batch.
+        batches.model_tool()._household_positions(SimpleNamespace(**part))
     for name, table in source.items():
-        joined = pd.concat([p[name] for p in parts], ignore_index=True)
-        pd.testing.assert_frame_equal(joined, table)
+        key = f"{name}_id"
+        joined = pd.concat([part[name] for part in parts])
+        assert len(joined) == len(table)
+        pd.testing.assert_frame_equal(
+            joined.set_index(key).sort_index(), table.set_index(key).sort_index()
+        )
+        for part in parts:
+            kept = table[table[key].isin(part[name][key])]
+            pd.testing.assert_frame_equal(part[name], kept.reset_index(drop=True))
 
 
 def test_a_group_that_spans_households_is_refused():
-    source = tables()
-    first = source["person"]["person_spm_unit_id"].iloc[0]
-    source["person"].loc[1, "person_spm_unit_id"] = first
-    with pytest.raises(ValueError, match="spm_unit spans households"):
-        batches.check_closed(source)
+    person = tables()["person"].sort_values("person_id", ignore_index=True)
+    person.loc[1, "person_spm_unit_id"] = person.loc[0, "person_spm_unit_id"]
+    with pytest.raises(ValueError, match="spm_unit"):
+        batches.cutter(dataset(person=person), 2)
 
 
 def test_a_person_without_a_household_is_refused():
-    source = tables()
-    source["person"].loc[0, "person_household_id"] = 999
-    with pytest.raises(ValueError, match="no household"):
-        batches.check_closed(source)
+    person = tables()["person"].reset_index(drop=True)
+    person.loc[0, "person_household_id"] = 999
+    with pytest.raises(ValueError, match="household"):
+        batches.cutter(dataset(person=person), 2)
+
+
+def test_a_medicaid_claimant_in_another_household_is_refused():
+    person = tables()["person"].sort_values("person_id", ignore_index=True)
+    claimant = np.zeros(len(person), dtype=int)
+    claimant[0] = person.person_tax_unit_id[0]
+    own = person.assign(medicaid_claiming_tax_unit_id=claimant)
+    batches.cutter(dataset(person=own), 2)
+    claimant[0] = person.person_tax_unit_id[1]
+    other = person.assign(medicaid_claiming_tax_unit_id=claimant)
+    with pytest.raises(ValueError, match="medicaid_claiming_tax_unit_id"):
+        batches.cutter(dataset(person=other), 2)
+
+
+def test_a_batch_with_one_marital_unit_is_refused():
+    # The first household has one person, so alone it makes that batch.
+    with pytest.raises(ValueError, match="one marital unit"):
+        batches.cutter(dataset(), 6)
 
 
 @pytest.mark.parametrize(
@@ -59,19 +111,168 @@ def test_a_person_without_a_household_is_refused():
 )
 def test_batch_count_comes_from_the_dataset(monkeypatch, size, expected):
     config = {} if size is None else {"households_per_batch": size}
-    monkeypatch.setattr(batches.run_config, "CONFIG", config)
-    monkeypatch.setattr(batches, "households", lambda: 346_000)
+    monkeypatch.setattr(run_config, "CONFIG", config)
+    monkeypatch.setattr(batches, "household_ids", lambda: np.arange(346_000))
     assert batches.count() == expected
 
 
-def test_batch_files_name_their_dataset_and_split(monkeypatch):
-    monkeypatch.setattr(batches, "count", lambda: 2)
-    two = batches.dataset_path(1)
-    monkeypatch.setattr(batches, "count", lambda: 3)
-    three = batches.dataset_path(1)
-    monkeypatch.setattr(batches.run_config, "DATA_SHA256", "f" * 64)
-    assert len({two, three, batches.dataset_path(1)}) == 3
-    assert batches.dataset_path(None) == batches.run_config.DATASET
+@pytest.mark.parametrize("size", [0, -1, 2.5, "20000", True])
+def test_a_batch_size_must_be_a_positive_integer(monkeypatch, size):
+    monkeypatch.setattr(run_config, "CONFIG", {"households_per_batch": size})
+    with pytest.raises(ValueError, match="positive integer"):
+        batches.count()
+
+
+# The files on disk --------------------------------------------------------
+
+
+@pytest.fixture
+def small_split(tmp_path, monkeypatch):
+    """A small dataset file, split into two batches."""
+    from policyengine_us.data.dataset_schema import USSingleYearDataset
+
+    file = tmp_path / "source.h5"
+    source = {k: t.reset_index(drop=True) for k, t in tables().items()}
+    USSingleYearDataset(**source, time_period=2024).save(str(file))
+    monkeypatch.setattr(run_config, "DATASET", file)
+    monkeypatch.setattr(run_config, "DATA_SHA256", records.sha256(file))
+    monkeypatch.setattr(run_config, "CONFIG", {"households_per_batch": 3})
+    monkeypatch.setattr(run_config, "source", lambda: SOURCE)
+    monkeypatch.setattr(
+        run_config, "stamp", lambda: {**SOURCE, "analysis": ANALYSIS, "run_utc": "now"}
+    )
+    monkeypatch.setattr(batches, "BATCHES", tmp_path / "batches")
+    monkeypatch.setattr(batches, "SPLIT", tmp_path / "batches" / "split.json")
+    monkeypatch.setattr(batches, "RESULTS", tmp_path / "results")
+    # The real function caches the national file's households.
+    monkeypatch.setattr(batches, "household_ids", batches.household_ids.__wrapped__)
+    batches.split()
+    return source
+
+
+def test_split_files_read_back_as_the_dataset(small_split):
+    from policyengine_us.data.dataset_schema import USSingleYearDataset
+
+    read = [USSingleYearDataset(file_path=str(batches.dataset(b)[0])) for b in (1, 2)]
+    assert {int(r.time_period) for r in read} == {2024}
+    for name, table in small_split.items():
+        joined = pd.concat([getattr(r, name) for r in read])
+        key = f"{name}_id"
+        pd.testing.assert_frame_equal(
+            joined.set_index(key).sort_index(), table.set_index(key).sort_index()
+        )
+
+
+def test_a_changed_batch_file_is_refused(small_split):
+    first, second = batches.batch_file(1), batches.batch_file(2)
+    first.write_bytes(second.read_bytes())
+    with pytest.raises(ValueError, match="households_1of2.h5 isn't the file"):
+        batches.dataset(1)
+    batches.dataset(2)
+
+
+def test_a_split_of_another_dataset_or_size_is_refused(small_split, monkeypatch):
+    monkeypatch.setattr(run_config, "DATA_SHA256", "f" * 64)
+    with pytest.raises(ValueError, match="split.json has dataset_sha256"):
+        batches.dataset(1)
+
+
+def test_an_unfinished_split_is_refused(small_split, monkeypatch):
+    def stop(*_):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(records.os, "replace", stop)
+    with pytest.raises(KeyboardInterrupt):
+        batches.split()
+    with pytest.raises(ValueError, match="split.json is missing"):
+        batches.dataset(1)
+
+
+def test_a_whole_run_reads_the_dataset_itself():
+    assert batches.dataset(None) == (run_config.DATASET, {})
+
+
+# Joining ------------------------------------------------------------------
+
+
+def run_batch(batch, changes=None):
+    """Save what run_scenarios.py saves for one batch, with changes to its record."""
+    scenario, part = "reform", "fy2028"
+    file, details = batches.dataset(batch)
+    with pd.HDFStore(file, mode="r") as store:
+        out = {
+            name: store[name.removesuffix("_id")][name].to_numpy()
+            for name in ("household_id", "spm_unit_id", "person_id")
+        }
+    arrays, record = batches.outputs(scenario, part, batch)
+    details = {
+        **run_config.scenario(scenario, part),
+        **SOURCE,
+        "analysis": ANALYSIS,
+        **details,
+        **(changes or {}),
+    }
+    records.publish(record, details, {arrays: lambda path: np.savez(path, **out)})
+    return arrays, record
+
+
+def test_joined_run_covers_the_dataset_and_reads_back(small_split):
+    files = [run_batch(b)[0].name for b in (1, 2)]
+    batches.join("reform", "fy2028")
+    arrays, record = batches.outputs("reform", "fy2028")
+    saved = records.read(record, {**run_config.scenario("reform", "fy2028"), **SOURCE})
+    assert saved["batches"] == 2
+    assert sorted(saved["batch_files"]) == files
+    assert saved["batch_analysis"] == [ANALYSIS]
+    ids = np.load(arrays)["person_id"]
+    assert sorted(ids) == sorted(small_split["person"].person_id)
+
+
+@pytest.mark.parametrize(
+    "changes, message",
+    [
+        ({"model": {"rev": "b"}}, "has model"),
+        ({"dataset": {"sha256": "e"}}, "has dataset"),
+        ({"scenario": "baseline"}, "has scenario"),
+        ({"part": "cy2029"}, "has part"),
+        ({"months": ["2028-10"]}, "has months"),
+        ({"reform": None}, "has reform"),
+        ({"batch": "1 of 2"}, "has batch"),
+        ({"batch_sha256": "0"}, "has batch_sha256"),
+    ],
+)
+def test_a_batch_from_another_run_is_refused(small_split, changes, message):
+    run_batch(1)
+    run_batch(2, changes)
+    with pytest.raises(ValueError, match=message):
+        batches.join("reform", "fy2028")
+
+
+def test_a_full_set_from_another_model_is_refused(small_split):
+    """Every batch agrees with the others, but none with the current model."""
+    for batch in (1, 2):
+        run_batch(batch, {"model": {"rev": "b"}})
+    with pytest.raises(ValueError, match="has model"):
+        batches.join("reform", "fy2028")
+
+
+def test_a_missing_or_replaced_batch_is_refused(small_split):
+    first, _ = run_batch(1)
+    with pytest.raises(ValueError, match="didn't finish"):
+        batches.join("reform", "fy2028")
+    second, _ = run_batch(2)
+    second.write_bytes(first.read_bytes())
+    with pytest.raises(ValueError, match="isn't the file"):
+        batches.join("reform", "fy2028")
+
+
+def test_batches_must_have_the_datasets_households(small_split, monkeypatch):
+    for batch in (1, 2):
+        run_batch(batch)
+    ids = batches.household_ids() + 1
+    monkeypatch.setattr(batches, "household_ids", lambda: ids)
+    with pytest.raises(ValueError, match="dataset's households"):
+        batches.join("reform", "fy2028")
 
 
 def arrays(ids) -> dict[str, np.ndarray]:
@@ -79,7 +280,7 @@ def arrays(ids) -> dict[str, np.ndarray]:
     return {name: ids for name in ("spm_unit_id", "household_id", "person_id")}
 
 
-def test_a_repeated_batch_is_refused():
+def test_a_repeated_household_is_refused():
     with pytest.raises(ValueError, match="repeats"):
         batches.join_arrays([arrays([1, 2]), arrays([2, 3])])
 
@@ -89,55 +290,44 @@ def test_batches_with_different_outputs_are_refused():
         batches.join_arrays([arrays([1]), {**arrays([2]), "snap": np.array([1.0])}])
 
 
-def record(batch, **changes) -> dict:
-    return {
-        "scenario": "baseline",
-        "model": {"rev": "a"},
-        "batch": f"{batch} of 2",
-        "bundle": {"path": f"batch_{batch}.h5"},
-        "run_utc": f"2026-12-22T0{batch}:00:00Z",
-        **changes,
-    }
-
-
-def test_joined_record_keeps_the_shared_stamp(monkeypatch):
-    monkeypatch.setattr(batches, "count", lambda: 2)
-    assert batches.join_runs([record(1), record(2)]) == {
-        "scenario": "baseline",
-        "model": {"rev": "a"},
-        "batches": 2,
-        "run_utc": "2026-12-22T02:00:00Z",
-    }
-
-
-@pytest.mark.parametrize(
-    "runs, message",
-    [
-        ([record(1), record(2, model={"rev": "b"})], "share one model"),
-        ([record(1)], "not one full set"),
-        ([record(1), record(1)], "not one full set"),
-    ],
-)
-def test_mismatched_records_are_refused(monkeypatch, runs, message):
-    monkeypatch.setattr(batches, "count", lambda: 2)
-    with pytest.raises(ValueError, match=message):
-        batches.join_runs(runs)
-
-
 @pytest.mark.parametrize("scenario", ["baseline", "reform"])
 def test_recomputed_deciles_match_the_full_run(scenario):
     """Cut a saved national run into batches and join it back."""
     path = batches.RESULTS / f"arrays_{scenario}_cy2029.npz"
     if not path.exists():
         pytest.skip("needs the national runs")
-    names = (batches.DECILE, "household_id", *batches.DECILE_INPUTS.values())
+    names = ("household_id", *batches.DECILE_INPUTS.values())
     with np.load(path, allow_pickle=False) as saved:
         whole = {name: saved[name] for name in names}
+        decile = saved[batches.DECILE]
     whole |= {name: whole["household_id"] for name in ("spm_unit_id", "person_id")}
-    cuts = np.array_split(np.arange(len(whole["household_id"])), 5)
-    parts = [{name: values[cut] for name, values in whole.items()} for cut in cuts]
-    for part in parts:
-        part[batches.DECILE] = np.zeros_like(part[batches.DECILE])
-    joined = batches.join_arrays(parts)
-    assert len(np.unique(whole[batches.DECILE])) >= 10
-    np.testing.assert_array_equal(joined[batches.DECILE], whole[batches.DECILE])
+    cuts = np.array_split(np.arange(len(decile)), 5)
+    joined = batches.join_arrays(
+        [{name: values[cut] for name, values in whole.items()} for cut in cuts]
+    )[batches.DECILE]
+    assert len(np.unique(decile)) >= 10
+    assert joined.dtype == decile.dtype
+    np.testing.assert_array_equal(joined, decile)
+
+
+# The model's guard --------------------------------------------------------
+
+
+def test_a_batch_cannot_rank_against_the_population():
+    """Ranking households inside a batch would give the wrong decile."""
+    from policyengine_us import Simulation
+
+    sim = Simulation(
+        situation={
+            "people": {"a": {"age": {2029: 65}}},
+            "spm_units": {"s": {"members": ["a"]}},
+            "tax_units": {"t": {"members": ["a"]}},
+            "families": {"f": {"members": ["a"]}},
+            "marital_units": {"m": {"members": ["a"]}},
+            "households": {"h": {"members": ["a"], "state_code": {2029: "PA"}}},
+        }
+    )
+    batches.guard(sim)
+    assert sim.calculate("snap_max_allotment", "2029-01")[0] > 0
+    with pytest.raises(ValueError, match="household_income_decile"):
+        sim.calculate("household_income_decile", 2029)

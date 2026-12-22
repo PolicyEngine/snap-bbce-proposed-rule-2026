@@ -5,7 +5,8 @@
 Reads results/arrays_<scenario>_<part>.npz for both scenarios and both parts,
 and sources/usda_inputs.json (figures from USDA's RIA), plus the take-up flag from
 the hash-checked dataset file. Writes results/summary.json,
-results/states.csv and results/deciles.csv.
+results/states.csv and results/deciles.csv, then results/record_summarize.json.
+Stops unless all four runs finished on the configured model and dataset.
 
 Terms:
 - A SNAP unit is an SPM unit, PolicyEngine's SNAP household.
@@ -28,11 +29,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import records  # noqa: E402
 import run_config  # noqa: E402
-
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
-SOURCES = ROOT / "sources"
+from run_config import RESULTS, SOURCES  # noqa: E402
 
 FY_MONTHS = [f"2028-{m:02d}" for m in (10, 11, 12)] + [
     f"2029-{m:02d}" for m in range(1, 10)
@@ -41,7 +40,7 @@ CY_MONTHS = [f"2029-{m:02d}" for m in range(1, 13)]
 GROUPS = ("income", "asset", "pass")
 NOT_IN_USDA_DATA = ("AK", "AR")
 # run_scenarios.py writes each scenario in these parts.
-PARTS = ("fy2028", "cy2029")
+PARTS = tuple(run_config.PARTS)
 ID_ARRAYS = (
     "spm_unit_id",
     "person_id",
@@ -224,9 +223,16 @@ def to_jsonable(o):
 
 
 def main() -> None:
+    usda_inputs = SOURCES / "usda_inputs.json"
+    stamp = {
+        **run_config.stamp(),
+        "inputs": run_config.inputs(
+            run_config.national_runs().values(), run_config.BBCE_PARAMS, usda_inputs
+        ),
+    }
     runs = Runs.load()
     b, r = runs.b, runs.r
-    usda = json.loads((SOURCES / "usda_inputs.json").read_text())
+    usda = json.loads(usda_inputs.read_text())
     state = runs.spm_state()
     # USDA's data predate Alaska's and Arkansas's BBCE policies, so its
     # Appendix C shows no losses there. The comparison leaves both out.
@@ -372,7 +378,7 @@ def main() -> None:
             }
         )
     states = pd.DataFrame(state_rows)
-    params = pd.read_csv(run_config.BBCE_PARAMS)
+    params = run_config.bbce_params()
     bbce = set(params.loc[params["has_bbce_2029_07_01"].astype(bool), "state"])
     states["bbce_2029"] = states["state"].isin(bbce)
     groups_by_bbce = {}
@@ -594,10 +600,17 @@ def main() -> None:
             "pearson": float(merged["share_units_losing"].corr(merged["usda"])),
         }
 
-    RESULTS.mkdir(exist_ok=True)
-    (RESULTS / "summary.json").write_text(json.dumps(to_jsonable(s), indent=2))
-    states.to_csv(RESULTS / "states.csv", index=False)
-    deciles.to_csv(RESULTS / "deciles.csv", index=False)
+    records.publish(
+        RESULTS / "record_summarize.json",
+        stamp,
+        {
+            RESULTS / "summary.json": lambda p: p.write_text(
+                json.dumps(to_jsonable(s), indent=2)
+            ),
+            RESULTS / "states.csv": lambda p: states.to_csv(p, index=False),
+            RESULTS / "deciles.csv": lambda p: deciles.to_csv(p, index=False),
+        },
+    )
     print(
         json.dumps(
             to_jsonable({k: s[k] for k in ("budget_cy2029", "participation_cy2029")}),

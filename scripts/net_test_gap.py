@@ -67,7 +67,9 @@ Unit counts are averages over the months of fiscal 2029, and cuts are fiscal-yea
 totals. Shares divide by the national totals, Alaska and Arkansas included.
 
 Reads the arrays that run_scenarios.py writes, the table that bbce_params.py
-writes and the dataset the runs used. Writes results/net_test_gap.json.
+writes and the dataset the runs used. Writes results/net_test_gap.json, then
+results/record_net_test_gap.json. The estimate corrects policyengine-us 2.171.3's
+state rules, so the script stops on any other release.
 """
 
 from __future__ import annotations
@@ -81,10 +83,12 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import records  # noqa: E402
 import run_config  # noqa: E402
 from summarize import FY_MONTHS, RESULTS, Runs, key  # noqa: E402
 
 PARAMS = run_config.BBCE_PARAMS
+RELEASE = "2.171.3"
 # Bands: "gross_test" passes the federal gross test (at or below 130% of the
 # guideline, or has an elderly or disabled member); "above_gross" doesn't;
 # "all_ed" has every member elderly or disabled ("_broad": the broader variant).
@@ -244,9 +248,15 @@ def estimate(states: pd.DataFrame, shares: pd.DataFrame, rules=MAIN) -> dict:
 
 
 def main() -> None:
+    if run_config.CONFIG["policyengine_us"]["release"] != RELEASE:
+        raise SystemExit(f"net_test_gap.py corrects policyengine-us {RELEASE} only")
+    stamp = {
+        **run_config.stamp(),
+        "inputs": run_config.inputs(run_config.national_runs().values(), PARAMS),
+    }
     runs = Runs.load()
     states = unit_months(runs, all_elderly_or_disabled(runs))
-    compare = comparison_states(pd.read_csv(PARAMS))
+    compare = comparison_states(run_config.bbce_params())
     pool = states.loc[compare]
     out = {
         "comparison_states": compare,
@@ -259,7 +269,15 @@ def main() -> None:
             s: estimate(states, pool.drop(index=s))["net"] for s in compare
         },
     }
-    (RESULTS / "net_test_gap.json").write_text(json.dumps(out, indent=2) + "\n")
+    records.publish(
+        RESULTS / "record_net_test_gap.json",
+        stamp,
+        {
+            RESULTS / "net_test_gap.json": lambda p: p.write_text(
+                json.dumps(out, indent=2) + "\n"
+            )
+        },
+    )
     print(json.dumps(out, indent=2))
 
 
