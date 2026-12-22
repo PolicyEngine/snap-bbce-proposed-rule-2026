@@ -181,8 +181,10 @@ def files_now():
     return {p.name: records.sha256(p) for p in batches.BATCHES.iterdir()}
 
 
-def test_splitting_again_keeps_good_files(small_split):
+def test_splitting_again_keeps_good_files(small_split, monkeypatch):
     before = files_now()
+    # Files written again within the same second can have the same bytes.
+    monkeypatch.setattr(batches, "cutter", lambda *_: pytest.fail("split again"))
     batches.split()
     assert files_now() == before
 
