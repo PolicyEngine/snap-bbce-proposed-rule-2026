@@ -37,7 +37,8 @@ def publish(
     Everything is saved under temporary names first, so a run that fails leaves
     the files and record from the last finished run as they were. Then the files
     move into place and the record follows. If that is cut short, the old record no
-    longer matches the files, and ``read`` stops.
+    longer matches the files, ``read`` stops and the step has to run again. Only one
+    process may write to a folder at a time.
     """
     record.parent.mkdir(exist_ok=True)
     for path in files:

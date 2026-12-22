@@ -5,7 +5,8 @@
 Run it last. ``run_config.STEPS`` says which records and files there must be. This
 stops unless each is there and matches its record, came from the configured model
 and dataset and the committed scripts, and was made from the files now in results/
-and sources/. It also stops if results/ holds anything else.
+and sources/. It also stops if results/ holds anything else, such as an earlier
+release's results: start each release with empty results/ and batches/ folders.
 """
 
 from __future__ import annotations
@@ -30,6 +31,11 @@ def collect() -> dict[str, dict]:
     found = {name: run_config.load(name) for name in run_config.STEPS}
     known = {PROVENANCE, *found, *(f for r in found.values() for f in r["files"])}
     unknown = {path.name for path in run_config.RESULTS.iterdir()} - known
+    if unfinished := {f for f in unknown if f.startswith("part-")}:
+        raise ValueError(
+            f"{', '.join(sorted(unfinished))} was left by an interrupted run. If "
+            "nothing is running, delete it"
+        )
     if unknown:
         raise ValueError(f"no step writes {', '.join(sorted(unknown))}")
     return found

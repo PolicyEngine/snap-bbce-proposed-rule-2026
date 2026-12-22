@@ -24,6 +24,9 @@ directly, so this parametric change is the whole reform.
 
 If ``batches.py count`` prints more than 1, run ``batches.py split``, then each of
 the four with every batch number (``baseline fy2028 1``), then ``batches.py join``.
+
+A run that already has a good result does nothing, so after an interruption repeat
+the same commands. To force a run again, delete its record first.
 """
 
 from __future__ import annotations
@@ -105,6 +108,9 @@ def check() -> dict:
 def main(scenario: str, part: str, batch: int | None = None) -> None:
     # Check first: a wrong model, file or column must not surface hours in.
     stamp = check()
+    if batches.finished(scenario, part, batch):
+        log(f"{scenario} {part}: already finished")
+        return
     dataset, batch_details = batches.dataset(batch)
 
     import policyengine as pe

@@ -286,7 +286,7 @@ STEPS = {
         files=("example_earnings.csv", "example_savings.csv", "example_facts.json"),
     ),
     SUMMARY: Step(
-        scripts=("summarize.py",),
+        scripts=("summarize.py", "bbce_params.py"),
         files=("summary.json", "states.csv", "deciles.csv"),
         reads=tuple(RUNS),
         sources=(BBCE_PARAMS, USDA_INPUTS),
@@ -299,7 +299,7 @@ STEPS = {
 }
 if NET_TEST_GAP:
     STEPS[GAP] = Step(
-        scripts=("net_test_gap.py", "summarize.py"),
+        scripts=("net_test_gap.py", "summarize.py", "bbce_params.py"),
         files=("net_test_gap.json",),
         reads=tuple(RUNS),
         sources=(BBCE_PARAMS,),

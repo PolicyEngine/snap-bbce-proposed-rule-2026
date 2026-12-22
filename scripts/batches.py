@@ -5,10 +5,12 @@ household count sets the number. ``split`` writes one dataset file per batch, ea
 with whole households. ``run_scenarios.py`` then runs one batch per process, and
 ``join`` puts the outputs back together as if one process had run the whole file.
 
-A finished batch stays good until its model, dataset, rows or script changes.
-Running ``split`` again keeps files that are still right. If it has to write them
-again, batches with the same rows still count, because each is known by a digest
-of its rows (two HDF5 files with the same rows differ in their time stamps).
+A finished batch stays good until its model, dataset, rows or script changes. Every
+command can be repeated after an interruption: ``split`` keeps files that are still
+right, and a batch that already has a good result does nothing. If ``split`` has to
+write the files again, batches with the same rows still count, because each is known
+by a digest of the rows in its file (two HDF5 files with the same rows differ in
+their time stamps). One process at a time may write to a folder.
 
 Batches give the same values as one run only if nothing depends on people in
 another household. policyengine-us's own chunking tool knows where the model
@@ -22,6 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib
+import io
 import math
 import sys
 from collections.abc import Callable
@@ -148,9 +151,9 @@ def cutter(source, batches: int) -> Callable[[int], dict[str, pd.DataFrame]]:
     return cut
 
 
-def digest(tables: dict[str, pd.DataFrame]) -> str:
-    """A hash of every value, column name and type in a batch."""
-    out = hashlib.sha256()
+def digest(tables: dict[str, pd.DataFrame], year: int) -> str:
+    """A hash of every value, column name and type in a batch, and its year."""
+    out = hashlib.sha256(repr(year).encode())
     for name in TABLES:
         table = tables[name]
         out.update(
@@ -171,8 +174,9 @@ def split() -> None:
             read_split()
         except ValueError as problem:
             # The files can't be used, so free their space before writing more.
+            # The old record stays until the new one replaces it: ``join`` needs
+            # its rows, not the files.
             print(f"splitting again: {problem}")
-            SPLIT.unlink()
             for old in BATCHES.glob("households_*of*.h5"):
                 old.unlink()
         else:
@@ -184,11 +188,13 @@ def split() -> None:
     rows: dict[str, str] = {}  # publish() records this after the saves fill it in
 
     def save(batch: int, path: Path) -> None:
-        tables = cut(batch)
-        rows[str(batch)] = digest(tables)
-        USSingleYearDataset(**tables, time_period=int(source.time_period)).save(
+        USSingleYearDataset(**cut(batch), time_period=int(source.time_period)).save(
             str(path)
         )
+        # Read the file back: the digest must describe what a run will load.
+        saved = USSingleYearDataset(file_path=str(path))
+        tables = {name: getattr(saved, name) for name in TABLES}
+        rows[str(batch)] = digest(tables, int(saved.time_period))
 
     records.publish(
         SPLIT,
@@ -244,30 +250,55 @@ def check_population(out: dict[str, np.ndarray]) -> None:
             raise ValueError(f"the joined {key} values aren't the dataset's")
 
 
-def join(scenario: str, part: str) -> None:
-    """Join the batches' outputs. Stops unless every batch ran this scenario on the
-    current model, dataset, rows and script. Doesn't need the batch dataset files."""
-    split = read_split(check=[])
+def read_batch(scenario: str, part: str, batch: int, code: dict) -> dict:
+    """A batch's record. Stops unless it ran this scenario on the current model,
+    dataset and rows with this code. Doesn't need the batch's dataset file."""
+    arrays, record = outputs(scenario, part, batch)
     expected = {
         **run_config.scenario(scenario, part),
         **run_config.source(),
-        "code": run_config.code(RUN_SCRIPT),
+        "code": code,
+        **batch_details(read_split(check=[]), batch),
     }
+    return records.read(record, expected, [arrays.name])
+
+
+def finished(scenario: str, part: str, batch: int | None) -> bool:
+    """Whether a run already has a result that the next step would accept."""
+    try:
+        if batch is None:
+            run_config.load(f"run_{scenario}_{part}.json")
+        else:
+            read_batch(scenario, part, batch, run_config.code(RUN_SCRIPT))
+    except ValueError:
+        return False
+    return True
+
+
+def join(scenario: str, part: str) -> None:
+    """Join the batches' outputs, after checking each one."""
+    run_config.check_committed()
+    # The code that the batches must match is the code to record, even if a
+    # script changes while this runs.
+    stamp = run_config.stamp(RUN_SCRIPT, "batches.py")
+    code = {k: v for k, v in stamp["code"].items() if k != "batches.py"}
     parts, files = [], {}
     for batch in range(1, count() + 1):
-        arrays, record = outputs(scenario, part, batch)
-        run = records.read(
-            record, {**expected, **batch_details(split, batch)}, [arrays.name]
-        )
+        run = read_batch(scenario, part, batch, code)
+        arrays, _ = outputs(scenario, part, batch)
+        # Load the bytes that were checked, not whatever has the name by then.
+        data = arrays.read_bytes()
+        if hashlib.sha256(data).hexdigest() != run["files"][arrays.name]:
+            raise ValueError(f"{arrays.name} changed while it was read")
         files |= run["files"]
-        with np.load(arrays, allow_pickle=False) as saved:
+        with np.load(io.BytesIO(data), allow_pickle=False) as saved:
             parts.append(dict(saved))
     out = join_arrays(parts)
     check_population(out)
     arrays, record = outputs(scenario, part)
     details = {
         **run_config.scenario(scenario, part),
-        **run_config.stamp(RUN_SCRIPT, "batches.py"),
+        **stamp,
         "inputs": {},
         "batches": count(),
         "batch_files": files,

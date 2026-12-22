@@ -17,6 +17,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import batches  # noqa: E402
 import bbce_params  # noqa: E402
 import net_test_gap  # noqa: E402
 import post_charts  # noqa: E402
@@ -399,7 +400,7 @@ def test_a_joined_run_also_depends_on_the_join(results):
 
 # Imports that a step's code hashes leave out, because they only save, check or
 # split data: a change to them can't change a value the step computes.
-CHECKS_ONLY = {"records.py", "batches.py", "bbce_params.py"}
+CHECKS_ONLY = {"records.py", "batches.py"}
 
 
 @pytest.mark.parametrize("name", run_config.STEPS)
@@ -429,6 +430,21 @@ def test_uncommitted_code_cant_be_stamped(results, monkeypatch):
     monkeypatch.setattr(run_config, "git", lambda *_: " M scripts/summarize.py\n")
     with pytest.raises(ValueError, match="commit these changes first"):
         stamp.main()
+
+
+def test_an_interrupted_runs_file_is_named(results):
+    (results / "part-arrays_reform_fy2028.npz").write_text("")
+    with pytest.raises(ValueError, match="part-arrays.* left by an interrupted run"):
+        stamp.collect()
+
+
+def test_only_a_good_whole_run_counts_as_finished(results):
+    assert batches.finished("reform", "cy2029", None)
+    save("run_reform_cy2029.json", code={})
+    assert not batches.finished("reform", "cy2029", None)
+    save("run_reform_cy2029.json")
+    (results / "arrays_reform_cy2029.npz").unlink()
+    assert not batches.finished("reform", "cy2029", None)
 
 
 def test_a_file_no_step_writes_stops(results):
@@ -461,8 +477,25 @@ def test_the_net_test_gap_applies_to_one_release(tmp_path, release, applies):
     assert ("meets_ssi_disability_criteria" in columns) is applies
 
 
-def test_the_net_test_gap_script_does_nothing_on_a_later_release(results, monkeypatch):
-    before = (results / "net_test_gap.json").read_bytes()
+@pytest.fixture
+def later_release(monkeypatch):
+    """The steps of a release that has the corrected net income tests."""
+    steps = {k: v for k, v in run_config.STEPS.items() if k != run_config.GAP}
     monkeypatch.setattr(run_config, "NET_TEST_GAP", False)
+    monkeypatch.setattr(run_config, "STEPS", steps)
+
+
+def test_a_later_release_finishes_without_the_gap_step(later_release, results):
+    before = {path.name for path in results.iterdir()}
     net_test_gap.main()
-    assert (results / "net_test_gap.json").read_bytes() == before
+    assert {path.name for path in results.iterdir()} == before
+    stamp.main()
+
+
+def test_an_earlier_releases_gap_results_stop_a_later_stamp(later_release, results):
+    old = results / "net_test_gap.json"
+    old.write_text("old")
+    net_test_gap.main()
+    assert old.read_text() == "old"
+    with pytest.raises(ValueError, match="no step writes net_test_gap.json"):
+        stamp.main()

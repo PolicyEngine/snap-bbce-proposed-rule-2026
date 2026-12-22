@@ -61,9 +61,11 @@ The parentheses and `set -e` stop the whole sequence at the first failure. If `b
 
 `sources/run_config.json` names the model commit and the dataset. The scripts stop before a simulation starts if the installed policyengine-us, the dataset file or its columns don't match. The model check compares every installed policyengine-us file except tests with that commit in a local clone, whose path `POLICYENGINE_US_REPO` can set.
 
-Each script writes a record with its results (`results/run_*.json` or `results/record_*.json`): the model, the dataset, and the hashes of the scripts that made them and of the files it read and wrote. `STEPS` in `scripts/run_config.py` lists every record and what it must describe. Before a script uses another's files, it checks that step and every step before it, so an interrupted run, an older file or a changed script stops the sequence. A run that fails leaves the last finished results in place.
+Each script writes a record with its results (`results/run_*.json` or `results/record_*.json`): the model, the dataset, and the hashes of the scripts that made them and of the files it read and wrote. `STEPS` in `scripts/run_config.py` lists every record and what it must describe. Before a script uses another's files, it checks that step and every step before it, so an interrupted run, an older file or a changed script stops the sequence. A run that fails leaves the last finished results in place. If it's cut off in the moment when the new files replace the old ones, the next step refuses them and that run has to be repeated.
 
-A result must come from the current version of its own script and of `run_config.py`. If you change `run_config.py`, `run_scenarios.py` or `bbce_params.py`, run the steps that use it again. Changing `summarize.py` doesn't affect the national runs.
+Run one process at a time in `results/` and in `batches/`, and don't edit the scripts while one is running. Before you change the model or dataset in `sources/run_config.json`, move `results/` and `batches/` somewhere else and start with empty folders: `stamp.py` refuses files that the new release's steps don't write.
+
+A result must come from the current version of its own script and of `run_config.py`. If you change `run_config.py`, `run_scenarios.py` or `bbce_params.py`, run the steps that use it again. `run_config.py` is part of every step. Changing `summarize.py` doesn't affect the national runs.
 
 `net_test_gap.py` corrects policyengine-us 2.171.3 only. With a later release it does nothing, and the other steps don't expect its results.
 
@@ -82,7 +84,7 @@ for s in baseline reform; do for p in fy2028 cy2029; do
 done; done
 ```
 
-After an interruption, run only the batches that have no record in `batches/`. `split` keeps files that are still right. If it has to write them again, finished batches still count as long as their rows haven't changed.
+After an interruption, run the same commands again. A run that already has a good result stops within a minute or so, because it checks that result the way the next step would. To force a run again, delete its record first. `split` keeps files that are still right. If it has to write them again, finished batches still count as long as their rows haven't changed.
 
 Each batch holds whole households. That gives the same results as one run only if nothing depends on people in another household, so the scripts use policyengine-us's own checks for that: `split` stops if a link in the dataset crosses households, and a batch stops if a formula needs the whole population. Income deciles do need it, so the join computes them over all households with the model's own formula.
 

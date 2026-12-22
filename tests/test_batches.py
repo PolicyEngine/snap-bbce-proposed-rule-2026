@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import batches  # noqa: E402
 import records  # noqa: E402
 import run_config  # noqa: E402
+import run_scenarios  # noqa: E402
 
 SOURCE = {
     "model": {"rev": "a"},
@@ -215,14 +216,56 @@ def test_an_unfinished_split_is_refused(small_split, monkeypatch):
     monkeypatch.setattr(records.os, "replace", stop)
     with pytest.raises(KeyboardInterrupt):
         batches.split()
-    with pytest.raises(ValueError, match="split.json is missing"):
+    with pytest.raises(ValueError, match="households_1of2.h5 isn't the file"):
         batches.dataset(1)
+
+
+def test_a_failed_split_leaves_finished_batches_joinable(small_split, monkeypatch):
+    """Joining needs the rows in the split's record, not its files."""
+    for batch in (1, 2):
+        run_batch(batch)
+    batches.batch_file(1).unlink()
+
+    def full(*_):
+        raise OSError("no space left on device")
+
+    monkeypatch.setattr(batches, "cutter", full)
+    with pytest.raises(OSError, match="no space"):
+        batches.split()
+    batches.join("reform", "fy2028")
+
+
+def test_the_split_describes_what_its_files_hold(small_split, monkeypatch):
+    """A writer that changes values must not pass its batches to a corrected one."""
+    from policyengine_us.data.dataset_schema import USSingleYearDataset
+
+    right = batches.read_split()["rows"]
+    real = USSingleYearDataset.save
+
+    def rounds(self, path):
+        weight = self.household.household_weight
+        changed = self.household.assign(household_weight=weight.round())
+        self.tables = tuple(changed if t is self.household else t for t in self.tables)
+        real(self, path)
+
+    monkeypatch.setattr(USSingleYearDataset, "save", rounds)
+    batches.SPLIT.unlink()
+    batches.split()
+    run_batch(1)
+    monkeypatch.setattr(USSingleYearDataset, "save", real)
+    batches.SPLIT.unlink()
+    batches.split()
+    assert batches.read_split()["rows"] == right
+    run_batch(2)
+    with pytest.raises(ValueError, match="run_reform_fy2028_1of2.json has rows"):
+        batches.join("reform", "fy2028")
 
 
 @pytest.mark.parametrize("change", ["value", "order", "type", "name"])
 def test_the_digest_sees_any_change_to_the_rows(change):
     first, second = tables(), tables()
-    assert batches.digest(first) == batches.digest(second)
+    assert batches.digest(first, 2024) == batches.digest(second, 2024)
+    assert batches.digest(first, 2024) != batches.digest(first, 2025)
     person = second["person"]
     if change == "value":
         person.iloc[0, person.columns.get_loc("age")] += 1
@@ -232,7 +275,7 @@ def test_the_digest_sees_any_change_to_the_rows(change):
         second["person"] = person.astype({"age": "int32"})
     else:
         second["person"] = person.rename(columns={"age": "years"})
-    assert batches.digest(first) != batches.digest(second)
+    assert batches.digest(first, 2024) != batches.digest(second, 2024)
 
 
 def test_a_whole_run_reads_the_dataset_itself():
@@ -329,6 +372,88 @@ def test_finished_batches_outlive_their_dataset_files(small_split):
     batches.split()
     assert files_now()["households_2of2.h5"] != before["households_2of2.h5"]
     batches.join("reform", "fy2028")
+
+
+@pytest.mark.parametrize("problem", ["", "no record", "no arrays", "older script"])
+def test_only_a_good_batch_counts_as_finished(small_split, monkeypatch, problem):
+    """Repeating the commands must rerun every batch that the join would refuse."""
+    older = {"code": {"run_scenarios.py": "older"}}
+    arrays, record = run_batch(1, older if problem == "older script" else None)
+    if problem == "no record":
+        record.unlink()
+    elif problem == "no arrays":
+        arrays.unlink()
+    assert batches.finished("reform", "fy2028", 1) is (not problem)
+    assert not batches.finished("reform", "fy2028", 2)
+
+    def starts(_):
+        raise RuntimeError("the run starts")
+
+    monkeypatch.setattr(run_scenarios, "check", dict)
+    monkeypatch.setattr(batches, "dataset", starts)
+    if problem:
+        with pytest.raises(RuntimeError, match="the run starts"):
+            run_scenarios.main("reform", "fy2028", 1)
+    else:
+        run_scenarios.main("reform", "fy2028", 1)
+
+
+@pytest.mark.parametrize("moves", [0, 1])
+def test_a_batch_cut_short_while_saving_runs_again(small_split, monkeypatch, moves):
+    real, done = records.os.replace, []
+
+    def stop(*args):
+        if len(done) == moves:
+            raise KeyboardInterrupt
+        done.append(real(*args))
+
+    monkeypatch.setattr(records.os, "replace", stop)
+    with pytest.raises(KeyboardInterrupt):
+        run_batch(1)
+    assert not batches.finished("reform", "fy2028", 1)
+
+
+def test_a_script_changed_during_a_join_is_not_vouched_for(small_split, monkeypatch):
+    for batch in (1, 2):
+        run_batch(batch)
+    before = run_config.code("run_scenarios.py", "batches.py")
+    real = batches.check_population
+
+    def edit(out):
+        real(out)
+        monkeypatch.setattr(
+            run_config, "code", lambda *names: dict.fromkeys(names, "edited")
+        )
+
+    monkeypatch.setattr(batches, "check_population", edit)
+    batches.join("reform", "fy2028")
+    _, record = batches.outputs("reform", "fy2028")
+    assert json.loads(record.read_text())["code"] == before
+
+
+def test_a_batch_replaced_during_a_join_is_refused(small_split, monkeypatch):
+    for batch in (1, 2):
+        run_batch(batch)
+    real = batches.read_batch
+
+    def replaced(scenario, part, batch, code):
+        run = real(scenario, part, batch, code)
+        arrays, _ = batches.outputs(scenario, part, batch)
+        with np.load(arrays) as old:
+            np.savez(arrays, **{**old, "extra": np.ones(1)})
+        return run
+
+    monkeypatch.setattr(batches, "read_batch", replaced)
+    with pytest.raises(ValueError, match="changed while it was read"):
+        batches.join("reform", "fy2028")
+
+
+def test_uncommitted_code_cant_join(small_split, monkeypatch):
+    for batch in (1, 2):
+        run_batch(batch)
+    monkeypatch.setattr(run_config, "git", lambda *_: " M scripts/batches.py\n")
+    with pytest.raises(ValueError, match="commit these changes first"):
+        batches.join("reform", "fy2028")
 
 
 def test_a_record_of_a_copy_is_refused(small_split):
