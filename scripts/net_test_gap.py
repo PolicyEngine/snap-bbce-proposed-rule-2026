@@ -83,12 +83,10 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import records  # noqa: E402
+import bbce_params  # noqa: E402
 import run_config  # noqa: E402
-from summarize import FY_MONTHS, RESULTS, Runs, key  # noqa: E402
+from summarize import FY_MONTHS, Runs, key  # noqa: E402
 
-PARAMS = run_config.BBCE_PARAMS
-RELEASE = "2.171.3"
 # Bands: "gross_test" passes the federal gross test (at or below 130% of the
 # guideline, or has an elderly or disabled member); "above_gross" doesn't;
 # "all_ed" has every member elderly or disabled ("_broad": the broader variant).
@@ -248,15 +246,13 @@ def estimate(states: pd.DataFrame, shares: pd.DataFrame, rules=MAIN) -> dict:
 
 
 def main() -> None:
-    if run_config.CONFIG["policyengine_us"]["release"] != RELEASE:
-        raise SystemExit(f"net_test_gap.py corrects policyengine-us {RELEASE} only")
-    stamp = {
-        **run_config.stamp(),
-        "inputs": run_config.inputs(run_config.national_runs().values(), PARAMS),
-    }
+    if not run_config.NET_TEST_GAP:
+        print("nothing to do: this release has the corrected net income tests")
+        return
+    stamp = run_config.start(run_config.GAP)
     runs = Runs.load()
     states = unit_months(runs, all_elderly_or_disabled(runs))
-    compare = comparison_states(run_config.bbce_params())
+    compare = comparison_states(bbce_params.read())
     pool = states.loc[compare]
     out = {
         "comparison_states": compare,
@@ -269,14 +265,10 @@ def main() -> None:
             s: estimate(states, pool.drop(index=s))["net"] for s in compare
         },
     }
-    records.publish(
-        RESULTS / "record_net_test_gap.json",
+    run_config.publish(
+        run_config.GAP,
         stamp,
-        {
-            RESULTS / "net_test_gap.json": lambda p: p.write_text(
-                json.dumps(out, indent=2) + "\n"
-            )
-        },
+        {"net_test_gap.json": lambda p: p.write_text(json.dumps(out, indent=2) + "\n")},
     )
     print(json.dumps(out, indent=2))
 

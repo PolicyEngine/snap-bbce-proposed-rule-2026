@@ -1,6 +1,8 @@
 """Batches must hold the dataset's rows once, and join only what belongs together."""
 
+import json
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -20,7 +22,6 @@ SOURCE = {
     "packages": {"policyengine-us": "1"},
     "dataset": {"sha256": "d"},
 }
-ANALYSIS = {"commit": "c", "uncommitted": []}
 
 
 def tables(sizes=(1, 3, 2, 4, 1, 2), seed=0) -> dict[str, pd.DataFrame]:
@@ -138,9 +139,7 @@ def small_split(tmp_path, monkeypatch):
     monkeypatch.setattr(run_config, "DATA_SHA256", records.sha256(file))
     monkeypatch.setattr(run_config, "CONFIG", {"households_per_batch": 3})
     monkeypatch.setattr(run_config, "source", lambda: SOURCE)
-    monkeypatch.setattr(
-        run_config, "stamp", lambda: {**SOURCE, "analysis": ANALYSIS, "run_utc": "now"}
-    )
+    monkeypatch.setattr(run_config, "git", lambda *_: "")
     monkeypatch.setattr(batches, "BATCHES", tmp_path / "batches")
     monkeypatch.setattr(batches, "SPLIT", tmp_path / "batches" / "split.json")
     monkeypatch.setattr(batches, "RESULTS", tmp_path / "results")
@@ -177,7 +176,39 @@ def test_a_split_of_another_dataset_or_size_is_refused(small_split, monkeypatch)
         batches.dataset(1)
 
 
+def files_now():
+    return {p.name: records.sha256(p) for p in batches.BATCHES.iterdir()}
+
+
+def test_splitting_again_keeps_good_files(small_split):
+    before = files_now()
+    batches.split()
+    assert files_now() == before
+
+
+def test_a_damaged_split_is_written_again(small_split):
+    batches.batch_file(1).write_bytes(b"")
+    (batches.BATCHES / "households_7of9.h5").write_bytes(b"")  # another batch size
+    batches.split()
+    assert set(files_now()) == {
+        "split.json",
+        "households_1of2.h5",
+        "households_2of2.h5",
+    }
+    batches.read_split()
+
+
+def test_a_split_by_other_code_is_written_again(small_split, monkeypatch):
+    monkeypatch.setattr(run_config, "code", lambda *_: {"batches.py": "new"})
+    with pytest.raises(ValueError, match="split.json has code"):
+        batches.dataset(1)
+    batches.split()
+    batches.dataset(1)
+
+
 def test_an_unfinished_split_is_refused(small_split, monkeypatch):
+    batches.batch_file(1).write_bytes(b"")
+
     def stop(*_):
         raise KeyboardInterrupt
 
@@ -188,11 +219,30 @@ def test_an_unfinished_split_is_refused(small_split, monkeypatch):
         batches.dataset(1)
 
 
+@pytest.mark.parametrize("change", ["value", "order", "type", "name"])
+def test_the_digest_sees_any_change_to_the_rows(change):
+    first, second = tables(), tables()
+    assert batches.digest(first) == batches.digest(second)
+    person = second["person"]
+    if change == "value":
+        person.iloc[0, person.columns.get_loc("age")] += 1
+    elif change == "order":
+        second["person"] = person.iloc[::-1]
+    elif change == "type":
+        second["person"] = person.astype({"age": "int32"})
+    else:
+        second["person"] = person.rename(columns={"age": "years"})
+    assert batches.digest(first) != batches.digest(second)
+
+
 def test_a_whole_run_reads_the_dataset_itself():
     assert batches.dataset(None) == (run_config.DATASET, {})
 
 
 # Joining ------------------------------------------------------------------
+
+
+LINKS = ("person_id", "person_household_id", "person_spm_unit_id")
 
 
 def run_batch(batch, changes=None):
@@ -202,13 +252,12 @@ def run_batch(batch, changes=None):
     with pd.HDFStore(file, mode="r") as store:
         out = {
             name: store[name.removesuffix("_id")][name].to_numpy()
-            for name in ("household_id", "spm_unit_id", "person_id")
-        }
+            for name in ("household_id", "spm_unit_id")
+        } | {name: store["person"][name].to_numpy() for name in LINKS}
     arrays, record = batches.outputs(scenario, part, batch)
     details = {
         **run_config.scenario(scenario, part),
-        **SOURCE,
-        "analysis": ANALYSIS,
+        **run_config.stamp("run_scenarios.py"),
         **details,
         **(changes or {}),
     }
@@ -220,10 +269,12 @@ def test_joined_run_covers_the_dataset_and_reads_back(small_split):
     files = [run_batch(b)[0].name for b in (1, 2)]
     batches.join("reform", "fy2028")
     arrays, record = batches.outputs("reform", "fy2028")
-    saved = records.read(record, {**run_config.scenario("reform", "fy2028"), **SOURCE})
+    saved = records.read(
+        record, {**run_config.scenario("reform", "fy2028"), **SOURCE}, [arrays.name]
+    )
     assert saved["batches"] == 2
     assert sorted(saved["batch_files"]) == files
-    assert saved["batch_analysis"] == [ANALYSIS]
+    assert set(saved["code"]) == {"batches.py", "run_config.py", "run_scenarios.py"}
     ids = np.load(arrays)["person_id"]
     assert sorted(ids) == sorted(small_split["person"].person_id)
 
@@ -238,7 +289,8 @@ def test_joined_run_covers_the_dataset_and_reads_back(small_split):
         ({"months": ["2028-10"]}, "has months"),
         ({"reform": None}, "has reform"),
         ({"batch": "1 of 2"}, "has batch"),
-        ({"batch_sha256": "0"}, "has batch_sha256"),
+        ({"rows": "0"}, "has rows"),
+        ({"code": {"run_scenarios.py": "older"}}, "has code"),
     ],
 )
 def test_a_batch_from_another_run_is_refused(small_split, changes, message):
@@ -266,13 +318,51 @@ def test_a_missing_or_replaced_batch_is_refused(small_split):
         batches.join("reform", "fy2028")
 
 
-def test_batches_must_have_the_datasets_households(small_split, monkeypatch):
+def test_finished_batches_outlive_their_dataset_files(small_split):
+    """A split that has to be written again changes the files' bytes, not the rows."""
     for batch in (1, 2):
         run_batch(batch)
-    ids = batches.household_ids() + 1
-    monkeypatch.setattr(batches, "household_ids", lambda: ids)
-    with pytest.raises(ValueError, match="dataset's households"):
+    before = files_now()
+    time.sleep(1.1)  # HDF5 time stamps count whole seconds
+    batches.batch_file(1).unlink()
+    batches.join("reform", "fy2028")
+    batches.split()
+    assert files_now()["households_2of2.h5"] != before["households_2of2.h5"]
+    batches.join("reform", "fy2028")
+
+
+def test_a_record_of_a_copy_is_refused(small_split):
+    """The record vouches for copy.npz while the real file has other people."""
+    run_batch(1)
+    arrays, record = run_batch(2)
+    copy = arrays.with_name("copy.npz")
+    copy.write_bytes(arrays.read_bytes())
+    saved = json.loads(record.read_text())
+    saved["files"] = {copy.name: records.sha256(copy)}
+    record.write_text(json.dumps(saved))
+    with np.load(arrays) as old:
+        out = dict(old)
+    np.savez(arrays, **{**out, "person_id": out["person_id"] + 1000})
+    with pytest.raises(ValueError, match="describes"):
         batches.join("reform", "fy2028")
+
+
+@pytest.mark.parametrize(
+    "column", ["household_id", "spm_unit_id", "person_id", *LINKS[1:]]
+)
+def test_joined_runs_must_hold_the_datasets_population(small_split, column):
+    out = {
+        name: small_split[name.removesuffix("_id")][name].to_numpy()
+        for name in ("household_id", "spm_unit_id")
+    } | {name: small_split["person"][name].to_numpy() for name in LINKS}
+    batches.check_population(out)
+    changed = out[column].copy()
+    changed[0] += 1000
+    with pytest.raises(ValueError, match="aren't the dataset's"):
+        batches.check_population({**out, column: changed})
+    fewer = {k: v[1:] if k in LINKS else v for k, v in out.items()}
+    with pytest.raises(ValueError, match="person_id values aren't"):
+        batches.check_population(fewer)
 
 
 def arrays(ids) -> dict[str, np.ndarray]:

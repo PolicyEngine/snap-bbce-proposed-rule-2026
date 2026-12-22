@@ -23,9 +23,8 @@ from policyengine_us import Simulation
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import records  # noqa: E402
 import run_config  # noqa: E402
-from run_config import RESULTS, YEAR  # noqa: E402
+from run_config import YEAR  # noqa: E402
 
 RENT = 1_500 * 12
 REFORM = run_config.REFORMS["reform"]
@@ -136,7 +135,7 @@ def cliffs() -> dict:
 
 
 def main() -> None:
-    stamp = run_config.stamp()
+    stamp = run_config.start(run_config.HOUSEHOLDS)
     earnings = sweep("employment_income", 0, 70_000, 141, {"savings": 0})
     earnings = earnings.rename(columns={"employment_income": "earnings"})
     savings = sweep("bank_account_assets", 0, 10_000, 101, {"earnings": 30_000})
@@ -164,15 +163,13 @@ def main() -> None:
         point(e) for e in (30_000, 37_000, 38_500, 40_000, 41_500, 45_000)
     ]
     facts["savings_points"] = [point(30_000, s) for s in (0, 3_000, 3_000.01, 5_000)]
-    records.publish(
-        RESULTS / "record_households.json",
+    run_config.publish(
+        run_config.HOUSEHOLDS,
         stamp,
         {
-            RESULTS / "example_earnings.csv": lambda p: earnings.to_csv(p, index=False),
-            RESULTS / "example_savings.csv": lambda p: savings.to_csv(p, index=False),
-            RESULTS / "example_facts.json": lambda p: p.write_text(
-                json.dumps(facts, indent=2)
-            ),
+            "example_earnings.csv": lambda p: earnings.to_csv(p, index=False),
+            "example_savings.csv": lambda p: savings.to_csv(p, index=False),
+            "example_facts.json": lambda p: p.write_text(json.dumps(facts, indent=2)),
         },
     )
     print(json.dumps({k: v for k, v in facts.items() if k != "table"}, indent=1))

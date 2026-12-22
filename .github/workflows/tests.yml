@@ -1,0 +1,32 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # The scripts compare the installed model with this clone, file by file.
+      POLICYENGINE_US_REPO: ${{ github.workspace }}/../policyengine-us
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --frozen --python 3.13
+      - name: Fetch the configured policyengine-us commit
+        run: |
+          rev=$(python3 -c 'import json; print(json.load(open("sources/run_config.json"))["policyengine_us"]["rev"])')
+          git init -q "$POLICYENGINE_US_REPO"
+          git -C "$POLICYENGINE_US_REPO" fetch -q --depth 1 --filter=blob:none https://github.com/PolicyEngine/policyengine-us "$rev"
+      # Tests of the national runs skip here: results/ isn't in the repository.
+      - run: .venv/bin/python -I -m pytest -ra tests
+      - name: The state table must regenerate unchanged
+        run: |
+          .venv/bin/python -I scripts/bbce_params.py
+          git diff --exit-code

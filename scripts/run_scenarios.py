@@ -92,8 +92,9 @@ def reported_snap_by_spm_unit(spm_unit_ids: np.ndarray) -> np.ndarray:
 
 
 def check() -> dict:
-    """Check the model, the dataset and its columns before a long run."""
-    stamp = run_config.stamp()
+    """Check the code, model, dataset and its columns before a long run."""
+    run_config.check_committed()
+    stamp = run_config.stamp(batches.RUN_SCRIPT)
     run_config.check_dataset()
     table, column = run_config.check_columns(run_config.dataset_columns())
     if batches.count() > 1:
@@ -177,6 +178,7 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
         **run_config.scenario(scenario, part),
         **batch_details,
         **stamp,
+        "inputs": {},
         "bundle": {
             k: v
             for k, v in bundle.items()

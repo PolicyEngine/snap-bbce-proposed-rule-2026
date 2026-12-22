@@ -1,8 +1,12 @@
-"""The model, dataset and scenarios behind every result.
+"""The model, dataset, scenarios and steps behind every result.
 
 The model and dataset come from sources/run_config.json. To rerun on others,
 change that file and pyproject.toml. The scripts stop before a simulation starts
 if the installed policyengine-us, the dataset file or its columns don't match it.
+
+``STEPS`` lists every record in results/: the script that writes it, the files it
+must describe and what the script reads. Scripts begin with ``start`` and open each
+other's files through ``load``, which checks a step and every step before it.
 """
 
 from __future__ import annotations
@@ -14,19 +18,17 @@ import json
 import os
 import subprocess
 import sys
-from collections.abc import Iterable
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from functools import cache
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import records  # noqa: E402
 
-if TYPE_CHECKING:
-    import pandas as pd
-
 ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts"
 SOURCES = ROOT / "sources"
 RESULTS = ROOT / "results"
 CONFIG = json.loads((SOURCES / "run_config.json").read_text())
@@ -35,6 +37,10 @@ DATASET = Path(CONFIG["dataset"]["path"]).expanduser()
 DATA_BUILD_ID = CONFIG["dataset"]["build_id"]
 DATA_SHA256 = CONFIG["dataset"]["sha256"]
 BBCE_PARAMS = SOURCES / CONFIG["bbce_params"]
+USDA_INPUTS = SOURCES / "usda_inputs.json"
+# net_test_gap.py corrects this release's net income tests. Later releases have
+# the corrected rules, so its step, columns and tests apply to this one only.
+NET_TEST_GAP = CONFIG["policyengine_us"]["release"] == "2.171.3"
 
 PACKAGES = (
     "policyengine",
@@ -53,6 +59,11 @@ REQUIRED_COLUMNS = {
     "household": ("household_id", "household_weight"),
     "spm_unit": ("spm_unit_id", "takes_up_snap_if_eligible"),
 }
+if NET_TEST_GAP:
+    REQUIRED_COLUMNS["person"] += (
+        "social_security_disability",
+        "meets_ssi_disability_criteria",
+    )
 
 # The rule reaches the full caseload in fiscal 2029 (RIA). We need the months
 # of fiscal 2029 (October 2028 to September 2029) and calendar 2029.
@@ -184,6 +195,7 @@ def check_columns(columns: dict[str, set[str]]) -> tuple[str, str]:
     return reported_snap_source(columns)
 
 
+@cache
 def source() -> dict:
     """The model, packages and dataset that every result must share."""
     return {
@@ -197,35 +209,40 @@ def git(*args: str) -> str:
     return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True)
 
 
-def stamp() -> dict:
-    """The source, code and time to record with a result."""
+def uncommitted() -> list[str]:
+    """Changes to the code or its inputs that aren't in a commit."""
     code = ("scripts", "sources", "pyproject.toml", "uv.lock")
+    return git("status", "--porcelain", "--", *code).splitlines()
+
+
+def check_committed() -> None:
+    if changes := uncommitted():
+        raise ValueError(f"commit these changes first: {', '.join(changes)}")
+
+
+def code(*scripts: str) -> dict[str, str]:
+    """The hashes of the scripts that decide a result's values.
+
+    This file is always one of them. Changing any of them means running the step
+    again, so a set of results can't mix two versions of a calculation.
+    """
     return {
-        **source(),
-        "analysis": {
-            "commit": git("rev-parse", "HEAD").strip(),
-            "uncommitted": git("status", "--porcelain", "--", *code).splitlines(),
-        },
-        "run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        name: records.sha256(SCRIPTS / name)
+        for name in sorted({*scripts, "run_config.py"})
     }
 
 
-def inputs(read: Iterable[dict], *sources: Path) -> dict[str, str]:
-    """The hash of every file a script used: those named by the records it read,
-    and files in sources/."""
-    files = {f"results/{n}": h for record in read for n, h in record["files"].items()}
-    return files | {f"sources/{p.name}": records.sha256(p) for p in sources}
-
-
-def bbce_params() -> pd.DataFrame:
-    """The state table that bbce_params.py wrote from the configured model."""
-    import pandas as pd
-
-    table = pd.read_csv(BBCE_PARAMS)
-    rev = CONFIG["policyengine_us"]["rev"][:11]
-    if not table["source"].str.contains(f" at {rev} ").all():
-        raise ValueError(f"{BBCE_PARAMS.name} isn't from policyengine-us {rev}")
-    return table
+def stamp(*scripts: str) -> dict:
+    """The source, code and time to record with a result."""
+    return {
+        **source(),
+        "code": code(*scripts),
+        "analysis": {
+            "commit": git("rev-parse", "HEAD").strip(),
+            "uncommitted": uncommitted(),
+        },
+        "run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
 
 
 def scenario(name: str, part: str) -> dict:
@@ -238,13 +255,92 @@ def scenario(name: str, part: str) -> dict:
     }
 
 
-def national_runs() -> dict[str, dict]:
-    """The four national runs' records, checked against the current source."""
-    shared = source()
+@dataclass(frozen=True)
+class Step:
+    """What a record in results/ must say."""
+
+    scripts: tuple[str, ...]
+    files: tuple[str, ...]
+    reads: tuple[str, ...] = ()
+    sources: tuple[Path, ...] = ()
+    details: dict = field(default_factory=dict)
+
+
+RUNS = {
+    f"run_{name}_{part}.json": Step(
+        scripts=("run_scenarios.py",),
+        files=(f"arrays_{name}_{part}.npz",),
+        details=scenario(name, part),
+    )
+    for name in REFORMS
+    for part in PARTS
+}
+HOUSEHOLDS = "record_households.json"
+SUMMARY = "record_summarize.json"
+CHARTS = "record_post_charts.json"
+GAP = "record_net_test_gap.json"
+STEPS = {
+    **RUNS,
+    HOUSEHOLDS: Step(
+        scripts=("households.py",),
+        files=("example_earnings.csv", "example_savings.csv", "example_facts.json"),
+    ),
+    SUMMARY: Step(
+        scripts=("summarize.py",),
+        files=("summary.json", "states.csv", "deciles.csv"),
+        reads=tuple(RUNS),
+        sources=(BBCE_PARAMS, USDA_INPUTS),
+    ),
+    CHARTS: Step(
+        scripts=("post_charts.py",),
+        files=("post_charts.json",),
+        reads=(HOUSEHOLDS, SUMMARY),
+    ),
+}
+if NET_TEST_GAP:
+    STEPS[GAP] = Step(
+        scripts=("net_test_gap.py", "summarize.py"),
+        files=("net_test_gap.json",),
+        reads=tuple(RUNS),
+        sources=(BBCE_PARAMS,),
+    )
+
+
+def inputs(name: str) -> dict[str, str]:
+    """The hash of every file a step reads, after checking the steps before it."""
+    step = STEPS[name]
     return {
-        f"{name}_{part}": records.read(
-            RESULTS / f"run_{name}_{part}.json", {**scenario(name, part), **shared}
-        )
-        for name in REFORMS
-        for part in PARTS
+        **{f"results/{f}": h for r in step.reads for f, h in load(r)["files"].items()},
+        **{f"sources/{path.name}": records.sha256(path) for path in step.sources},
     }
+
+
+def start(name: str) -> dict:
+    """What a step's record says about its inputs. Call it before reading them."""
+    return {**stamp(*STEPS[name].scripts), "inputs": inputs(name)}
+
+
+def load(name: str) -> dict:
+    """A step's record. Stops unless its files, and every step before it, came from
+    the configured model and dataset, the current code and the files now here."""
+    step = STEPS[name]
+    record = records.read(RESULTS / name, {**source(), **step.details}, step.files)
+    scripts = {*step.scripts, *(("batches.py",) if "batches" in record else ())}
+    if record.get("code") != code(*scripts):
+        raise ValueError(f"{name} came from another version of its scripts")
+    if record.get("inputs") != (now := inputs(name)):
+        saved = record.get("inputs") or {}
+        changed = [f for f in {*saved, *now} if saved.get(f) != now.get(f)]
+        raise ValueError(
+            f"{name} was made from other versions of {', '.join(sorted(changed))}"
+        )
+    return record
+
+
+def publish(name: str, details: dict, files: dict) -> None:
+    """Save a step's files, by name, with its record."""
+    if set(files) != set(STEPS[name].files):
+        raise ValueError(f"{name} must describe {STEPS[name].files}")
+    records.publish(
+        RESULTS / name, details, {RESULTS / file: save for file, save in files.items()}
+    )

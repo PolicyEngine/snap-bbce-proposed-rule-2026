@@ -2,9 +2,13 @@
 
 ``households_per_batch`` in ``run_config.json`` sets the size, and the dataset's own
 household count sets the number. ``split`` writes one dataset file per batch, each
-with whole households. ``run_scenarios.py`` then runs one batch
-per process, and ``join`` puts the outputs back together as if one process had
-run the whole file.
+with whole households. ``run_scenarios.py`` then runs one batch per process, and
+``join`` puts the outputs back together as if one process had run the whole file.
+
+A finished batch stays good until its model, dataset, rows or script changes.
+Running ``split`` again keeps files that are still right. If it has to write them
+again, batches with the same rows still count, because each is known by a digest
+of its rows (two HDF5 files with the same rows differ in their time stamps).
 
 Batches give the same values as one run only if nothing depends on people in
 another household. policyengine-us's own chunking tool knows where the model
@@ -16,6 +20,7 @@ with the installed model's own formula.
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 import math
 import sys
@@ -34,6 +39,7 @@ import run_config  # noqa: E402
 RESULTS = run_config.RESULTS
 BATCHES = run_config.ROOT / "batches"
 SPLIT = BATCHES / "split.json"
+RUN_SCRIPT = "run_scenarios.py"
 
 TABLES = ("person", *run_config.GROUPS)
 DECILE = "household_income_decile_2029"
@@ -77,12 +83,27 @@ def guard(sim) -> None:
     model_tool()._guard(sim)
 
 
-def split_expected() -> dict:
-    return {"dataset_sha256": run_config.DATA_SHA256, "batches": count()}
-
-
 def batch_file(batch: int) -> Path:
     return BATCHES / f"households_{batch}of{count()}.h5"
+
+
+def split_expected() -> dict:
+    return {
+        "dataset_sha256": run_config.DATA_SHA256,
+        "batches": count(),
+        "code": run_config.code("batches.py"),
+    }
+
+
+def read_split(check: list[str] | None = None) -> dict:
+    """The current split's record. ``check`` names the batch files to hash."""
+    names = [batch_file(i).name for i in range(1, count() + 1)]
+    return records.read(SPLIT, split_expected(), names, check)
+
+
+def batch_details(split: dict, batch: int) -> dict:
+    """What a batch's record says about its rows."""
+    return {"batch": f"{batch} of {count()}", "rows": split["rows"][str(batch)]}
 
 
 def dataset(batch: int | None) -> tuple[Path, dict]:
@@ -90,11 +111,7 @@ def dataset(batch: int | None) -> tuple[Path, dict]:
     if batch is None:
         return run_config.DATASET, {}
     file = batch_file(batch)
-    split = records.read(SPLIT, split_expected(), files=[file.name])
-    return file, {
-        "batch": f"{batch} of {count()}",
-        "batch_sha256": split["files"][file.name],
-    }
+    return file, batch_details(read_split([file.name]), batch)
 
 
 def outputs(scenario: str, part: str, batch: int | None = None) -> tuple[Path, Path]:
@@ -131,22 +148,51 @@ def cutter(source, batches: int) -> Callable[[int], dict[str, pd.DataFrame]]:
     return cut
 
 
+def digest(tables: dict[str, pd.DataFrame]) -> str:
+    """A hash of every value, column name and type in a batch."""
+    out = hashlib.sha256()
+    for name in TABLES:
+        table = tables[name]
+        out.update(
+            repr((name, len(table), table.dtypes.astype(str).to_dict())).encode()
+        )
+        rows = pd.util.hash_pandas_object(table, index=False)
+        out.update(rows.to_numpy().tobytes())
+    return out.hexdigest()
+
+
 def split() -> None:
-    """Write one dataset file per batch, then the record that names them."""
+    """Write one dataset file per batch, with a record of their rows and hashes."""
     from policyengine_us.data.dataset_schema import USSingleYearDataset
 
     run_config.check_dataset()
+    if SPLIT.exists():
+        try:
+            read_split()
+        except ValueError as problem:
+            # The files can't be used, so free their space before writing more.
+            print(f"splitting again: {problem}")
+            SPLIT.unlink()
+            for old in BATCHES.glob("households_*of*.h5"):
+                old.unlink()
+        else:
+            print(f"{count()} batches, already split")
+            return
     source = USSingleYearDataset(file_path=str(run_config.DATASET))
     cut = cutter(source, count())
 
+    rows: dict[str, str] = {}  # publish() records this after the saves fill it in
+
     def save(batch: int, path: Path) -> None:
-        USSingleYearDataset(**cut(batch), time_period=int(source.time_period)).save(
+        tables = cut(batch)
+        rows[str(batch)] = digest(tables)
+        USSingleYearDataset(**tables, time_period=int(source.time_period)).save(
             str(path)
         )
 
     records.publish(
         SPLIT,
-        split_expected(),
+        {**split_expected(), "rows": rows},
         {batch_file(i): partial(save, i) for i in range(1, count() + 1)},
     )
     print(f"{count()} batches, {len(source.household):,} households")
@@ -179,33 +225,55 @@ def join_arrays(parts: list[dict[str, np.ndarray]]) -> dict[str, np.ndarray]:
     return out
 
 
+def check_population(out: dict[str, np.ndarray]) -> None:
+    """Stop unless the outputs hold every person and group in the dataset once,
+    with each person in the same household and SPM unit."""
+    links = ["person_id", "person_household_id", "person_spm_unit_id"]
+    with pd.HDFStore(run_config.DATASET, mode="r") as store:
+        want = {
+            "household_id": store.select("household", columns=["household_id"]),
+            "spm_unit_id": store.select("spm_unit", columns=["spm_unit_id"]),
+            "person_id": store.select("person", columns=links),
+        }
+    for key, table in want.items():
+        have = np.column_stack([out[name] for name in table])
+        expected = table.to_numpy()
+        if not np.array_equal(
+            have[np.argsort(have[:, 0])], expected[np.argsort(expected[:, 0])]
+        ):
+            raise ValueError(f"the joined {key} values aren't the dataset's")
+
+
 def join(scenario: str, part: str) -> None:
     """Join the batches' outputs. Stops unless every batch ran this scenario on the
-    current model and dataset, from the current split."""
-    expected = {**run_config.scenario(scenario, part), **run_config.source()}
-    parts, inputs, analysis = [], {}, []
+    current model, dataset, rows and script. Doesn't need the batch dataset files."""
+    split = read_split(check=[])
+    expected = {
+        **run_config.scenario(scenario, part),
+        **run_config.source(),
+        "code": run_config.code(RUN_SCRIPT),
+    }
+    parts, files = [], {}
     for batch in range(1, count() + 1):
         arrays, record = outputs(scenario, part, batch)
-        run = records.read(record, {**expected, **dataset(batch)[1]})
-        inputs |= run["files"]
-        if run["analysis"] not in analysis:
-            analysis.append(run["analysis"])
+        run = records.read(
+            record, {**expected, **batch_details(split, batch)}, [arrays.name]
+        )
+        files |= run["files"]
         with np.load(arrays, allow_pickle=False) as saved:
             parts.append(dict(saved))
     out = join_arrays(parts)
-    if not np.array_equal(np.sort(out["household_id"]), np.sort(household_ids())):
-        raise ValueError("the joined runs don't have the dataset's households")
+    check_population(out)
     arrays, record = outputs(scenario, part)
+    details = {
+        **run_config.scenario(scenario, part),
+        **run_config.stamp(RUN_SCRIPT, "batches.py"),
+        "inputs": {},
+        "batches": count(),
+        "batch_files": files,
+    }
     records.publish(
-        record,
-        {
-            **expected,
-            **run_config.stamp(),
-            "batches": count(),
-            "batch_files": inputs,
-            "batch_analysis": analysis,
-        },
-        {arrays: lambda path: np.savez_compressed(path, **out)},
+        record, details, {arrays: lambda path: np.savez_compressed(path, **out)}
     )
 
 

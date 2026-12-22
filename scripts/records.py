@@ -1,9 +1,9 @@
 """Records that tie saved files to what produced them.
 
-A script saves its files with ``publish``, which writes a JSON record last. The
-record holds each file's hash, so it can't describe files from another run: an
-interrupted run leaves no record, and a replaced file no longer matches. Any
-script that uses those files opens them through ``read``, which checks both.
+A script saves its files with ``publish``, which also writes a JSON record of
+their hashes. Any script that uses those files opens them through ``read``, which
+says which files it expects and stops unless the record names exactly those and
+their hashes match. So a file from another run can't pass for this one.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 
 
@@ -23,37 +23,52 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def replace(path: Path, save: Callable[[Path], object]) -> None:
-    """Save to a temporary file beside ``path``, then move it into place."""
-    # Keep the suffix: numpy and PyTables both go by it.
-    part = path.with_name(f"part-{path.name}")
-    try:
-        save(part)
-        os.replace(part, path)
-    finally:
-        part.unlink(missing_ok=True)
+def temporary(path: Path) -> Path:
+    """Where a file waits until it's complete. Numpy and PyTables go by the suffix,
+    so keep it."""
+    return path.with_name(f"part-{path.name}")
 
 
 def publish(
     record: Path, details: dict, files: dict[Path, Callable[[Path], object]]
 ) -> None:
-    """Save files into the record's folder, then the record that describes them."""
+    """Save files into the record's folder, with the record that describes them.
+
+    Everything is saved under temporary names first, so a run that fails leaves
+    the files and record from the last finished run as they were. Then the files
+    move into place and the record follows. If that is cut short, the old record no
+    longer matches the files, and ``read`` stops.
+    """
     record.parent.mkdir(exist_ok=True)
-    record.unlink(missing_ok=True)
-    for path, save in files.items():
+    for path in files:
         if path.parent != record.parent:
             raise ValueError(f"{path.name} isn't in its record's folder")
-        replace(path, save)
-    saved = {**details, "files": {path.name: sha256(path) for path in files}}
-    text = json.dumps(saved, indent=2) + "\n"
-    replace(record, lambda part: part.write_text(text))
+    try:
+        for path, save in files.items():
+            save(temporary(path))
+        # After the saves: ``details`` may hold values that they fill in.
+        hashes = {path.name: sha256(temporary(path)) for path in files}
+        text = json.dumps({**details, "files": hashes}, indent=2) + "\n"
+        temporary(record).write_text(text)
+        for path in (*files, record):
+            os.replace(temporary(path), path)
+    finally:
+        for path in (*files, record):
+            temporary(path).unlink(missing_ok=True)
 
 
-def read(record: Path, expected: dict, files: list[str] | None = None) -> dict:
+def read(
+    record: Path,
+    expected: dict,
+    files: Iterable[str],
+    check: Iterable[str] | None = None,
+) -> dict:
     """A record, after checking it against ``expected`` and its files' hashes.
 
-    ``files`` names the files to check; the default is every file.
+    The record must name exactly ``files``. ``check`` limits which of them are
+    hashed, for a script that uses only some.
     """
+    files = set(files)
     if not record.exists():
         raise ValueError(f"{record.name} is missing: its run didn't finish")
     saved = json.loads(record.read_text())
@@ -63,10 +78,13 @@ def read(record: Path, expected: dict, files: list[str] | None = None) -> dict:
             raise ValueError(
                 f"{record.name} has {name} {saved.get(name)!r}, not {value!r}"
             )
-    if not saved.get("files"):
-        raise ValueError(f"{record.name} doesn't say which files it describes")
-    for name in saved["files"] if files is None else files:
+    named = set(saved.get("files", ()))
+    if named != files:
+        raise ValueError(
+            f"{record.name} describes {sorted(named)}, not {sorted(files)}"
+        )
+    for name in files if check is None else check:
         path = record.parent / name
-        if not path.exists() or sha256(path) != saved["files"].get(name):
+        if not path.exists() or sha256(path) != saved["files"][name]:
             raise ValueError(f"{name} isn't the file {record.name} describes")
     return saved

@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import net_test_gap  # noqa: E402
+import run_config  # noqa: E402
 import summarize  # noqa: E402
 
 RESULTS = ROOT / "results"
@@ -37,8 +38,20 @@ MONTHS = [f"2028-{m:02d}" for m in (10, 11, 12)] + [
 # Net income test gap -------------------------------------------------------
 
 
+gap_only = pytest.mark.skipif(
+    not run_config.NET_TEST_GAP, reason="this release has the corrected net tests"
+)
+
+
+def test_the_non_bbce_list_matches_the_state_table():
+    params = pd.read_csv(run_config.BBCE_PARAMS).set_index("state")
+    listed = params.index[~params["has_bbce_2029_07_01"]]
+    assert set(listed) == NON_BBCE
+
+
+@gap_only
 def test_gap_comparison_states_have_no_net_test_or_asset_limit():
-    params = pd.read_csv(net_test_gap.PARAMS).set_index("state")
+    params = pd.read_csv(run_config.BBCE_PARAMS).set_index("state")
     states = net_test_gap.comparison_states(params.reset_index())
     estimated = {*net_test_gap.MAIN, *net_test_gap.SCENARIO, *net_test_gap.COUNTED}
     assert states and not set(states) & estimated
@@ -48,10 +61,11 @@ def test_gap_comparison_states_have_no_net_test_or_asset_limit():
     assert not tested.to_numpy().any()
 
 
+@gap_only
 def test_gap_covers_every_bbce_state_with_a_net_test():
     """The estimated states are exactly the BBCE states the model tests in July
-    2029, and the non-BBCE list matches the same table."""
-    params = pd.read_csv(net_test_gap.PARAMS).set_index("state")
+    2029."""
+    params = pd.read_csv(run_config.BBCE_PARAMS).set_index("state")
     bbce = params["has_bbce_2029_07_01"]
     tested = params[["net_income_test_non_hheod", "net_income_test_hheod"]]
     tested = tested.eq(True).any(axis=1)
@@ -60,7 +74,6 @@ def test_gap_covers_every_bbce_state_with_a_net_test():
         *net_test_gap.SCENARIO,
         *net_test_gap.COUNTED,
     }
-    assert set(params.index[~bbce]) == NON_BBCE
     assert set(net_test_gap.MAIN) == {"AR", "HI", "LA", "ND", "RI"}
     assert set(net_test_gap.SCENARIO) == set(net_test_gap.SCENARIO_BROAD) == {"AL"}
     assert set(net_test_gap.COUNTED) == {"NE", "OK"}

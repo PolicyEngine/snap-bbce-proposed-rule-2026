@@ -3,7 +3,8 @@
     .venv/bin/python -I scripts/bbce_params.py
 
 Reads gov.hhs.tanf.non_cash at 2029-07-01 and writes
-the table that sources/run_config.json names. A state has BBCE when its
+the table that sources/run_config.json names, with a record of the model, script and
+file hash beside it. ``read`` opens the table for the other scripts. A state has BBCE when its
 gross income limit is finite; non-BBCE states show "non-BBCE" for every
 limit. Missing net-test keys read as false. Stops if the installed model isn't
 the configured commit, or if a state rule that run_config.json requires (such
@@ -18,9 +19,11 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import records  # noqa: E402
 import run_config  # noqa: E402
 
 INSTANT = "2029-07-01"
+RECORD = run_config.SOURCES / "record_bbce_params.json"
 STATES = [
     "AL",
     "AK",
@@ -122,8 +125,10 @@ def check_limits(state: str, gross, gross_hheod, required: bool) -> None:
         raise ValueError(f"{state} has no BBCE gross limit but keeps an HHEOD limit")
 
 
-def check_required(rows: list[dict]) -> None:
-    """Stop if a state rule the results depend on is missing from the model."""
+def check_rows(rows: list[dict]) -> None:
+    """Stop unless each state has one row and the rules the results depend on."""
+    if [row["state"] for row in rows] != STATES:
+        raise ValueError("the state table doesn't have one row for each state")
     by_state = {row["state"]: row for row in rows}
     wrong = [
         f"{state} {name} is {by_state[state][name]!r}, not {value!r}"
@@ -133,6 +138,23 @@ def check_required(rows: list[dict]) -> None:
     ]
     if wrong:
         raise ValueError("; ".join(wrong))
+
+
+def expected() -> dict:
+    # No date or commit: an unchanged table must give an unchanged record.
+    return {
+        "model": run_config.source()["model"],
+        "code": run_config.code("bbce_params.py"),
+    }
+
+
+def read() -> pd.DataFrame:
+    """The state table, if this script wrote it from the configured model."""
+    out = run_config.BBCE_PARAMS
+    records.read(RECORD, expected(), [out.name])
+    table = pd.read_csv(out)
+    check_rows(table.to_dict("records"))
+    return table
 
 
 def main() -> None:
@@ -180,11 +202,16 @@ def main() -> None:
             )
             row["hheod_definition"] = hheod_definition(p, st)
         rows.append(row)
-    check_required(rows)
+    check_rows(rows)
     out = run_config.BBCE_PARAMS
     # The first snapshot was written with CRLF line endings; keep them so
     # regenerating an unchanged version is byte-identical.
-    pd.DataFrame(rows).to_csv(out, index=False, lineterminator="\r\n")
+    table = pd.DataFrame(rows)
+    records.publish(
+        RECORD,
+        expected(),
+        {out: lambda path: table.to_csv(path, index=False, lineterminator="\r\n")},
+    )
     print(out)
 
 

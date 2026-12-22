@@ -2,21 +2,29 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
+import shutil
 import sys
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
+import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import bbce_params  # noqa: E402
+import net_test_gap  # noqa: E402
+import post_charts  # noqa: E402
 import records  # noqa: E402
 import run_config  # noqa: E402
+import run_scenarios  # noqa: E402
 import stamp  # noqa: E402
 
+SOURCE = {"model": {"rev": "a"}, "packages": {}, "dataset": {"sha256": "1"}}
 COLUMNS = {table: set(names) for table, names in run_config.REQUIRED_COLUMNS.items()}
 
 
@@ -51,6 +59,17 @@ def test_dataset_without_a_needed_column_stops(table, column):
     columns = with_column("spm_unit", "receives_snap")
     columns[table].remove(column)
     with pytest.raises(ValueError, match=f"lacks {table}.{column}"):
+        run_config.check_columns(columns)
+
+
+@pytest.mark.skipif(not run_config.NET_TEST_GAP, reason="that step is off")
+@pytest.mark.parametrize(
+    "column", ["social_security_disability", "meets_ssi_disability_criteria"]
+)
+def test_the_net_test_gap_needs_its_disability_columns(column):
+    columns = with_column("spm_unit", "receives_snap")
+    columns["person"].remove(column)
+    with pytest.raises(ValueError, match=f"lacks person.{column}"):
         run_config.check_columns(columns)
 
 
@@ -103,12 +122,74 @@ def test_another_copy_of_the_model_stops(tmp_path, monkeypatch):
         run_config.check_model()
 
 
-def test_state_table_must_come_from_the_configured_model(tmp_path, monkeypatch):
-    assert len(run_config.bbce_params()) == len(bbce_params.STATES)
-    config = {"policyengine_us": {"rev": "0" * 40}}
-    monkeypatch.setattr(run_config, "CONFIG", config)
-    with pytest.raises(ValueError, match="isn't from policyengine-us 00000000000"):
-        run_config.bbce_params()
+def test_a_run_from_uncommitted_code_stops(monkeypatch):
+    monkeypatch.setattr(run_config, "git", lambda *_: " M scripts/run_scenarios.py\n")
+    with pytest.raises(ValueError, match="commit these changes first"):
+        run_scenarios.check()
+
+
+# The state table ----------------------------------------------------------
+
+
+@pytest.fixture
+def state_table(tmp_path, monkeypatch):
+    """A copy of the state table and a function that saves it with its record."""
+    table = pd.read_csv(run_config.BBCE_PARAMS)
+    out = tmp_path / run_config.BBCE_PARAMS.name
+    monkeypatch.setattr(run_config, "source", lambda: SOURCE)
+    monkeypatch.setattr(run_config, "BBCE_PARAMS", out)
+    monkeypatch.setattr(bbce_params, "RECORD", tmp_path / "record.json")
+
+    def save(table=table, **changes):
+        records.publish(
+            bbce_params.RECORD,
+            {**bbce_params.expected(), **changes},
+            {out: lambda path: table.to_csv(path, index=False)},
+        )
+        return table
+
+    return save
+
+
+def test_the_state_table_reads_back(state_table):
+    table = state_table()
+    pd.testing.assert_frame_equal(bbce_params.read(), table)
+
+
+def test_the_committed_state_table_matches_its_record():
+    assert len(bbce_params.read()) == len(bbce_params.STATES)
+
+
+@pytest.mark.parametrize("changes", [{"model": {"rev": "old"}}, {"code": {}}])
+def test_a_state_table_from_another_model_or_script_stops(state_table, changes):
+    state_table(**changes)
+    with pytest.raises(ValueError, match=f"has {next(iter(changes))}"):
+        bbce_params.read()
+
+
+def test_an_edited_state_table_stops(state_table):
+    state_table()
+    out = run_config.BBCE_PARAMS
+    out.write_text(out.read_text().replace("TX", "TX "))
+    with pytest.raises(ValueError, match="isn't the file"):
+        bbce_params.read()
+
+
+def test_a_repeated_state_in_place_of_another_stops(state_table):
+    """Ohio would silently count as a state without BBCE."""
+    table = pd.read_csv(ROOT / "sources" / run_config.CONFIG["bbce_params"])
+    table.loc[table.state == "OH"] = table.loc[table.state == "IN"].to_numpy()
+    state_table(table)
+    with pytest.raises(ValueError, match="one row for each state"):
+        bbce_params.read()
+
+
+def test_a_changed_state_rule_stops_on_reading(state_table):
+    table = pd.read_csv(ROOT / "sources" / run_config.CONFIG["bbce_params"])
+    table.loc[table.state == "OH", "gross_limit_share_fpg"] = "1.3"
+    state_table(table)
+    with pytest.raises(ValueError, match="OH gross_limit_share_fpg is '1.3'"):
+        bbce_params.read()
 
 
 @pytest.mark.parametrize(
@@ -133,15 +214,17 @@ def rows(**changes):
     }
     for state, value in changes.items():
         values[state] = dict.fromkeys(values[state], value)
-    return [{"state": s, **v} for s, v in values.items()]
+    return [{"state": s, **values.get(s, {})} for s in bbce_params.STATES]
 
 
 def test_required_state_rules():
-    bbce_params.check_required(rows())
+    bbce_params.check_rows(rows())
     with pytest.raises(ValueError, match="LA asset_limit_usd is 'none'"):
-        bbce_params.check_required(rows(LA="none"))
+        bbce_params.check_rows(rows(LA="none"))
     with pytest.raises(ValueError, match="OH gross_limit_share_fpg is '1.3'"):
-        bbce_params.check_required(rows(OH="1.3"))
+        bbce_params.check_rows(rows(OH="1.3"))
+    with pytest.raises(ValueError, match="one row for each state"):
+        bbce_params.check_rows(rows()[1:])
 
 
 INF = float("inf")
@@ -170,88 +253,187 @@ def test_unclear_state_limits_stop(gross, hheod, required, message):
 
 # The finished set of results ----------------------------------------------
 
-SOURCE = {"model": {"rev": "a"}, "packages": {}, "dataset": {"sha256": "1"}}
-CLEAN = {"commit": "c", "uncommitted": []}
 
-
-def save(folder, name, details=None, **changes):
-    record = f"run_{name}.json" if details else f"record_{name}.json"
-    details = {**SOURCE, "analysis": CLEAN, **(details or {}), **changes}
-    file = folder / f"{name}.csv"
-    records.publish(folder / record, details, {file: lambda p: p.write_text(name)})
-    return {f"results/{file.name}": records.sha256(file)}
+def save(name, text="", **changes):
+    """Save a step's files the way its script does, with changes to its record."""
+    step = run_config.STEPS[name]
+    details = {**step.details, **run_config.start(name), **changes}
+    files = {f: lambda path, f=f: path.write_text(f + text) for f in step.files}
+    run_config.publish(name, details, files)
 
 
 @pytest.fixture
 def results(tmp_path, monkeypatch):
     """A complete made-up results folder."""
-    folder = tmp_path / "results"
-    monkeypatch.setattr(run_config, "RESULTS", folder)
-    monkeypatch.setattr(stamp, "RESULTS", folder)
-    monkeypatch.setattr(stamp, "ROOT", tmp_path)
+    monkeypatch.setattr(run_config, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(run_config, "source", lambda: SOURCE)
     monkeypatch.setattr(run_config, "git", lambda *_: "")
-    runs = {}
-    for scenario in run_config.REFORMS:
-        for part in run_config.PARTS:
-            details = run_config.scenario(scenario, part)
-            runs |= save(folder, f"{scenario}_{part}", details)
-    save(folder, "households")
-    tables = save(folder, "summarize", inputs=runs)
-    save(folder, "post_charts", inputs=tables)
-    save(folder, "net_test_gap", inputs=runs)
-    return folder
+    monkeypatch.setattr(bbce_params, "read", lambda: None)
+    for name in run_config.STEPS:
+        save(name)
+    return tmp_path / "results"
 
 
 def test_a_complete_set_is_listed(results):
     stamp.main()
     out = json.loads((results / stamp.PROVENANCE).read_text())
-    assert len(out["records"]) == 8
+    assert set(out["records"]) == set(run_config.STEPS)
     assert out["model"] == SOURCE["model"]
-    stamp.collect()  # PROVENANCE.json itself is expected on the next run.
+    stamp.main()  # PROVENANCE.json itself is expected on the next run.
 
 
-@pytest.mark.parametrize("name", ["run_reform_fy2028", "record_households"])
+def test_a_killed_stamp_can_run_again(results):
+    (results / f"part-{stamp.PROVENANCE}").write_text("{")
+    stamp.main()
+    assert not list(results.glob("part-*"))
+
+
+@pytest.mark.parametrize("name", run_config.STEPS)
 def test_a_missing_record_stops(results, name):
-    (results / f"{name}.json").unlink()
-    with pytest.raises(ValueError, match=f"{name}.json is missing"):
+    (results / name).unlink()
+    with pytest.raises(ValueError, match=f"{name} is missing"):
         stamp.collect()
 
 
-def test_examples_from_an_older_model_stop(results):
-    save(results, "households", model={"rev": "old"})
+@pytest.mark.parametrize(
+    "file", [f for step in run_config.STEPS.values() for f in step.files]
+)
+def test_every_file_must_be_the_recorded_one(results, file):
+    (results / file).write_text("edited")
+    with pytest.raises(ValueError, match=f"{file} isn't the file"):
+        stamp.collect()
+    (results / file).unlink()
+    with pytest.raises(ValueError, match=f"{file} isn't the file"):
+        stamp.collect()
+
+
+def test_one_steps_record_cant_stand_in_for_another(results):
+    """The charts are gone, and their record is a copy of a valid one."""
+    (results / "post_charts.json").unlink()
+    copy = (results / run_config.HOUSEHOLDS).read_text()
+    (results / run_config.CHARTS).write_text(copy)
+    with pytest.raises(ValueError, match="record_post_charts.json describes"):
+        stamp.collect()
+
+
+def test_a_step_must_save_all_its_files(results):
+    with pytest.raises(ValueError, match="must describe"):
+        run_config.publish(run_config.SUMMARY, {}, {"summary.json": print})
+
+
+@pytest.mark.parametrize("name", [run_config.SUMMARY, run_config.CHARTS])
+def test_a_record_without_its_inputs_stops(results, name):
+    record = json.loads((results / name).read_text())
+    del record["inputs"]
+    (results / name).write_text(json.dumps(record))
+    with pytest.raises(ValueError, match=f"{name} was made from other versions"):
+        run_config.load(name)
+
+
+def test_a_result_made_from_replaced_files_stops(results):
+    """The rerun is valid by itself, but the tables were made before it."""
+    save("run_reform_cy2029.json", "rerun")
+    message = "record_summarize.json was made .*results/arrays_reform_cy2029.npz"
+    with pytest.raises(ValueError, match=message):
+        stamp.collect()
+    save(run_config.HOUSEHOLDS, "rerun")
+    save(run_config.SUMMARY)
+    with pytest.raises(ValueError, match="record_post_charts.json was made from"):
+        run_config.load(run_config.CHARTS)
+
+
+def test_charts_arent_drawn_from_an_outdated_summary(results):
+    before = (results / "post_charts.json").read_bytes()
+    save("run_reform_cy2029.json", "rerun")
+    with pytest.raises(ValueError, match="record_summarize.json was made from"):
+        post_charts.main()
+    assert (results / "post_charts.json").read_bytes() == before
+
+
+def test_changed_sources_stop(results, tmp_path, monkeypatch):
+    other = tmp_path / "usda_inputs.json"
+    other.write_text("{}")
+    step = run_config.STEPS[run_config.SUMMARY]
+    monkeypatch.setitem(
+        run_config.STEPS,
+        run_config.SUMMARY,
+        replace(step, sources=(run_config.BBCE_PARAMS, other)),
+    )
+    with pytest.raises(ValueError, match="other versions of sources/usda_inputs.json"):
+        run_config.load(run_config.SUMMARY)
+
+
+def test_results_from_an_older_model_stop(results):
+    save(run_config.HOUSEHOLDS, model={"rev": "old"})
     with pytest.raises(ValueError, match="record_households.json has model"):
         stamp.collect()
 
 
-def test_a_summary_of_replaced_runs_stops(results):
-    """The rerun is valid by itself, but the summary was made before it."""
-    details = run_config.scenario("reform", "cy2029")
-    file = results / "reform_cy2029.csv"
-    records.publish(
-        results / "run_reform_cy2029.json",
-        {**SOURCE, "analysis": CLEAN, **details},
-        {file: lambda path: path.write_text("rerun")},
-    )
-    with pytest.raises(ValueError, match="reform_cy2029.csv changed after .*summarize"):
-        stamp.collect()
-
-
 def test_a_mislabeled_run_stops(results):
-    save(results, "reform_cy2029", run_config.scenario("reform", "fy2028"))
+    save("run_reform_cy2029.json", **run_config.scenario("reform", "fy2028"))
     with pytest.raises(ValueError, match="run_reform_cy2029.json has part"):
         stamp.collect()
 
 
-@pytest.mark.parametrize("field", ["analysis", "batch_analysis"])
-def test_results_from_uncommitted_code_stop(results, field):
-    dirty = {"commit": "c", "uncommitted": [" M scripts/summarize.py"]}
-    save(results, "households", **{field: dirty if field == "analysis" else [dirty]})
-    with pytest.raises(ValueError, match="uncommitted changes"):
-        stamp.collect()
+@pytest.mark.parametrize("name", run_config.STEPS)
+def test_results_from_an_older_script_stop(results, name):
+    code = run_config.code(*run_config.STEPS[name].scripts)
+    for script in code:
+        save(name, code={**code, script: "older"})
+        with pytest.raises(ValueError, match=f"{name} came from another version"):
+            run_config.load(name)
+    save(name, code={})
+    with pytest.raises(ValueError, match=f"{name} came from another version"):
+        run_config.load(name)
 
 
-def test_a_file_no_script_recorded_stops(results):
+def test_a_joined_run_also_depends_on_the_join(results):
+    name = "run_reform_cy2029.json"
+    save(name, batches=2)
+    with pytest.raises(ValueError, match="another version of its scripts"):
+        run_config.load(name)
+    save(name, batches=2, code=run_config.code("run_scenarios.py", "batches.py"))
+    run_config.load(name)
+
+
+def test_uncommitted_code_cant_be_stamped(results, monkeypatch):
+    monkeypatch.setattr(run_config, "git", lambda *_: " M scripts/summarize.py\n")
+    with pytest.raises(ValueError, match="commit these changes first"):
+        stamp.main()
+
+
+def test_a_file_no_step_writes_stops(results):
     (results / "old_table.csv").write_text("")
-    with pytest.raises(ValueError, match="no record names old_table.csv"):
+    with pytest.raises(ValueError, match="no step writes old_table.csv"):
         stamp.collect()
+
+
+@pytest.mark.parametrize(
+    ("release", "applies"), [("2.171.3", True), ("2.238.11", False)]
+)
+def test_the_net_test_gap_applies_to_one_release(tmp_path, release, applies):
+    """On a later release, the whole sequence must finish without that step."""
+    config = json.loads((ROOT / "sources" / "run_config.json").read_text())
+    config["policyengine_us"]["release"] = release
+    (tmp_path / "sources").mkdir()
+    (tmp_path / "sources" / "run_config.json").write_text(json.dumps(config))
+    shutil.copytree(ROOT / "scripts", tmp_path / "scripts")
+    path = tmp_path / "scripts" / "run_config.py"
+    spec = importlib.util.spec_from_file_location("other_run_config", path)
+    other = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = other
+    try:
+        spec.loader.exec_module(other)
+    finally:
+        del sys.modules[spec.name]
+    assert (other.GAP in other.STEPS) is applies
+    columns = other.REQUIRED_COLUMNS["person"]
+    assert ("social_security_disability" in columns) is applies
+    assert ("meets_ssi_disability_criteria" in columns) is applies
+
+
+def test_the_net_test_gap_script_does_nothing_on_a_later_release(results, monkeypatch):
+    before = (results / "net_test_gap.json").read_bytes()
+    monkeypatch.setattr(run_config, "NET_TEST_GAP", False)
+    net_test_gap.main()
+    assert (results / "net_test_gap.json").read_bytes() == before

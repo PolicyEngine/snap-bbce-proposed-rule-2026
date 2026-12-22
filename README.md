@@ -57,11 +57,15 @@ done; done
 )
 ```
 
-The parentheses and `set -e` stop the whole sequence at the first failure. If `bbce_params.py` changes the table in `sources/`, commit it before the next step: `stamp.py` refuses results made from uncommitted code or inputs.
+The parentheses and `set -e` stop the whole sequence at the first failure. If `bbce_params.py` changes the table or its record in `sources/`, commit them before the next step: the national runs and `stamp.py` refuse uncommitted code or inputs.
 
 `sources/run_config.json` names the model commit and the dataset. The scripts stop before a simulation starts if the installed policyengine-us, the dataset file or its columns don't match. The model check compares every installed policyengine-us file except tests with that commit in a local clone, whose path `POLICYENGINE_US_REPO` can set.
 
-Each script writes a record last (`results/run_*.json` or `results/record_*.json`) with the model, dataset, code commit and the hashes of the files it read and wrote. A script that uses another's files checks them against that record first, so an interrupted run or a file from an older run stops it.
+Each script writes a record with its results (`results/run_*.json` or `results/record_*.json`): the model, the dataset, and the hashes of the scripts that made them and of the files it read and wrote. `STEPS` in `scripts/run_config.py` lists every record and what it must describe. Before a script uses another's files, it checks that step and every step before it, so an interrupted run, an older file or a changed script stops the sequence. A run that fails leaves the last finished results in place.
+
+A result must come from the current version of its own script and of `run_config.py`. If you change `run_config.py`, `run_scenarios.py` or `bbce_params.py`, run the steps that use it again. Changing `summarize.py` doesn't affect the national runs.
+
+`net_test_gap.py` corrects policyengine-us 2.171.3 only. With a later release it does nothing, and the other steps don't expect its results.
 
 Each national run needs up to about 20 GB of memory. One process per simulated year keeps each run under that.
 
@@ -78,6 +82,8 @@ for s in baseline reform; do for p in fy2028 cy2029; do
 done; done
 ```
 
+After an interruption, run only the batches that have no record in `batches/`. `split` keeps files that are still right. If it has to write them again, finished batches still count as long as their rows haven't changed.
+
 Each batch holds whole households. That gives the same results as one run only if nothing depends on people in another household, so the scripts use policyengine-us's own checks for that: `split` stops if a link in the dataset crosses households, and a batch stops if a formula needs the whole population. Income deciles do need it, so the join computes them over all households with the model's own formula.
 
 ## Outputs
@@ -86,7 +92,7 @@ Each batch holds whole households. That gives the same results as one run only i
 - `results/summary.json`: national budget, participation, poverty, fiscal-year comparison with USDA, and the reweighted estimates.
 - `results/states.csv` and `results/deciles.csv`.
 - `results/post_charts.json`: the data behind the post's charts.
-- `results/net_test_gap.json`: the size of the gap described below.
+- `results/net_test_gap.json`: the size of the net income test gap described above.
 - `results/PROVENANCE.json`: every record above, written by `stamp.py` once it finds one complete set.
 
 `tests/test_invariants.py` checks that the rule never raises SNAP, changes nothing in states without BBCE, changes SNAP only where categorical eligibility is lost, and that the state and decile tables add up to the national totals.

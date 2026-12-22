@@ -29,9 +29,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import records  # noqa: E402
+import bbce_params  # noqa: E402
 import run_config  # noqa: E402
-from run_config import RESULTS, SOURCES  # noqa: E402
+from run_config import RESULTS  # noqa: E402
 
 FY_MONTHS = [f"2028-{m:02d}" for m in (10, 11, 12)] + [
     f"2029-{m:02d}" for m in range(1, 10)
@@ -223,16 +223,11 @@ def to_jsonable(o):
 
 
 def main() -> None:
-    usda_inputs = SOURCES / "usda_inputs.json"
-    stamp = {
-        **run_config.stamp(),
-        "inputs": run_config.inputs(
-            run_config.national_runs().values(), run_config.BBCE_PARAMS, usda_inputs
-        ),
-    }
+    stamp = run_config.start(run_config.SUMMARY)
+    params = bbce_params.read()
     runs = Runs.load()
     b, r = runs.b, runs.r
-    usda = json.loads(usda_inputs.read_text())
+    usda = json.loads(run_config.USDA_INPUTS.read_text())
     state = runs.spm_state()
     # USDA's data predate Alaska's and Arkansas's BBCE policies, so its
     # Appendix C shows no losses there. The comparison leaves both out.
@@ -378,7 +373,6 @@ def main() -> None:
             }
         )
     states = pd.DataFrame(state_rows)
-    params = run_config.bbce_params()
     bbce = set(params.loc[params["has_bbce_2029_07_01"].astype(bool), "state"])
     states["bbce_2029"] = states["state"].isin(bbce)
     groups_by_bbce = {}
@@ -600,15 +594,15 @@ def main() -> None:
             "pearson": float(merged["share_units_losing"].corr(merged["usda"])),
         }
 
-    records.publish(
-        RESULTS / "record_summarize.json",
+    run_config.publish(
+        run_config.SUMMARY,
         stamp,
         {
-            RESULTS / "summary.json": lambda p: p.write_text(
+            "summary.json": lambda p: p.write_text(
                 json.dumps(to_jsonable(s), indent=2)
             ),
-            RESULTS / "states.csv": lambda p: states.to_csv(p, index=False),
-            RESULTS / "deciles.csv": lambda p: deciles.to_csv(p, index=False),
+            "states.csv": lambda p: states.to_csv(p, index=False),
+            "deciles.csv": lambda p: deciles.to_csv(p, index=False),
         },
     )
     print(
