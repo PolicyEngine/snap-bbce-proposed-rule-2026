@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import json
 import shutil
@@ -312,7 +313,7 @@ def test_one_steps_record_cant_stand_in_for_another(results):
     (results / "post_charts.json").unlink()
     copy = (results / run_config.HOUSEHOLDS).read_text()
     (results / run_config.CHARTS).write_text(copy)
-    with pytest.raises(ValueError, match="record_post_charts.json describes"):
+    with pytest.raises(ValueError, match=r"record_post_charts.json describes \["):
         stamp.collect()
 
 
@@ -394,6 +395,34 @@ def test_a_joined_run_also_depends_on_the_join(results):
         run_config.load(name)
     save(name, batches=2, code=run_config.code("run_scenarios.py", "batches.py"))
     run_config.load(name)
+
+
+# Imports that a step's code hashes leave out, because they only save, check or
+# split data: a change to them can't change a value the step computes.
+CHECKS_ONLY = {"records.py", "batches.py", "bbce_params.py"}
+
+
+@pytest.mark.parametrize("name", run_config.STEPS)
+def test_a_steps_code_covers_the_scripts_it_imports(name):
+    code = run_config.code(*run_config.STEPS[name].scripts)
+    assert "run_config.py" in code
+    for script in run_config.STEPS[name].scripts:
+        tree = ast.parse((ROOT / "scripts" / script).read_text())
+        imports = {
+            a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names
+        }
+        imports |= {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+        local = {f"{m}.py" for m in imports if (ROOT / "scripts" / f"{m}.py").exists()}
+        assert local - CHECKS_ONLY <= set(code)
+
+
+def test_a_bad_state_table_cant_be_stamped(results, monkeypatch):
+    def bad():
+        raise ValueError("the state table is wrong")
+
+    monkeypatch.setattr(bbce_params, "read", bad)
+    with pytest.raises(ValueError, match="state table is wrong"):
+        stamp.main()
 
 
 def test_uncommitted_code_cant_be_stamped(results, monkeypatch):

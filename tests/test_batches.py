@@ -347,6 +347,19 @@ def test_a_record_of_a_copy_is_refused(small_split):
         batches.join("reform", "fy2028")
 
 
+def test_joining_checks_the_people(small_split):
+    """Every record is right, but one batch moved a person to another household."""
+    run_batch(1)
+    arrays, record = run_batch(2)
+    with np.load(arrays) as old:
+        out = dict(old)
+    out["person_household_id"] = np.roll(out["person_household_id"], 1)
+    saved = json.loads(record.read_text())
+    records.publish(record, saved, {arrays: lambda path: np.savez(path, **out)})
+    with pytest.raises(ValueError, match="person_id values aren't the dataset's"):
+        batches.join("reform", "fy2028")
+
+
 @pytest.mark.parametrize(
     "column", ["household_id", "spm_unit_id", "person_id", *LINKS[1:]]
 )
