@@ -130,6 +130,24 @@ def test_a_run_from_uncommitted_code_stops(monkeypatch):
         run_scenarios.check()
 
 
+def test_unfinished_state_table_files_dont_need_a_commit(tmp_path, monkeypatch):
+    """An interrupted bbce_params.py mustn't block the restart."""
+    monkeypatch.setattr(run_config, "ROOT", tmp_path)
+    run_config.git("init", "-q")
+    for folder in ("scripts", "sources"):
+        (tmp_path / folder).mkdir()
+    for path in (bbce_params.RECORD, run_config.BBCE_PARAMS):
+        records.temporary(tmp_path / "sources" / path.name).write_text("")
+    run_config.check_committed()
+    (tmp_path / "sources" / bbce_params.RECORD.name).write_text("")
+    with pytest.raises(ValueError, match="sources/"):
+        run_config.check_committed()
+    (tmp_path / "sources" / bbce_params.RECORD.name).unlink()
+    (tmp_path / "scripts" / "part-x.py").write_text("")
+    with pytest.raises(ValueError, match="scripts/"):
+        run_config.check_committed()
+
+
 # The state table ----------------------------------------------------------
 
 
@@ -444,6 +462,14 @@ def test_only_a_good_whole_run_counts_as_finished(results):
     assert not batches.finished("reform", "cy2029", None)
     save("run_reform_cy2029.json")
     (results / "arrays_reform_cy2029.npz").unlink()
+    assert not batches.finished("reform", "cy2029", None)
+
+
+def test_a_joined_run_doesnt_count_as_a_whole_run(results):
+    """It has the same values in another order, so the four runs wouldn't line up."""
+    name = "run_reform_cy2029.json"
+    save(name, batches=2, code=run_config.code("run_scenarios.py", "batches.py"))
+    run_config.load(name)
     assert not batches.finished("reform", "cy2029", None)
 
 

@@ -212,7 +212,10 @@ def git(*args: str) -> str:
 def uncommitted() -> list[str]:
     """Changes to the code or its inputs that aren't in a commit."""
     code = ("scripts", "sources", "pyproject.toml", "uv.lock")
-    return git("status", "--porcelain", "--", *code).splitlines()
+    # An interrupted bbce_params.py can leave its unfinished files, which nothing
+    # reads and its next run replaces.
+    unfinished = ":(exclude)sources/part-*"
+    return git("status", "--porcelain", "--", *code, unfinished).splitlines()
 
 
 def check_committed() -> None:

@@ -84,7 +84,7 @@ for s in baseline reform; do for p in fy2028 cy2029; do
 done; done
 ```
 
-After an interruption, run the same commands again. A run that already has a good result stops within a minute or so, because it checks that result the way the next step would. To force a run again, delete its record first. `split` keeps files that are still right. If it has to write them again, finished batches still count as long as their rows haven't changed.
+After an interruption, run the same commands again. A run that already has a good result stops within a minute or so, because it checks that result the way the next step would. To force a run again, delete its record first. `split` keeps files that are still right. If it has to write them again, finished batches still count as long as their rows haven't changed. If you change `guard` in `batches.py`, the check that stops a batch when a formula needs the whole population, delete `batches/run_*.json` so that every batch runs again.
 
 Each batch holds whole households. That gives the same results as one run only if nothing depends on people in another household, so the scripts use policyengine-us's own checks for that: `split` stops if a link in the dataset crosses households, and a batch stops if a formula needs the whole population. Income deciles do need it, so the join computes them over all households with the model's own formula.
 

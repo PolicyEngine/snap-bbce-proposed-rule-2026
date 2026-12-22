@@ -82,7 +82,11 @@ def model_tool():
 
 
 def guard(sim) -> None:
-    """Make a batch's simulation stop if a formula needs the whole population."""
+    """Make a batch's simulation stop if a formula needs the whole population.
+
+    Batch records don't hash this file, so that a fix to ``join`` keeps finished
+    batches. After a change to this check, delete ``batches/run_*.json``.
+    """
     model_tool()._guard(sim)
 
 
@@ -173,15 +177,16 @@ def split() -> None:
         try:
             read_split()
         except ValueError as problem:
-            # The files can't be used, so free their space before writing more.
             # The old record stays until the new one replaces it: ``join`` needs
             # its rows, not the files.
             print(f"splitting again: {problem}")
-            for old in BATCHES.glob("households_*of*.h5"):
-                old.unlink()
         else:
             print(f"{count()} batches, already split")
             return
+    # Any files here can't be used, finished or not, so free their space before
+    # writing more. An interrupted first split leaves files without a record.
+    for old in BATCHES.glob("*households_*of*.h5"):
+        old.unlink()
     source = USSingleYearDataset(file_path=str(run_config.DATASET))
     cut = cutter(source, count())
 
@@ -264,12 +269,15 @@ def read_batch(scenario: str, part: str, batch: int, code: dict) -> dict:
 
 
 def finished(scenario: str, part: str, batch: int | None) -> bool:
-    """Whether a run already has a result that the next step would accept."""
+    """Whether a run already has a result that the next step would accept.
+
+    A joined result doesn't count as a whole run. It has the same values in another
+    order, and ``summarize.py`` needs all four runs in one order.
+    """
     try:
         if batch is None:
-            run_config.load(f"run_{scenario}_{part}.json")
-        else:
-            read_batch(scenario, part, batch, run_config.code(RUN_SCRIPT))
+            return "batches" not in run_config.load(f"run_{scenario}_{part}.json")
+        read_batch(scenario, part, batch, run_config.code(RUN_SCRIPT))
     except ValueError:
         return False
     return True

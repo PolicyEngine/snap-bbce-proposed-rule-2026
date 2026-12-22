@@ -220,6 +220,28 @@ def test_an_unfinished_split_is_refused(small_split, monkeypatch):
         batches.dataset(1)
 
 
+@pytest.mark.parametrize("left", ["households_1of2.h5", "part-households_1of2.h5"])
+def test_files_without_a_record_are_cleared_before_splitting(
+    small_split, monkeypatch, left
+):
+    """Keeping an interrupted first split's files would take twice the space."""
+    (batches.BATCHES / "households_1of2.h5").rename(batches.BATCHES / left)
+    batches.SPLIT.unlink()
+    arrays, record = batches.outputs("reform", "fy2028", 1)
+    arrays.write_text("arrays")
+    record.write_text("record")
+    real = batches.cutter
+
+    def cutter(*args):
+        assert not list(batches.BATCHES.glob("*.h5"))
+        return real(*args)
+
+    monkeypatch.setattr(batches, "cutter", cutter)
+    batches.split()
+    batches.read_split()
+    assert (arrays.read_text(), record.read_text()) == ("arrays", "record")
+
+
 def test_a_failed_split_leaves_finished_batches_joinable(small_split, monkeypatch):
     """Joining needs the rows in the split's record, not its files."""
     for batch in (1, 2):
