@@ -303,6 +303,27 @@ def test_reweighting_rejects_bad_inputs():
         summarize.reweight_multipliers([0.2, 0.3, 0.6], [0.2, 0.3, 0.5])
 
 
+# Asset share ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize("countable", [True, False])
+def test_the_asset_share_uses_each_months_limit_and_measure(countable):
+    """Newer releases save countable resources; older ones only annual assets."""
+    unit = dict(state="PA", w=1, cat=True, net=True, gross=True, asset=True)
+    unit |= dict(sr=0, cat_reform=False)
+    runs = synthetic_runs(
+        [unit | {"sb": 1}, unit | {"sb": 1, "w": 2}, unit | {"sb": 0}]
+    )
+    runs.b["snap_assets_2029"] = np.array([3_000.0, 3_200.0, 9_000.0])
+    if countable:
+        for month in ("2029_01", "2029_02"):
+            runs.b[f"snap_countable_resources_{month}"] = np.array([0.0, 5e3, 9e3])
+    limits = {"2029-01": 3_000.0, "2029-02": 3_250.0}
+    # Weights are 1 and 2; the third unit doesn't participate.
+    expected = 4 / 6 if countable else 2 / 6
+    assert summarize.share_above(runs, limits) == pytest.approx(expected)
+
+
 # Runs ----------------------------------------------------------------------
 
 have_runs = all(

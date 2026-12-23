@@ -22,6 +22,9 @@ eligibility) from SNAP's list of categorical eligibility programs,
 baseline formula for ``meets_snap_categorical_eligibility`` reads that list
 directly, so this parametric change is the whole reform.
 
+Both scenarios leave out the survey's own SNAP receipt answer (``receives_snap``).
+Other programs read it, and the reform can't change it.
+
 If ``batches.py count`` prints more than 1, run ``batches.py split``, then each of
 the four with every batch number (``baseline fy2028 1``), then ``batches.py join``.
 
@@ -52,6 +55,8 @@ TEST_VARIABLES = [
     "meets_snap_net_income_test",
     "meets_snap_asset_test",
 ]
+# What the asset test counts. Older releases test the annual snap_assets instead.
+COUNTABLE_RESOURCES = "snap_countable_resources"
 
 
 def log(message: str) -> None:
@@ -77,6 +82,31 @@ def annual(sim, variable: str, year: int) -> np.ndarray:
         if hasattr(sim, "calculate_add")
         else np.asarray(sim.calc(variable, period=year).values)
     )
+
+
+def simulations(sim) -> list:
+    """A simulation and any others it holds, such as its copy of current law."""
+    return [sim, *(s for b in sim.branches.values() for s in simulations(b))]
+
+
+def drop_inputs(sim) -> None:
+    """Remove the inputs the runs leave out (see ``run_config.REPORTED_RECEIPT``).
+
+    Call it before anything is calculated: a reform run copies its inputs to its
+    copy of current law when a formula, or ``batches.guard``, first needs one.
+    """
+    for simulation in simulations(sim):
+        for name in run_config.DROPPED_INPUTS:
+            simulation.delete_arrays(name)
+
+
+def check_dropped(sim, months: list[str]) -> None:
+    """Stop if a dropped input is still set in any month, in either system."""
+    for simulation in simulations(sim):
+        for name in run_config.DROPPED_INPUTS:
+            for month in months:
+                if np.asarray(simulation.calculate(name, month)).any():
+                    raise ValueError(f"{name} is still set in {month}")
 
 
 def reported_snap_by_spm_unit(spm_unit_ids: np.ndarray) -> np.ndarray:
@@ -124,6 +154,7 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
     sim = pe.us.managed_microsimulation(
         dataset=str(dataset), allow_unmanaged=True, **kwargs
     )
+    drop_inputs(sim)
     if batch is not None:
         batches.guard(sim)
     bundle = dict(getattr(sim, "policyengine_bundle", {}) or {})
@@ -146,8 +177,12 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
         out["household_weight_2029"] = values(sim, "household_weight", YEAR)
         if scenario == "baseline":
             out["reported_snap"] = reported_snap_by_spm_unit(out["spm_unit_id"])
+            out["reported_tanf"] = values(sim, "receives_tanf", months[0])
 
     # Monthly SNAP and eligibility.
+    tests = list(TEST_VARIABLES)
+    if COUNTABLE_RESOURCES in sim.tax_benefit_system.variables:
+        tests.append(COUNTABLE_RESOURCES)
     for month in months:
         log(f"{scenario}: SNAP {month}")
         key = month.replace("-", "_")
@@ -156,7 +191,7 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
             sim, "meets_snap_categorical_eligibility", month
         )
         if scenario == "baseline":
-            for variable in TEST_VARIABLES:
+            for variable in tests:
                 out[f"{variable}_{key}"] = values(sim, variable, month)
 
     if part == "cy2029":
@@ -179,6 +214,7 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
             sim, "spm_unit_is_in_deep_spm_poverty", YEAR
         )
 
+    check_dropped(sim, months)
     arrays, record = batches.outputs(scenario, part, batch)
     details = {
         **run_config.scenario(scenario, part),

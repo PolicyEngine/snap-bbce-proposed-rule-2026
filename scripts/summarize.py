@@ -125,6 +125,20 @@ class Runs:
         }
 
 
+def share_above(runs: Runs, limits: dict[str, float]) -> float:
+    """The share of participating units, in the average month, whose assets are
+    above that month's limit. Uses what the model's asset test counts."""
+    above = units = 0.0
+    for month, limit in limits.items():
+        m = runs.month(month)
+        # Older releases test the annual snap_assets.
+        name = f"snap_countable_resources_{key(month)}"
+        assets = runs.b[name if name in runs.b else "snap_assets_2029"]
+        above += (m["w"] * m["part"] * (assets > limit)).sum()
+        units += (m["w"] * m["part"]).sum()
+    return above / units
+
+
 def take_up_flags(spm_unit_ids: np.ndarray) -> np.ndarray:
     """The dataset's takes_up_snap_if_eligible flag for each SPM unit.
 
@@ -257,6 +271,9 @@ def main() -> None:
             hw * (r["household_net_income_2029"] - b["household_net_income_2029"])
         ).sum(),
         "tanf_units_baseline": (w29 * (b["tanf_2029"] > 0)).sum(),
+        "tanf_units_modeled_or_reported": (
+            w29 * ((b["tanf_2029"] > 0) | b["reported_tanf"])
+        ).sum(),
     }
     cy = monthly_totals(runs, CY_MONTHS)
     s["participation_cy2029"] = {
@@ -397,13 +414,9 @@ def main() -> None:
     }
 
     # Assets of participating units, average month of 2029 ---------------------
-    assets = b["snap_assets_2029"]
-    above = sum(
-        (m["w"] * m["part"] * (assets > 3_000)).sum()
-        for m in map(runs.month, CY_MONTHS)
-    )
-    part_units = sum((m["w"] * m["part"]).sum() for m in map(runs.month, CY_MONTHS))
-    s["participants_with_assets_above_3000_share"] = above / part_units
+    limits = run_config.asset_limits(CY_MONTHS)
+    s["standard_asset_limit_by_month"] = limits
+    s["participants_above_standard_asset_limit_share"] = share_above(runs, limits)
 
     # Fiscal 2029 and comparison with USDA ----------------------------------
     fy = monthly_totals(runs, FY_MONTHS)

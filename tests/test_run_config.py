@@ -64,6 +64,28 @@ def test_dataset_without_a_needed_column_stops(table, column):
         run_config.check_columns(columns)
 
 
+def test_an_unknown_receipt_column_stops():
+    """The model may read it, so someone must decide what the runs do with it."""
+    columns = with_column("spm_unit", "receives_snap")
+    for name in run_config.REPORTED_RECEIPT:
+        columns["spm_unit"].add(name)
+    assert run_config.check_columns(columns) == ("spm_unit", "receives_snap")
+    columns["person"].add("receives_ssi")
+    with pytest.raises(ValueError, match="whether to keep receives_ssi"):
+        run_config.check_columns(columns)
+
+
+def test_asset_limits_come_from_the_model():
+    from policyengine_us import CountryTaxBenefitSystem
+
+    limits = run_config.asset_limits(["2029-01", "2029-12"])
+    assert list(limits) == ["2029-01", "2029-12"]
+    parameters = CountryTaxBenefitSystem().parameters
+    for month, limit in limits.items():
+        now = parameters(f"{month}-01").gov.usda.snap.asset_test.limit
+        assert limit == now.standard < now.elderly_disabled
+
+
 @pytest.mark.skipif(not run_config.NET_TEST_GAP, reason="that step is off")
 @pytest.mark.parametrize(
     "column", ["social_security_disability", "meets_ssi_disability_criteria"]

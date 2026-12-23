@@ -134,6 +134,12 @@ def cliffs() -> dict:
     return out
 
 
+def asset_limits() -> list[float]:
+    """The SNAP asset limits that apply to this family during the year."""
+    months = [f"{YEAR}-{m:02d}" for m in range(1, 13)]
+    return sorted(set(run_config.asset_limits(months).values()))
+
+
 def main() -> None:
     stamp = run_config.start(run_config.HOUSEHOLDS)
     earnings = sweep("employment_income", 0, 70_000, 141, {"savings": 0})
@@ -152,8 +158,9 @@ def main() -> None:
         .drop_duplicates("earnings")
         .sort_values("earnings")
     )
-    extra_s = pd.DataFrame([point(30_000, s) for s in (3_000.01,)])
-    extra_s = extra_s.rename(columns={})[
+    limits = asset_limits()
+    edges = [s for limit in limits for s in (limit, limit + 0.01)]
+    extra_s = pd.DataFrame([point(30_000, s) for s in edges])[
         ["savings"] + [c for c in savings.columns if c != "savings"]
     ]
     savings = (
@@ -162,7 +169,10 @@ def main() -> None:
     facts["table"] = [
         point(e) for e in (30_000, 37_000, 38_500, 40_000, 41_500, 45_000)
     ]
-    facts["savings_points"] = [point(30_000, s) for s in (0, 3_000, 3_000.01, 5_000)]
+    facts["asset_limits"] = limits
+    facts["savings_points"] = [
+        point(30_000, s) for s in sorted({0, *edges, max(5_000, *edges)})
+    ]
     run_config.publish(
         run_config.HOUSEHOLDS,
         stamp,

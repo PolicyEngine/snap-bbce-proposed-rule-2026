@@ -10,6 +10,8 @@ PolicyEngine-US lists the programs that confer SNAP categorical eligibility in `
 {"gov.usda.snap.categorical_eligibility": {"2026-01-01.2100-12-31": ["ssi", "tanf"]}}
 ```
 
+Some dataset files record whether each unit reported SNAP in the survey (`receives_snap`). WIC, school meals and a few other programs read that answer, and a reform can't change it, so units would keep those benefits after losing SNAP. Both scenarios therefore leave it out of the simulation. Reported TANF receipt (`receives_tanf`) stays in: the proposal keeps categorical eligibility for units that receive TANF cash. `REPORTED_RECEIPT` in `scripts/run_config.py` lists these choices, and a run stops if the dataset has another column of this kind.
+
 ## Data and versions
 
 - policyengine 6.22.2 and policyengine-us 2.171.3 with the Indiana, Louisiana and Ohio BBCE rules from [PolicyEngine/policyengine-us#11969](https://github.com/PolicyEngine/policyengine-us/pull/11969), cherry-picked onto the 2.171.3 release as commit `9f3b8f3653f` (branch `snap-bbce-post-2.171.3-state-fix`; `pyproject.toml`, `uv.lock`). Indiana ends BBCE from July 2026, Louisiana applies the federal SNAP asset limits to BBCE households from November 15, 2026, and Ohio's BBCE gross income limit is 200% of the poverty guideline for every assistance group from October 2024. `scripts/bbce_params.py` writes each state's BBCE parameters in July 2029 to `sources/pe-us-2.171.3-bbce-params-2029-07.csv`, which `scripts/summarize.py` reads.

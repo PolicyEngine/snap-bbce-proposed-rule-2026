@@ -52,6 +52,22 @@ PACKAGES = (
 # Whether a unit reported SNAP in the CPS. Older Microcosm files keep the raw
 # annual amount on each person; newer ones store a yes/no answer per SPM unit.
 REPORTED_SNAP = (("spm_unit", "receives_snap"), ("person", "SPM_SNAPSUB"))
+# What the runs do with each reported-receipt input the dataset may carry. These
+# are survey answers, so no reform changes them.
+# - receives_snap keeps a unit on WIC and free school meals (and in a few state
+#   programs) after the reform ends its SNAP. Both scenarios drop it, so those
+#   benefits follow modeled SNAP.
+# - receives_tanf makes a unit categorically eligible under current law and the
+#   proposal, which keeps SNAP for people who get TANF cash.
+# - The others don't depend on SNAP.
+# check_columns stops on one that isn't here, because it could change results.
+REPORTED_RECEIPT = {
+    "receives_snap": "drop",
+    "receives_tanf": "keep",
+    "receives_wic": "keep",
+    "receives_housing_assistance": "keep",
+}
+DROPPED_INPUTS = [k for k, v in REPORTED_RECEIPT.items() if v == "drop"]
 GROUPS = ("household", "tax_unit", "spm_unit", "family", "marital_unit")
 REQUIRED_COLUMNS = {
     "person": ("person_id", "age", *(f"person_{group}_id" for group in GROUPS)),
@@ -192,7 +208,23 @@ def check_columns(columns: dict[str, set[str]]) -> tuple[str, str]:
     ]
     if missing:
         raise ValueError(f"the dataset lacks {', '.join(missing)}")
+    receipt = {
+        c for names in columns.values() for c in names if c.startswith("receives_")
+    }
+    if unknown := sorted(receipt - REPORTED_RECEIPT.keys()):
+        raise ValueError(
+            f"decide in REPORTED_RECEIPT whether to keep {', '.join(unknown)}"
+        )
     return reported_snap_source(columns)
+
+
+def asset_limits(months: list[str]) -> dict[str, float]:
+    """The installed model's SNAP asset limit in each month, for units without an
+    elderly or disabled member. It can change each October."""
+    from policyengine_us import CountryTaxBenefitSystem
+
+    limit = CountryTaxBenefitSystem().parameters.gov.usda.snap.asset_test.limit
+    return {month: float(limit.standard(f"{month}-01")) for month in months}
 
 
 @cache
@@ -255,6 +287,7 @@ def scenario(name: str, part: str) -> dict:
         "part": part,
         "months": PARTS[part]["months"],
         "reform": REFORMS[name],
+        "dropped_inputs": DROPPED_INPUTS,
     }
 
 
