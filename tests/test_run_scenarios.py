@@ -84,9 +84,15 @@ def small_run(tmp_path, monkeypatch):
     monkeypatch.setattr(run_config, "PARTS", parts)
     monkeypatch.setattr(run_scenarios, "PARTS", parts)
 
-    def run(scenario: str) -> dict:
-        run_scenarios.main(scenario, "cy2029")
-        arrays, record = batches.outputs(scenario, "cy2029")
+    # A batch goes through the model's guard, which can build the reform's copy of
+    # current law before anything is calculated.
+    monkeypatch.setattr(batches, "BATCHES", tmp_path / "batches")
+    monkeypatch.setattr(batches, "count", lambda: 1)
+    monkeypatch.setattr(batches, "dataset", lambda batch: (file, {}))
+
+    def run(scenario: str, batch: int | None = None) -> dict:
+        run_scenarios.main(scenario, "cy2029", batch)
+        arrays, record = batches.outputs(scenario, "cy2029", batch)
         saved = json.loads(record.read_text())
         assert saved["dropped_inputs"] == ["receives_snap"]
         with np.load(arrays, allow_pickle=False) as out:
@@ -95,8 +101,9 @@ def small_run(tmp_path, monkeypatch):
     return run
 
 
-def test_families_that_lose_snap_lose_what_came_with_it(small_run):
-    current, proposed = small_run("baseline"), small_run("reform")
+@pytest.mark.parametrize("batch", [None, 1])
+def test_families_that_lose_snap_lose_what_came_with_it(small_run, batch):
+    current, proposed = small_run("baseline", batch), small_run("reform", batch)
     # The last family reports TANF cash, so it keeps SNAP and all that follows.
     loses = np.array([True] * (FAMILIES - 1) + [False])
     assert current["reported_snap"].all()
@@ -104,7 +111,7 @@ def test_families_that_lose_snap_lose_what_came_with_it(small_run):
     snap, meals, wic = "snap_2029", "school_meal_net_subsidy_2029", "wic_2029"
     assert (current[snap] > 0).all()
     assert (proposed[snap][loses] == 0).all()
-    # Every pupil's lunch has a small subsidy, so theirs falls but not to zero.
+    # Pennsylvania gives every pupil a free breakfast, so some value is left.
     assert (proposed[meals][loses] < current[meals][loses] / 2).all()
     children = np.tile([False, False, True], FAMILIES)
     assert (current[wic][children] > 0).all()

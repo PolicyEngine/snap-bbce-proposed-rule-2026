@@ -56,11 +56,15 @@ REPORTED_SNAP = (("spm_unit", "receives_snap"), ("person", "SPM_SNAPSUB"))
 # are survey answers, so no reform changes them.
 # - receives_snap keeps a unit on WIC and free school meals (and in a few state
 #   programs) after the reform ends its SNAP. Both scenarios drop it, so those
-#   benefits follow modeled SNAP.
+#   benefits follow modeled SNAP. Maryland's child care copay reads only this
+#   answer, so there the runs miss SNAP's small copay waiver in both scenarios.
 # - receives_tanf makes a unit categorically eligible under current law and the
 #   proposal, which keeps SNAP for people who get TANF cash.
-# - The others don't depend on SNAP.
-# check_columns stops on one that isn't here, because it could change results.
+# - receives_wic can depend on SNAP too, but only a few state programs read it (such
+#   as Virginia's child care income waiver), and some have no modeled WIC to use
+#   instead. Those benefits don't change when the reform ends a unit's WIC.
+# - receives_housing_assistance doesn't depend on SNAP.
+# check_columns stops on another receives_ column, because it could change results.
 REPORTED_RECEIPT = {
     "receives_snap": "drop",
     "receives_tanf": "keep",

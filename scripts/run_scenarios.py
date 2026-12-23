@@ -129,10 +129,15 @@ def check() -> dict:
     run_config.check_committed()
     stamp = run_config.stamp(batches.RUN_SCRIPT)
     run_config.check_dataset()
-    table, column = run_config.check_columns(run_config.dataset_columns())
+    columns = run_config.dataset_columns()
+    table, column = run_config.check_columns(columns)
     if batches.count() > 1:
         batches.model_tool()
-    return {**stamp, "reported_snap": f"{table}.{column}"}
+    return {
+        **stamp,
+        "reported_snap": f"{table}.{column}",
+        "has_reported_tanf": "receives_tanf" in columns["spm_unit"],
+    }
 
 
 def main(scenario: str, part: str, batch: int | None = None) -> None:
@@ -157,6 +162,7 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
     drop_inputs(sim)
     if batch is not None:
         batches.guard(sim)
+    check_dropped(sim, months)
     bundle = dict(getattr(sim, "policyengine_bundle", {}) or {})
 
     out: dict[str, np.ndarray] = {}
@@ -214,6 +220,7 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
             sim, "spm_unit_is_in_deep_spm_poverty", YEAR
         )
 
+    # Again, for a copy of current law that a formula built during the run.
     check_dropped(sim, months)
     arrays, record = batches.outputs(scenario, part, batch)
     details = {

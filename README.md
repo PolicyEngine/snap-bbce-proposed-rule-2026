@@ -10,7 +10,7 @@ PolicyEngine-US lists the programs that confer SNAP categorical eligibility in `
 {"gov.usda.snap.categorical_eligibility": {"2026-01-01.2100-12-31": ["ssi", "tanf"]}}
 ```
 
-Some dataset files record whether each unit reported SNAP in the survey (`receives_snap`). WIC, school meals and a few other programs read that answer, and a reform can't change it, so units would keep those benefits after losing SNAP. Both scenarios therefore leave it out of the simulation. Reported TANF receipt (`receives_tanf`) stays in: the proposal keeps categorical eligibility for units that receive TANF cash. `REPORTED_RECEIPT` in `scripts/run_config.py` lists these choices, and a run stops if the dataset has another column of this kind.
+Some dataset files record whether each unit reported SNAP in the survey (`receives_snap`). WIC, school meals and a few other programs read that answer, and a reform can't change it, so units would keep those benefits after losing SNAP. Both scenarios therefore leave it out of the simulation. Reported TANF receipt (`receives_tanf`) stays in: the proposal keeps categorical eligibility for units that receive TANF cash. `REPORTED_RECEIPT` in `scripts/run_config.py` lists these choices, and a run stops if the dataset has another `receives_` column.
 
 ## Data and versions
 
