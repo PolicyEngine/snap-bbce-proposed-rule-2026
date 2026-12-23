@@ -101,14 +101,17 @@ def test_families_that_lose_snap_lose_what_came_with_it(small_run):
     loses = np.array([True] * (FAMILIES - 1) + [False])
     assert current["reported_snap"].all()
     np.testing.assert_array_equal(current["reported_tanf"], ~loses)
+    snap, meals, wic = "snap_2029", "school_meal_net_subsidy_2029", "wic_2029"
+    assert (current[snap] > 0).all()
+    assert (proposed[snap][loses] == 0).all()
+    # Every pupil's lunch has a small subsidy, so theirs falls but not to zero.
+    assert (proposed[meals][loses] < current[meals][loses] / 2).all()
     children = np.tile([False, False, True], FAMILIES)
-    by_person = {"wic_2029": children & np.repeat(loses, 3)}
-    for name in ("snap_2029", "school_meal_net_subsidy_2029", "wic_2029"):
-        lost = by_person.get(name, loses)
-        kept = children & ~lost if name in by_person else ~loses
-        assert (current[name][lost | kept] > 0).all(), name
-        assert (proposed[name][lost] == 0).all(), name
-        assert (proposed[name][kept] > 0).all(), name
+    assert (current[wic][children] > 0).all()
+    assert (proposed[wic][children & np.repeat(loses, 3)] == 0).all()
+    for name in (snap, meals):
+        np.testing.assert_array_equal(proposed[name][~loses], current[name][~loses])
+    np.testing.assert_array_equal(proposed[wic][-3:], current[wic][-3:])
 
 
 def test_a_run_that_keeps_reported_snap_stops(small_run, monkeypatch):
