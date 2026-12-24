@@ -3,10 +3,16 @@
     .venv/bin/python -I scripts/summarize.py
 
 Reads results/arrays_<scenario>_<part>.npz for both scenarios and both parts,
-and sources/usda_inputs.json (figures from USDA's RIA), plus the take-up flag from
-the hash-checked dataset file. Writes results/summary.json,
-results/states.csv and results/deciles.csv, then results/record_summarize.json.
-Stops unless all four runs finished on the configured model and dataset.
+sources/usda_inputs.json (figures from USDA's RIA) and
+sources/net_practice_states.json, plus the take-up flag from the hash-checked
+dataset file. Writes results/summary.json, results/states.csv (calendar 2029),
+results/states_fy2029.csv and results/deciles.csv, then
+results/record_summarize.json. Stops unless all four runs finished on the
+configured model and dataset.
+
+Runs from before run_scenarios.py saved ages, disability, earnings and school
+details can't give every output. The script then names each output it can't make
+and the arrays it lacks, and leaves that output out: it never writes a zero for it.
 
 Terms:
 - A SNAP unit is an SPM unit, PolicyEngine's SNAP household.
@@ -15,6 +21,8 @@ Terms:
 - Federal test groups, from the baseline run's federal tests in that month:
   "income" fails the gross or net income test; "asset" passes both income
   tests and fails the asset test; "pass" passes all three.
+- A unit's members are its people whom SNAP doesn't exclude in that month.
+- A share that divides by zero is null, not zero.
 """
 
 from __future__ import annotations
@@ -41,6 +49,46 @@ GROUPS = ("income", "asset", "pass")
 NOT_IN_USDA_DATA = ("AK", "AR")
 # run_scenarios.py writes each scenario in these parts.
 PARTS = tuple(run_config.PARTS)
+# The names the summary gives the three groups above among units losing SNAP.
+LOSER_GROUPS = ("income", "asset", "other")
+ELDERLY_AGE = 60
+# USDA's income bands for children who lose automatic free school meals, as shares
+# of the poverty guideline (RIA Table 10). They are the federal limits for free and
+# reduced-price meals.
+SCHOOL_MEAL_BANDS = (1.30, 1.85)
+# The net income practice applies to units of at least this many members.
+NET_PRACTICE_MEMBERS = 3
+
+
+def key(month: str) -> str:
+    return month.replace("-", "_")
+
+
+def by_month(*names: str) -> list[str]:
+    """The arrays that hold these variables in each month of fiscal 2029."""
+    return [f"{name}_{key(month)}" for name in names for month in FY_MONTHS]
+
+
+def by_year(*names: str) -> list[str]:
+    """The arrays that hold these variables in each year of fiscal 2029."""
+    years = sorted({month[:4] for month in FY_MONTHS})
+    return [f"{name}_{year}" for name in names for year in years]
+
+
+# Outputs that need arrays which older runs lack, all from the baseline run.
+DETAIL_OUTPUTS = {
+    "household_types_fy2029": [
+        *by_year("age", "is_usda_disabled"),
+        *by_month("is_snap_excluded_member", "snap_earned_income"),
+    ],
+    "one_person_units_18_59_fy2029": by_year(
+        "age", "weekly_hours_worked_before_lsr", "earned_income"
+    ),
+    "school_children_losing_snap_fy2029": by_year(
+        "is_in_k12_school", "school_meal_fpg_ratio"
+    ),
+    "net_income_practice_fy2029": by_month("is_snap_excluded_member"),
+}
 ID_ARRAYS = (
     "spm_unit_id",
     "person_id",
@@ -50,8 +98,32 @@ ID_ARRAYS = (
 )
 
 
-def key(month: str) -> str:
-    return month.replace("-", "_")
+def unavailable(arrays) -> dict[str, list[str]]:
+    """The outputs these baseline arrays can't give, with the arrays each lacks."""
+    lacks = {
+        output: [name for name in needed if name not in arrays]
+        for output, needed in DETAIL_OUTPUTS.items()
+    }
+    return {output: names for output, names in lacks.items() if names}
+
+
+def report_unavailable(missing: dict[str, list[str]]) -> None:
+    for output, names in missing.items():
+        print(
+            f"can't make {output}: the baseline runs lack {', '.join(names)}",
+            file=sys.stderr,
+        )
+
+
+def saved_baseline_arrays() -> set[str]:
+    """The names of the arrays in the baseline files now in results/."""
+    names: set[str] = set()
+    for part in PARTS:
+        path = RESULTS / f"arrays_baseline_{part}.npz"
+        if path.exists():
+            with np.load(path, allow_pickle=False) as saved:
+                names |= set(saved.files)
+    return names
 
 
 @dataclass
@@ -93,6 +165,15 @@ class Runs:
         index = pd.Index(self.b["spm_unit_id"])
         return index.get_indexer(self.b["person_spm_unit_id"])
 
+    def people(self, flag: np.ndarray) -> np.ndarray:
+        """How many of each unit's people have the flag."""
+        index = self.person_spm_index()
+        return np.bincount(index[flag], minlength=len(self.b["spm_unit_id"]))
+
+    def members(self, month: str) -> np.ndarray:
+        """Whether SNAP counts each person as a member of the unit."""
+        return ~self.b[f"is_snap_excluded_member_{key(month)}"].astype(bool)
+
     def household_spm_count(self) -> np.ndarray:
         b = self.b
         person = pd.DataFrame(
@@ -116,6 +197,7 @@ class Runs:
         group = np.where(~income_ok, 0, np.where(~asset, 1, 2))
         part = sb > 0
         return {
+            "month": month,
             "w": self.weight(month),
             "sb": sb,
             "sr": sr,
@@ -220,6 +302,399 @@ def reweight_multipliers(group_shares, targets) -> np.ndarray:
     return targets / shares
 
 
+def ratio(part: float, whole: float) -> float | None:
+    """None when there is nothing to divide by, so it can't pass for a zero."""
+    return part / whole if whole else None
+
+
+def losses(totals: dict) -> dict:
+    """Units and the units losing SNAP by the test they fail, from
+    ``monthly_totals``: average-month counts and shares of SNAP units."""
+    counts = {g: totals[f"losers_{g}"] for g in LOSER_GROUPS}
+    return {
+        "avg_month_units": totals["units"],
+        "avg_month_losers": totals["losers"],
+        "avg_month_losers_by_test": counts,
+        "share_losing": ratio(totals["losers"], totals["units"]),
+        "share_losing_by_test": {
+            g: ratio(n, totals["units"]) for g, n in counts.items()
+        },
+    }
+
+
+def participant_share(runs: Runs, months, flag) -> float | None:
+    """The share of SNAP units, in the average month, that ``flag(month)`` marks."""
+    marked = units = 0.0
+    for month in months:
+        m = runs.month(month)
+        w = m["w"].astype(float) * m["part"]
+        marked += (w * flag(month)).sum()
+        units += w.sum()
+    return ratio(marked, units)
+
+
+def national(runs: Runs, usda_benefits: float) -> dict:
+    """Fiscal 2029 for all states and DC."""
+    months, b = FY_MONTHS, runs.b
+    t = monthly_totals(runs, months)
+    reported = b["reported_snap"].astype(bool)
+    by_report = {
+        name: monthly_totals(runs, months, mask=group.astype(float))
+        for name, group in (("reporters", reported), ("added", ~reported))
+    }
+    cuts = dict(zip(LOSER_GROUPS, t["loser_group_cut"], strict=True))
+    current = dict(zip(LOSER_GROUPS, t["loser_group_baseline_snap"]))
+    out = losses(t)
+    asset_points = 100 * (out["share_losing_by_test"]["asset"] or 0)
+    cut_share = ratio(t["cut"], t["baseline_snap"])
+    return {
+        **out,
+        "baseline_snap": t["baseline_snap"],
+        "cut": t["cut"],
+        "cut_share_of_baseline_snap": cut_share,
+        # Units that keep a smaller benefit make up any difference from the cut.
+        "cut_by_test": cuts,
+        "asset_share_of_cut": ratio(cuts["asset"], t["cut"]),
+        "cut_per_point_of_asset_only_losers": ratio(cuts["asset"], asset_points),
+        # The benefit that units losing SNAP get under current law.
+        "avg_monthly_benefit_losers": {
+            g: ratio(current[g], t[f"losers_{g}"] * len(months)) for g in LOSER_GROUPS
+        },
+        "loss_rate_reporters": ratio(
+            by_report["reporters"]["losers"], by_report["reporters"]["units"]
+        ),
+        "loss_rate_added": ratio(
+            by_report["added"]["losers"], by_report["added"]["units"]
+        ),
+        # Units that fail the federal asset test, whatever makes them eligible.
+        "share_failing_asset_test": participant_share(
+            runs, months, lambda month: ~b[f"meets_snap_asset_test_{key(month)}"]
+        ),
+        # Units that SSI or TANF still makes categorically eligible.
+        "share_keeping_categorical_eligibility": participant_share(
+            runs, months, lambda month: runs.r[f"categorical_{key(month)}"]
+        ),
+        "cut_at_our_loss_share_of_usda_benefits": usda_benefits * cut_share
+        if cut_share is not None
+        else None,
+    }
+
+
+def losses_by_type(runs: Runs, types) -> dict:
+    """``losses`` in fiscal 2029 for each type in ``types(month)``, which gives a
+    flag per unit by the type's name. A unit can have several types."""
+    flags = {month: types(month) for month in FY_MONTHS}
+    return {
+        name: losses(
+            monthly_totals(
+                runs, FY_MONTHS, multiplier=lambda m, name=name: flags[m["month"]][name]
+            )
+        )
+        for name in flags[FY_MONTHS[0]]
+    }
+
+
+def household_types(runs: Runs) -> dict:
+    """USDA's household types (RIA Table 14), by the unit's members each month.
+
+    SNAP counts any SSI recipient as disabled, including older people. USDA may
+    count only younger ones, so a second row covers disabled members under 60.
+    """
+
+    def types(month: str) -> dict[str, np.ndarray]:
+        year, member = month[:4], runs.members(month)
+        age = runs.b[f"age_{year}"]
+        disabled = runs.b[f"is_usda_disabled_{year}"].astype(bool)
+
+        def has(flag: np.ndarray) -> np.ndarray:
+            return runs.people(member & flag) > 0
+
+        children = has(age < 18)
+        return {
+            "with_children": children,
+            "without_children": ~children,
+            "with_member_60_or_older": has(age >= ELDERLY_AGE),
+            "with_disabled_member": has(disabled),
+            "with_disabled_member_under_60": has(disabled & (age < ELDERLY_AGE)),
+            "with_earnings": runs.b[f"snap_earned_income_{key(month)}"] > 0,
+        }
+
+    out = losses_by_type(runs, types)
+    # The post's table has only SNAP's own definition of a disabled member.
+    ranked = {
+        name: row["share_losing"]
+        for name, row in out.items()
+        if name != "with_disabled_member_under_60" and row["share_losing"] is not None
+    }
+    return {
+        "types": out,
+        "highest_share_losing": max(ranked, key=ranked.get, default=None),
+        "lowest_share_losing": min(ranked, key=ranked.get, default=None),
+    }
+
+
+def one_person_units(runs: Runs) -> dict:
+    """Units of one person aged 18 to 59, by whether the person worked in the year:
+    usual weekly hours above zero, or any wages or self-employment income or loss."""
+
+    def types(month: str) -> dict[str, np.ndarray]:
+        year = month[:4]
+        age = runs.b[f"age_{year}"]
+        worked = (runs.b[f"weekly_hours_worked_before_lsr_{year}"] > 0) | (
+            runs.b[f"earned_income_{year}"] != 0
+        )
+        alone = runs.people(np.ones(len(age), dtype=bool)) == 1
+        aged = runs.people((age >= 18) & (age < ELDERLY_AGE)) == 1
+        any_work = runs.people(worked) > 0
+        return {
+            "all": alone & aged,
+            "worked": alone & aged & any_work,
+            "no_work": alone & aged & ~any_work,
+        }
+
+    everyone = monthly_totals(runs, FY_MONTHS)
+    return {
+        name: {
+            **row,
+            "share_of_all_units": ratio(row["avg_month_units"], everyone["units"]),
+            "share_of_all_losers": ratio(row["avg_month_losers"], everyone["losers"]),
+        }
+        for name, row in losses_by_type(runs, types).items()
+    }
+
+
+def school_children_losing_snap(runs: Runs) -> dict:
+    """Children aged for school in units losing SNAP, in the average month of fiscal
+    2029, by the income ratio that the school meal tiers use."""
+    unit = runs.person_spm_index()
+    bands = np.zeros(len(SCHOOL_MEAL_BANDS) + 1)
+    for month in FY_MONTHS:
+        year, m = month[:4], runs.month(month)
+        pupils = runs.b[f"is_in_k12_school_{year}"].astype(bool) & m["lose"][unit]
+        incomes = runs.b[f"school_meal_fpg_ratio_{year}"]
+        # In the ratio's own precision, so a ratio exactly at a limit is within it.
+        limits = np.asarray(SCHOOL_MEAL_BANDS, dtype=incomes.dtype)
+        income = incomes[unit][pupils]
+        if np.isnan(income).any():
+            raise ValueError(f"a child's school meal income ratio is missing in {year}")
+        band = np.searchsorted(limits, income, side="left")
+        weight = m["w"].astype(float)[unit][pupils]
+        bands += np.bincount(band, weights=weight, minlength=len(bands))
+    bands /= len(FY_MONTHS)
+    names = ("up_to_130_pct", "131_to_185_pct", "above_185_pct")
+    return {
+        "children": dict(zip(names, bands, strict=True)),
+        "total": bands.sum(),
+        "shares": {n: ratio(x, bands.sum()) for n, x in zip(names, bands)},
+    }
+
+
+def age_groups(age: np.ndarray) -> dict[str, np.ndarray]:
+    return {
+        "all": np.ones_like(age, dtype=bool),
+        "children_under_18": age < 18,
+        "adults_18_64": (age >= 18) & (age < 65),
+        "seniors_65_plus": age >= 65,
+    }
+
+
+def poverty_table(runs: Runs, weights: np.ndarray) -> dict:
+    """Poverty rates and the people who enter or leave, in calendar 2029."""
+    out, unit = {}, runs.person_spm_index()
+    for measure, var in (
+        ("spm", "spm_poverty_2029"),
+        ("deep", "spm_deep_poverty_2029"),
+    ):
+        pb = runs.b[var][unit].astype(bool)
+        pr = runs.r[var][unit].astype(bool)
+        for name, g in age_groups(runs.b["age"]).items():
+            wg = weights * g
+            out[f"{measure}_{name}"] = {
+                "baseline_rate": (wg * pb).sum() / wg.sum(),
+                "reform_rate": (wg * pr).sum() / wg.sum(),
+                "entering": (wg * (pr & ~pb)).sum(),
+                "exiting": (wg * (pb & ~pr)).sum(),
+                "population": wg.sum(),
+            }
+    return out
+
+
+def first_loss_group(runs: Runs, months) -> np.ndarray:
+    """Each unit's group (``Runs.month``) in the first month it loses SNAP, or -1."""
+    first = np.full(len(runs.b["spm_unit_id"]), -1)
+    for month in months:
+        m = runs.month(month)
+        first = np.where((first < 0) & m["lose"], m["group"], first)
+    return first
+
+
+def poverty_entry_by_test(runs: Runs) -> dict:
+    """People entering poverty in calendar 2029, by the test their unit failed in the
+    first month of 2029 in which it lost SNAP."""
+    unit = runs.person_spm_index()
+    first = first_loss_group(runs, CY_MONTHS)[unit]
+    before, after = (x["spm_poverty_2029"][unit].astype(bool) for x in (runs.b, runs.r))
+    weight = runs.b["person_weight_2029"].astype(float) * (after & ~before)
+    out = {}
+    for name, g in age_groups(runs.b["age"]).items():
+        entering = {
+            test: (weight * g * (first == i)).sum()
+            for i, test in enumerate(LOSER_GROUPS)
+        }
+        entering["no_snap_loss"] = (weight * g * (first < 0)).sum()
+        total = (weight * g).sum()
+        out[name] = {
+            "entering": total,
+            "entering_by_test": entering,
+            "asset_share": ratio(entering["asset"], total),
+        }
+    return out
+
+
+def usda_share_multipliers(runs: Runs, targets) -> tuple[np.ndarray, dict]:
+    """One multiplier per unit that makes set shares of SNAP units lose SNAP.
+
+    ``targets`` are the shares of unit-months in fiscal 2029 that lose SNAP over
+    income and over only assets. Everyone else on SNAP makes up the rest, so the
+    caseload keeps its size. Poverty is annual, so a unit needs one weight for the
+    year although it can lose SNAP in only some months. Its multiplier is the average
+    over the 12 months of its class's multiplier in each month, or 1 in a month
+    without SNAP. The three class multipliers solve the three equations.
+    """
+    if not (min(targets) > 0 and sum(targets) < 1):
+        raise ValueError(f"the target shares {targets} leave out a group")
+    goal = np.array([*targets, 1 - sum(targets)])
+    time = np.zeros((3, len(runs.b["spm_unit_id"])))  # share of the year in each class
+    units = np.zeros_like(time)  # weighted units in each class, average month
+    for month in FY_MONTHS:
+        m = runs.month(month)
+        over_income, over_assets = (m["lose"] & (m["group"] == g) for g in (0, 1))
+        rest = m["part"] & ~over_income & ~over_assets
+        for i, group in enumerate((over_income, over_assets, rest)):
+            time[i] += group / len(FY_MONTHS)
+            units[i] += group * m["w"].astype(float) / len(FY_MONTHS)
+    before = units.sum(axis=1)
+    if (before <= 0).any():
+        raise ValueError(f"no SNAP units to reweight in one of the classes: {before}")
+    without_snap = 1 - time.sum(axis=0)
+    classes = np.linalg.solve(
+        units @ time.T, goal * before.sum() - units @ without_snap
+    )
+    if (classes <= 0).any():
+        raise ValueError(f"USDA's shares would need negative weights: {classes}")
+    multiplier = without_snap + classes @ time
+    after = units @ multiplier
+    if not np.allclose(after, goal * before.sum(), rtol=1e-9, atol=0):
+        raise ValueError(f"the reweighted shares are {after / after.sum()}, not {goal}")
+    names = ("losing_over_income", "losing_over_only_assets", "other_units_on_snap")
+    return multiplier, {
+        "class_multipliers": dict(zip(names, classes)),
+        "shares_before": dict(zip(names, before / before.sum())),
+        "target_shares": dict(zip(names, goal)),
+        "shares_after": dict(zip(names, after / after.sum())),
+    }
+
+
+def net_practice_states(bbce_states: set[str]) -> list[str]:
+    """The listed states. Stops on one without BBCE, where the list can do nothing."""
+    listed = json.loads(run_config.NET_PRACTICE.read_text())["states"]
+    if not isinstance(listed, list) or len(set(listed)) != len(listed):
+        raise ValueError(f"{run_config.NET_PRACTICE.name} must list each state once")
+    if unknown := [s for s in listed if s not in bbce_states]:
+        raise ValueError(
+            f"{run_config.NET_PRACTICE.name} lists {', '.join(map(str, unknown))}, "
+            "which aren't codes of states with BBCE"
+        )
+    return listed
+
+
+def with_net_practice(runs: Runs, state: np.ndarray, listed) -> tuple[Runs, dict]:
+    """The runs without SNAP under current law for the units that the listed states'
+    manuals deny: at least three members, over the federal net income limit and not
+    categorically eligible through SSI or TANF. Also what that removes."""
+    b, units, benefits = dict(runs.b), 0.0, 0.0
+    in_state = np.isin(state, listed)
+    for month in FY_MONTHS:
+        k, m = key(month), runs.month(month)
+        denied = (
+            m["part"]
+            & in_state
+            & (runs.people(runs.members(month)) >= NET_PRACTICE_MEMBERS)
+            & ~runs.b[f"meets_snap_net_income_test_{k}"]
+            & ~runs.r[f"categorical_{k}"]
+        )
+        # Without categorical eligibility, failing the net test ends SNAP.
+        if (m["sr"][denied] > 0).any():
+            raise ValueError(f"units over the net limit keep SNAP in {month}")
+        b[f"snap_{k}"] = np.where(denied, 0, m["sb"]).astype(m["sb"].dtype)
+        w = m["w"].astype(float) * denied
+        units += w.sum() / len(FY_MONTHS)
+        benefits += (w * m["sb"]).sum()
+    return Runs(b, runs.r), {
+        "avg_month_units_removed": units,
+        "baseline_snap_removed": benefits,
+    }
+
+
+def net_income_practice(
+    runs: Runs, state: np.ndarray, listed: list[str], usda_benefits: float
+) -> dict:
+    """The national results if the listed states already deny larger units over the
+    net income limit. A sensitivity, not the main result."""
+    changed, removed = with_net_practice(runs, state, listed)
+    return {"states": listed, **removed, "all": national(changed, usda_benefits)}
+
+
+def state_table(
+    runs: Runs, state: np.ndarray, params: pd.DataFrame, usda_shares: dict
+) -> pd.DataFrame:
+    """Fiscal 2029 by state: units losing SNAP by test, dollars, the unweighted units
+    behind them and the state's BBCE rules in the model."""
+    ever_on = np.zeros(len(state), dtype=bool)
+    ever_losing = np.zeros_like(ever_on)
+    for month in FY_MONTHS:
+        m = runs.month(month)
+        counted = m["w"] > 0
+        ever_on |= m["part"] & counted
+        ever_losing |= m["lose"] & counted
+    rows = []
+    for st in sorted(set(state)):
+        here = state == st
+        t = monthly_totals(runs, FY_MONTHS, mask=here.astype(float))
+        row = losses(t)
+        shares = row["share_losing_by_test"]
+        rows.append(
+            {
+                "state": st,
+                "avg_month_units": t["units"],
+                "avg_month_losers": t["losers"],
+                **{f"avg_month_losers_{g}": t[f"losers_{g}"] for g in LOSER_GROUPS},
+                **{f"share_losing_{g}": shares[g] for g in LOSER_GROUPS},
+                "share_losing": row["share_losing"],
+                "usda_share_losing": usda_shares[st],
+                "baseline_snap": t["baseline_snap"],
+                "cut": t["cut"],
+                # Different units in any month of the year, not an average.
+                "sampled_units": int((here & ever_on).sum()),
+                "sampled_units_losing": int((here & ever_losing).sum()),
+            }
+        )
+    rules = params.drop(columns="source")
+    table = pd.DataFrame(rows).merge(rules, on="state", how="left", validate="1:1")
+    if table["has_bbce_2029_07_01"].isna().any():
+        raise ValueError("a state has no BBCE rules in the state table")
+    return table
+
+
+def top_states(table: pd.DataFrame, count: int = 3) -> dict:
+    top = table.nlargest(count, "cut")
+    return {
+        "states": list(top["state"]),
+        "cut": list(top["cut"]),
+        "share_of_national_cut": ratio(top["cut"].sum(), table["cut"].sum()),
+    }
+
+
 def to_jsonable(o):
     if isinstance(o, dict):
         return {k: to_jsonable(v) for k, v in o.items()}
@@ -237,10 +712,13 @@ def to_jsonable(o):
 
 
 def main() -> None:
+    # Say this first: the next line stops on runs by an older script.
+    report_unavailable(unavailable(saved_baseline_arrays()))
     stamp = run_config.start(run_config.SUMMARY)
     params = bbce_params.read()
     runs = Runs.load()
     b, r = runs.b, runs.r
+    missing = unavailable(b)
     usda = json.loads(run_config.USDA_INPUTS.read_text())
     state = runs.spm_state()
     # USDA's data predate Alaska's and Arkansas's BBCE policies, so its
@@ -311,35 +789,8 @@ def main() -> None:
     )
 
     # Poverty, calendar 2029 -----------------------------------------------
-    pidx = runs.person_spm_index()
-    age = b["age"]
-    groups = {
-        "all": np.ones_like(age, dtype=bool),
-        "children_under_18": age < 18,
-        "adults_18_64": (age >= 18) & (age < 65),
-        "seniors_65_plus": age >= 65,
-    }
-
-    def poverty_table(weights):
-        out = {}
-        for measure, var in (
-            ("spm", "spm_poverty_2029"),
-            ("deep", "spm_deep_poverty_2029"),
-        ):
-            pb = b[var][pidx].astype(bool)
-            pr = r[var][pidx].astype(bool)
-            for name, g in groups.items():
-                wg = weights * g
-                out[f"{measure}_{name}"] = {
-                    "baseline_rate": (wg * pb).sum() / wg.sum(),
-                    "reform_rate": (wg * pr).sum() / wg.sum(),
-                    "entering": (wg * (pr & ~pb)).sum(),
-                    "exiting": (wg * (pb & ~pr)).sum(),
-                    "population": wg.sum(),
-                }
-        return out
-
-    s["poverty_cy2029"] = poverty_table(pw)
+    s["poverty_cy2029"] = poverty_table(runs, pw)
+    s["poverty_entry_by_test_cy2029"] = poverty_entry_by_test(runs)
 
     # Deciles ---------------------------------------------------------------
     decile = b["household_income_decile_2029"]
@@ -420,17 +871,14 @@ def main() -> None:
 
     # Fiscal 2029 and comparison with USDA ----------------------------------
     fy = monthly_totals(runs, FY_MONTHS)
+    everywhere = national(runs, usda["baseline_benefits_fy2029"])
     fy_x = monthly_totals(runs, FY_MONTHS, mask=like_usda)
     rep = b["reported_snap"].astype(float)
     fy_rep = monthly_totals(runs, FY_MONTHS, mask=like_usda * rep)
     fy_nonrep = monthly_totals(runs, FY_MONTHS, mask=like_usda * (1 - rep))
     months_fy = len(FY_MONTHS)
     s["fy2029"] = {
-        "all": {
-            "cut": fy["cut"],
-            "avg_month_losers": fy["losers"],
-            "avg_month_units": fy["units"],
-        },
+        "all": everywhere,
         "excluding_ak_ar": {
             "cut": fy_x["cut"],
             "avg_month_losers": fy_x["losers"],
@@ -589,9 +1037,45 @@ def main() -> None:
             "avg_month_losers": rw["losers"] * H / rw["units"],
         },
     }
-    june = runs.month("2029-06")
-    unit_mult = np.where(june["part"], mult[june["group"]], 1.0)
-    s["reweighted_poverty_cy2029"] = poverty_table(pw * unit_mult[pidx])
+
+    # At USDA's shares of units losing SNAP (fiscal 2029, all states) ----------
+    unit_mult, reweighting = usda_share_multipliers(
+        runs, (t["income_households"], t["asset_households"])
+    )
+    at_usda = monthly_totals(runs, FY_MONTHS, multiplier=lambda m: unit_mult)
+    s["usda_shares_fy2029"] = {
+        **reweighting,
+        **losses(at_usda),
+        "baseline_snap": at_usda["baseline_snap"],
+        "cut": at_usda["cut"],
+    }
+    # These weights change the baseline rates too, so the table has its own.
+    s["poverty_cy2029_at_usda_shares"] = poverty_table(
+        runs, pw * unit_mult[runs.person_spm_index()]
+    )
+
+    # States, fiscal 2029 ---------------------------------------------------
+    states_fy = state_table(runs, state, params, usda["state_share_losing"])
+    s["top_states_fy2029"] = top_states(states_fy)
+
+    # Who loses SNAP, and the net income practice ----------------------------
+    def net_practice() -> dict:
+        listed = net_practice_states(bbce)
+        out = net_income_practice(runs, state, listed, usda["baseline_benefits_fy2029"])
+        if not listed and out["all"] != everywhere:
+            raise ValueError("an empty net practice list changed the main results")
+        return out
+
+    details = {
+        "household_types_fy2029": lambda: household_types(runs),
+        "one_person_units_18_59_fy2029": lambda: one_person_units(runs),
+        "school_children_losing_snap_fy2029": lambda: school_children_losing_snap(runs),
+        "net_income_practice_fy2029": net_practice,
+    }
+    if details.keys() != DETAIL_OUTPUTS.keys():
+        raise ValueError("DETAIL_OUTPUTS must name every output that needs new arrays")
+    s |= {name: make() for name, make in details.items() if name not in missing}
+    s["unavailable_outputs"] = missing
 
     # Correlation with USDA's state shares, where USDA gives them ------------
     usda_states = usda.get("state_share_losing") or {}
@@ -609,12 +1093,13 @@ def main() -> None:
 
     run_config.publish(
         run_config.SUMMARY,
-        stamp,
+        {**stamp, "unavailable_outputs": missing},
         {
             "summary.json": lambda p: p.write_text(
                 json.dumps(to_jsonable(s), indent=2)
             ),
             "states.csv": lambda p: states.to_csv(p, index=False),
+            "states_fy2029.csv": lambda p: states_fy.to_csv(p, index=False),
             "deciles.csv": lambda p: deciles.to_csv(p, index=False),
         },
     )

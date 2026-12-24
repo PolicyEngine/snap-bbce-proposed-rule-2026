@@ -491,3 +491,43 @@ def test_take_up_flags_cover_participants(summary):
     assert set(t["all_flagged_jurisdictions"]) <= set(
         pd.read_csv(RESULTS / "states.csv")["state"]
     )
+
+
+@pytest.fixture(scope="module")
+def full_summary(summary):
+    """A summary with every output, from runs that saved what each one needs."""
+    if summary.get("unavailable_outputs") != {}:
+        pytest.skip("these results lack the newer outputs")
+    return summary
+
+
+@needs_summary
+def test_fiscal_2029_states_sum_to_national(full_summary):
+    states = pd.read_csv(RESULTS / "states_fy2029.csv")
+    whole = full_summary["fy2029"]["all"]
+    for name in ("cut", "baseline_snap", "avg_month_units", "avg_month_losers"):
+        assert np.isclose(states[name].sum(), whole[name], rtol=1e-9)
+    for test, losers in whole["avg_month_losers_by_test"].items():
+        assert np.isclose(states[f"avg_month_losers_{test}"].sum(), losers, rtol=1e-9)
+
+
+@needs_summary
+def test_reweighted_units_lose_snap_at_usdas_shares(full_summary):
+    usda = json.loads((ROOT / "sources" / "usda_inputs.json").read_text())["shares"]
+    got = full_summary["usda_shares_fy2029"]
+    shares, whole = got["share_losing_by_test"], full_summary["fy2029"]["all"]
+    assert np.isclose(shares["income"], usda["income_households"], rtol=1e-9)
+    assert np.isclose(shares["asset"], usda["asset_households"], rtol=1e-9)
+    assert np.isclose(got["avg_month_units"], whole["avg_month_units"], rtol=1e-9)
+
+
+@needs_summary
+def test_groups_sum_to_the_whole(full_summary):
+    whole = full_summary["fy2029"]["all"]
+    types = full_summary["household_types_fy2029"]["types"]
+    for name in ("avg_month_units", "avg_month_losers"):
+        halves = types["with_children"][name] + types["without_children"][name]
+        assert np.isclose(halves, whole[name], rtol=1e-9)
+    for group, row in full_summary["poverty_entry_by_test_cy2029"].items():
+        entering = full_summary["poverty_cy2029"][f"spm_{group}"]["entering"]
+        assert np.isclose(sum(row["entering_by_test"].values()), entering, rtol=1e-9)

@@ -1,0 +1,4 @@
+{
+  "_states": "Two-letter codes of the states whose SNAP manuals deny a household of three or more members over the federal net income limit even when it has broad-based categorical eligibility. summarize.py uses them for a sensitivity, not for the main results. An empty list leaves the main results unchanged.",
+  "states": []
+}

@@ -38,6 +38,9 @@ DATA_BUILD_ID = CONFIG["dataset"]["build_id"]
 DATA_SHA256 = CONFIG["dataset"]["sha256"]
 BBCE_PARAMS = SOURCES / CONFIG["bbce_params"]
 USDA_INPUTS = SOURCES / "usda_inputs.json"
+# The states whose manuals apply the net income limit to larger BBCE households.
+# Only summarize.py reads it, so a change to it doesn't affect the national runs.
+NET_PRACTICE = SOURCES / "net_practice_states.json"
 # net_test_gap.py corrects this release's net income tests. Later releases have
 # the corrected rules, so its step, columns and tests apply to this one only.
 NET_TEST_GAP = CONFIG["policyengine_us"]["release"] == "2.171.3"
@@ -332,9 +335,9 @@ STEPS = {
     ),
     SUMMARY: Step(
         scripts=("summarize.py", "bbce_params.py"),
-        files=("summary.json", "states.csv", "deciles.csv"),
+        files=("summary.json", "states.csv", "states_fy2029.csv", "deciles.csv"),
         reads=tuple(RUNS),
-        sources=(BBCE_PARAMS, USDA_INPUTS),
+        sources=(BBCE_PARAMS, USDA_INPUTS, NET_PRACTICE),
     ),
     CHARTS: Step(
         scripts=("post_charts.py",),
