@@ -3,10 +3,11 @@
     .venv/bin/python -I scripts/summarize.py
 
 Reads results/arrays_<scenario>_<part>.npz for both scenarios and both parts,
-sources/usda_inputs.json (figures from USDA's RIA) and
+sources/usda_inputs.json (figures from USDA's RIA),
+sources/usda_listed_bbce_limits.json (USDA's list of state limits) and
 sources/net_practice_states.json, plus the take-up flag from the hash-checked
 dataset file. Writes results/summary.json, results/states.csv (calendar 2029),
-results/states_fy2029.csv and results/deciles.csv, then
+results/states_fy2029.csv with its notes and results/deciles.csv, then
 results/record_summarize.json. Stops unless all four runs finished on the
 configured model and dataset.
 
@@ -56,8 +57,13 @@ ELDERLY_AGE = 60
 # of the poverty guideline (RIA Table 10). They are the federal limits for free and
 # reduced-price meals.
 SCHOOL_MEAL_BANDS = (1.30, 1.85)
-# The net income practice applies to units of at least this many members.
-NET_PRACTICE_MEMBERS = 3
+# The columns of the BBCE parameter table that USDA's list has too.
+LISTED_LIMITS = (
+    "gross_limit_share_fpg",
+    "gross_limit_hheod_share_fpg",
+    "asset_limit_usd",
+)
+NOT_LISTED = "not listed"
 
 
 def key(month: str) -> str:
@@ -397,8 +403,9 @@ def losses_by_type(runs: Runs, types) -> dict:
 def household_types(runs: Runs) -> dict:
     """USDA's household types (RIA Table 14), by the unit's members each month.
 
-    SNAP counts any SSI recipient as disabled, including older people. USDA may
-    count only younger ones, so a second row covers disabled members under 60.
+    USDA's type for disabled people covers members under 60. SNAP itself also counts
+    older SSI recipients as disabled: ``with_disabled_member`` keeps that definition
+    for reference, and the ranking leaves it out.
     """
 
     def types(month: str) -> dict[str, np.ndarray]:
@@ -420,11 +427,11 @@ def household_types(runs: Runs) -> dict:
         }
 
     out = losses_by_type(runs, types)
-    # The post's table has only SNAP's own definition of a disabled member.
+    # The types overlap, so one definition of a disabled member is enough: USDA's.
     ranked = {
         name: row["share_losing"]
         for name, row in out.items()
-        if name != "with_disabled_member_under_60" and row["share_losing"] is not None
+        if name != "with_disabled_member" and row["share_losing"] is not None
     }
     return {
         "types": out,
@@ -499,7 +506,8 @@ def age_groups(age: np.ndarray) -> dict[str, np.ndarray]:
 
 
 def poverty_table(runs: Runs, weights: np.ndarray) -> dict:
-    """Poverty rates and the people who enter or leave, in calendar 2029."""
+    """Poverty rates and the people who enter or leave, in calendar 2029, with the
+    unweighted number of units that have a member of the group who does."""
     out, unit = {}, runs.person_spm_index()
     for measure, var in (
         ("spm", "spm_poverty_2029"),
@@ -515,6 +523,7 @@ def poverty_table(runs: Runs, weights: np.ndarray) -> dict:
                 "entering": (wg * (pr & ~pb)).sum(),
                 "exiting": (wg * (pb & ~pr)).sum(),
                 "population": wg.sum(),
+                "sampled_units_changing": np.unique(unit[(wg > 0) & (pr != pb)]).size,
             }
     return out
 
@@ -595,31 +604,45 @@ def usda_share_multipliers(runs: Runs, targets) -> tuple[np.ndarray, dict]:
     }
 
 
-def net_practice_states(bbce_states: set[str]) -> list[str]:
-    """The listed states. Stops on one without BBCE, where the list can do nothing."""
-    listed = json.loads(run_config.NET_PRACTICE.read_text())["states"]
-    if not isinstance(listed, list) or len(set(listed)) != len(listed):
-        raise ValueError(f"{run_config.NET_PRACTICE.name} must list each state once")
+def without_repeats(pairs: list[tuple]) -> dict:
+    """A JSON object. Without this, the last of two entries for a key would win."""
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError(f"a name appears twice in {', '.join(k for k, _ in pairs)}")
+    return dict(pairs)
+
+
+def net_practice_states(bbce_states: set[str]) -> dict[str, int]:
+    """The smallest unit that each listed state denies. Stops on a state without BBCE,
+    where the list can do nothing, and on a size that isn't a whole number from 1."""
+    name = run_config.NET_PRACTICE.name
+    text = run_config.NET_PRACTICE.read_text()
+    listed = json.loads(text, object_pairs_hook=without_repeats)["states"]
+    if not isinstance(listed, dict):
+        raise ValueError(f"{name} must give each state's smallest size denied")
     if unknown := [s for s in listed if s not in bbce_states]:
         raise ValueError(
-            f"{run_config.NET_PRACTICE.name} lists {', '.join(map(str, unknown))}, "
-            "which aren't codes of states with BBCE"
+            f"{name} lists {', '.join(unknown)}, which aren't codes of states with BBCE"
         )
+    # type, not isinstance: JSON's true would pass for 1.
+    if wrong := [s for s, size in listed.items() if type(size) is not int or size < 1]:
+        raise ValueError(f"{name} needs a whole number from 1 for {', '.join(wrong)}")
     return listed
 
 
-def with_net_practice(runs: Runs, state: np.ndarray, listed) -> tuple[Runs, dict]:
+def with_net_practice(
+    runs: Runs, state: np.ndarray, listed: dict[str, int]
+) -> tuple[Runs, dict]:
     """The runs without SNAP under current law for the units that the listed states'
-    manuals deny: at least three members, over the federal net income limit and not
-    categorically eligible through SSI or TANF. Also what that removes."""
+    manuals deny: at least the state's smallest size denied, over the federal net
+    income limit and not categorically eligible through SSI or TANF. Also what that
+    removes."""
     b, units, benefits = dict(runs.b), 0.0, 0.0
-    in_state = np.isin(state, listed)
+    smallest_denied = np.array([listed.get(st, np.inf) for st in state])
     for month in FY_MONTHS:
         k, m = key(month), runs.month(month)
         denied = (
             m["part"]
-            & in_state
-            & (runs.people(runs.members(month)) >= NET_PRACTICE_MEMBERS)
+            & (runs.people(runs.members(month)) >= smallest_denied)
             & ~runs.b[f"meets_snap_net_income_test_{k}"]
             & ~runs.r[f"categorical_{k}"]
         )
@@ -637,19 +660,49 @@ def with_net_practice(runs: Runs, state: np.ndarray, listed) -> tuple[Runs, dict
 
 
 def net_income_practice(
-    runs: Runs, state: np.ndarray, listed: list[str], usda_benefits: float
+    runs: Runs, state: np.ndarray, listed: dict[str, int], usda_benefits: float
 ) -> dict:
-    """The national results if the listed states already deny larger units over the
-    net income limit. A sensitivity, not the main result."""
+    """The national results if the listed states already deny units of the listed
+    sizes over the net income limit. A sensitivity, not the main result."""
     changed, removed = with_net_practice(runs, state, listed)
     return {"states": listed, **removed, "all": national(changed, usda_benefits)}
 
 
+def same_limit(ours: str, usda: str) -> bool:
+    if usda == NOT_LISTED:
+        return ours == "non-BBCE"
+    try:
+        return float(ours) == float(usda)
+    except ValueError:  # a word, such as "none"
+        return ours == usda
+
+
+def with_usda_limits(rules: pd.DataFrame, listed: dict[str, dict]) -> pd.DataFrame:
+    """The model's BBCE rules by state with the limits USDA lists, and whether each
+    differs. A state that isn't on USDA's list should have no BBCE in the model."""
+    if unknown := sorted(listed.keys() - set(rules["state"])):
+        raise ValueError(f"USDA's list has {', '.join(unknown)}, unknown to the model")
+    out = rules.copy()
+    for name in LISTED_LIMITS:
+        usda = [
+            listed[st][name] if st in listed else NOT_LISTED for st in rules["state"]
+        ]
+        out[f"usda_{name}"] = usda
+        out[f"{name}_differs"] = [
+            not same_limit(str(x), y) for x, y in zip(rules[name], usda, strict=True)
+        ]
+    return out
+
+
 def state_table(
-    runs: Runs, state: np.ndarray, params: pd.DataFrame, usda_shares: dict
+    runs: Runs,
+    state: np.ndarray,
+    params: pd.DataFrame,
+    usda_shares: dict,
+    usda_limits: dict[str, dict],
 ) -> pd.DataFrame:
     """Fiscal 2029 by state: units losing SNAP by test, dollars, the unweighted units
-    behind them and the state's BBCE rules in the model."""
+    behind them, and the state's BBCE rules in the model beside USDA's list."""
     ever_on = np.zeros(len(state), dtype=bool)
     ever_losing = np.zeros_like(ever_on)
     for month in FY_MONTHS:
@@ -679,11 +732,46 @@ def state_table(
                 "sampled_units_losing": int((here & ever_losing).sum()),
             }
         )
-    rules = params.drop(columns="source")
+    rules = with_usda_limits(params.drop(columns="source"), usda_limits)
     table = pd.DataFrame(rows).merge(rules, on="state", how="left", validate="1:1")
     if table["has_bbce_2029_07_01"].isna().any():
         raise ValueError("a state has no BBCE rules in the state table")
     return table
+
+
+def percent(share: float | None) -> str:
+    return "not available" if share is None else f"{share:.1%}"
+
+
+def state_notes(whole: dict, usda_list: dict, run_utc: str) -> str:
+    """What a reader of states_fy2029.csv needs beside it, in Markdown."""
+    model, data = run_config.CONFIG["policyengine_us"], run_config.DATA_BUILD_ID
+    limits = "\n".join(f"- {st}: {x}" for st, x in sorted(usda_list["_notes"].items()))
+    return f"""# Notes on states_fy2029.csv
+
+PolicyEngine's estimates for fiscal 2029, made at {run_utc} with policyengine-us {model["release"]} (commit {model["rev"]}) and dataset {data}.
+
+## Households that reported SNAP and households we add
+
+Some households in the data reported SNAP in the survey. We add others to bring each state's caseload closer to USDA's count. In all states and the District of Columbia, these shares of households with SNAP lose it in the average month:
+
+- Households that reported SNAP: {percent(whole["loss_rate_reporters"])}
+- Households we add: {percent(whole["loss_rate_added"])}
+
+## Columns
+
+- `avg_month_units` and `avg_month_losers`: households with SNAP under current law, and those that lose it, in the average month. `_income` marks households over a federal income limit, `_asset` those over only the asset limit, and `_other` those that pass every federal test.
+- `usda_share_losing`: USDA's estimate of the share that loses SNAP.
+- `baseline_snap` and `cut`: dollars in the fiscal year.
+- `sampled_units` and `sampled_units_losing`: the number of households in the data, without weights, that get SNAP or lose it in any month of the year. Results that rest on few of them are imprecise.
+- `has_bbce_2029_07_01` to `fpg_year_start_month`: the state's rules for broad-based categorical eligibility (BBCE) in the model, for July 2029. Gross limits are shares of the poverty guideline, and `hheod` means households with an elderly or disabled member.
+- `usda_gross_limit_share_fpg`, `usda_gross_limit_hheod_share_fpg` and `usda_asset_limit_usd`: the limits on [USDA's list]({usda_list["url"]}), updated {usda_list["page_updated"]}. Except in Arkansas, the list has no separate limit for households with an elderly or disabled member, so both gross columns show the same one.
+- Columns that end in `_differs`: whether the model's limit differs from the one on the list.
+
+## Details on USDA's list
+
+{limits}
+"""
 
 
 def top_states(table: pd.DataFrame, count: int = 3) -> dict:
@@ -1055,7 +1143,10 @@ def main() -> None:
     )
 
     # States, fiscal 2029 ---------------------------------------------------
-    states_fy = state_table(runs, state, params, usda["state_share_losing"])
+    usda_list = json.loads(run_config.USDA_LIMITS.read_text())
+    states_fy = state_table(
+        runs, state, params, usda["state_share_losing"], usda_list["states"]
+    )
     s["top_states_fy2029"] = top_states(states_fy)
 
     # Who loses SNAP, and the net income practice ----------------------------
@@ -1100,6 +1191,9 @@ def main() -> None:
             ),
             "states.csv": lambda p: states.to_csv(p, index=False),
             "states_fy2029.csv": lambda p: states_fy.to_csv(p, index=False),
+            "states_fy2029_notes.md": lambda p: p.write_text(
+                state_notes(everywhere, usda_list, stamp["run_utc"])
+            ),
             "deciles.csv": lambda p: deciles.to_csv(p, index=False),
         },
     )

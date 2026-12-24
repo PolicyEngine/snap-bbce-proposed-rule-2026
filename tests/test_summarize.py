@@ -21,6 +21,7 @@ FY = summarize.FY_MONTHS
 MONTHS = sorted({*FY, *summarize.CY_MONTHS})
 FIRST_HALF = FY[:6]
 USDA = json.loads(run_config.USDA_INPUTS.read_text())
+USDA_LIST = json.loads(run_config.USDA_LIMITS.read_text())
 
 
 def person(age=40, **changes) -> dict:
@@ -233,6 +234,37 @@ def test_household_types_by_hand():
     assert got["lowest_share_losing"] == "with_member_60_or_older"
 
 
+def test_the_ranking_uses_disabled_members_under_60():
+    """Older disabled people make the wider group's share neither highest nor lowest."""
+    young = [person(30, disabled=True)]
+    old = [person(70, disabled=True)]
+    child = [person(), person(9)]
+    lowest = [
+        {**KEEPS, "w": 9.0, "people": young},
+        {**OVER_ASSETS, "w": 1.0, "people": young},
+        {**OVER_ASSETS, "w": 90.0, "people": old},
+        {**OVER_ASSETS, "w": 1.0, "people": child},
+        {**KEEPS, "w": 4.0, "people": child},
+        {**OVER_ASSETS, "w": 100.0, "earnings": 1.0},
+    ]
+    got = summarize.household_types(made_up(lowest))
+    shares = {name: row["share_losing"] for name, row in got["types"].items()}
+    assert shares["with_disabled_member_under_60"] == pytest.approx(0.1)
+    assert shares["with_children"] == pytest.approx(0.2)
+    assert shares["with_disabled_member"] == pytest.approx(0.91)
+    assert got["lowest_share_losing"] == "with_disabled_member_under_60"
+
+    # Now the wider group has the highest share of all the types but the narrower.
+    highest = [
+        {**OVER_ASSETS, "w": 9.0, "people": young},
+        {**KEEPS, "w": 1.0, "people": young},
+        {**KEEPS, "w": 90.0, "people": old},
+        {**KEEPS, "w": 100.0, "earnings": 1.0},
+    ]
+    got = summarize.household_types(made_up(highest))
+    assert got["highest_share_losing"] == "with_disabled_member_under_60"
+
+
 def test_a_type_without_units_has_no_share():
     row = summarize.household_types(made_up([KEEPS]))["types"]["with_children"]
     assert row["avg_month_units"] == 0
@@ -304,10 +336,42 @@ def test_a_child_without_an_income_ratio_stops():
         summarize.school_children_losing_snap(runs)
 
 
-# Poverty by the test a unit failed ----------------------------------------
+# Poverty ------------------------------------------------------------------
 
 
 ENTERS = (False, True)
+LEAVES = (True, False)
+
+
+def test_the_poverty_table_counts_sampled_units_not_people():
+    family = [person(30), person(4), person(9)]
+    units = [
+        {**OVER_ASSETS, "w": 50_000.0, "poor": ENTERS, "people": family},
+        {**OVER_ASSETS, "w": 1.0, "poor": LEAVES, "people": [person(70), person(66)]},
+        # No weight, no change in poverty, and poor both before and after.
+        {**OVER_ASSETS, "w": 0.0, "poor": ENTERS, "people": [*family, person(80)]},
+        {**OVER_ASSETS, "w": 5.0, "people": family},
+        {**OVER_ASSETS, "w": 5.0, "poor": (True, True), "people": [person(70)]},
+    ]
+    runs = made_up(units)
+    weight = runs.b["person_weight_2029"].astype(float)
+    table = summarize.poverty_table(runs, weight)
+    for measure in ("spm", "deep"):
+        counts = {
+            name: table[f"{measure}_{name}"]["sampled_units_changing"]
+            for name in summarize.age_groups(runs.b["age"])
+        }
+        assert counts == {
+            "all": 2,
+            "children_under_18": 1,
+            "adults_18_64": 1,
+            "seniors_65_plus": 1,
+        }
+    assert table["spm_children_under_18"]["entering"] == 100_000
+    assert table["spm_seniors_65_plus"]["exiting"] == 2
+
+
+# Poverty by the test a unit failed ----------------------------------------
 
 
 def test_poverty_entry_goes_to_the_first_test_failed():
@@ -480,8 +544,8 @@ NET_UNITS = [
 def test_the_net_practice_removes_only_units_it_denies():
     runs = made_up(NET_UNITS)
     before = summarize.national(runs, 1.0)
-    got = summarize.net_income_practice(runs, runs.spm_state(), ["GA"], 1.0)
-    assert got["states"] == ["GA"]
+    got = summarize.net_income_practice(runs, runs.spm_state(), {"GA": 3}, 1.0)
+    assert got["states"] == {"GA": 3}
     assert got["avg_month_units_removed"] == 2
     assert got["baseline_snap_removed"] == 2 * 100 * 12
     after = got["all"]
@@ -490,15 +554,73 @@ def test_the_net_practice_removes_only_units_it_denies():
     assert after["avg_month_units"] == before["avg_month_units"] - 2
     assert after["cut"] == before["cut"] - 2 * 100 * 12
     assert after["avg_month_losers_by_test"] == {"income": 37, "asset": 16, "other": 0}
-    both = summarize.net_income_practice(runs, runs.spm_state(), ["GA", "KY"], 1.0)
+    listed = {"GA": 3, "KY": 3}
+    both = summarize.net_income_practice(runs, runs.spm_state(), listed, 1.0)
     assert both["avg_month_units_removed"] == pytest.approx(34)
+
+
+@pytest.mark.parametrize(
+    ("state", "size", "over_net", "denied"),
+    [
+        ("AR", 1, True, True),
+        ("GA", 2, True, False),
+        ("GA", 3, True, True),
+        ("GA", 4, True, True),
+        # Units at or under the net limit pass the federal test.
+        ("AR", 1, False, False),
+        ("GA", 3, False, False),
+    ],
+)
+def test_each_state_denies_units_from_its_own_size(state, size, over_net, denied):
+    unit = {**OVER_NET, "state": state, "w": 1_000.0, "people": [person()] * size}
+    unit |= {"net": not over_net, "gross": False}
+    runs = made_up([unit, KEEPS])
+    listed = {"AL": 3, "AR": 1, "GA": 3, "NM": 3}
+    got = summarize.net_income_practice(runs, runs.spm_state(), listed, 1.0)
+    assert got["avg_month_units_removed"] == pytest.approx(1_000 * denied)
+    assert got["baseline_snap_removed"] == 1_200_000 * denied
+    assert got["all"]["avg_month_losers"] == 1_000 * (not denied)
+
+
+def test_a_unit_exactly_at_the_net_limit_passes_the_models_test():
+    """The sensitivity takes the net test from the model: three people, by month."""
+    from policyengine_us import Simulation
+    from policyengine_us.system import system
+
+    month = "2028-10"
+    people = {f"p{i}": {"age": {"2028": 30}} for i in range(9)}
+    trios = {f"u{i}": [f"p{3 * i + j}" for j in range(3)] for i in range(3)}
+    entity = {name: {"members": ids} for name, ids in trios.items()}
+    states = {n: {**u, "state_code": {"2028": "GA"}} for n, u in entity.items()}
+
+    def passes(net_incomes):
+        units = {
+            name: {
+                **unit,
+                "snap_unit_size": {month: 3},
+                "snap_net_income": {month: income},
+            }
+            for (name, unit), income in zip(entity.items(), net_incomes, strict=True)
+        }
+        situation = {"people": people, "spm_units": units, "households": states}
+        return Simulation(situation=situation).calculate(
+            "meets_snap_net_income_test", month
+        )
+
+    guideline = system.parameters(month + "-01").gov.hhs.fpg
+    annual = (
+        guideline.first_person.CONTIGUOUS_US
+        + 2 * guideline.additional_person.CONTIGUOUS_US
+    )
+    limit = float(np.ceil(round(annual / 12, 6)))
+    assert passes([limit - 1, limit, limit + 1]).tolist() == [True, True, False]
 
 
 def test_the_net_practice_follows_each_months_members():
     third = person(excluded=during(FIRST_HALF, True, False))
     unit = {**OVER_NET, "w": 12.0, "people": [*THREE[:2], third]}
     runs = made_up([unit, {**KEEPS, "state": "GA"}])
-    got = summarize.net_income_practice(runs, runs.spm_state(), ["GA"], 1.0)
+    got = summarize.net_income_practice(runs, runs.spm_state(), {"GA": 3}, 1.0)
     assert got["avg_month_units_removed"] == 6
     assert got["all"]["avg_month_losers"] == 6
 
@@ -506,13 +628,13 @@ def test_the_net_practice_follows_each_months_members():
 def test_an_empty_net_practice_list_gives_the_main_results():
     runs = made_up([*NET_UNITS, *NATIONAL_UNITS, loses_in(FY[:3], OVER_BOTH, w=0.1)])
     state = runs.spm_state()
-    changed, removed = summarize.with_net_practice(runs, state, [])
+    changed, removed = summarize.with_net_practice(runs, state, {})
     assert removed == {"avg_month_units_removed": 0, "baseline_snap_removed": 0}
     assert changed.b.keys() == runs.b.keys()
     for name, values in runs.b.items():
         assert changed.b[name].dtype == values.dtype
         np.testing.assert_array_equal(changed.b[name], values)
-    got = summarize.net_income_practice(runs, state, [], 1.0)
+    got = summarize.net_income_practice(runs, state, {}, 1.0)
     assert got["all"] == summarize.national(runs, 1.0)
 
 
@@ -520,24 +642,30 @@ def test_a_unit_over_the_net_limit_that_keeps_snap_stops():
     """The proposal's run should already deny it, so something else is wrong."""
     runs = made_up([{**OVER_NET, "people": THREE, "sr": 50.0}])
     with pytest.raises(ValueError, match="over the net limit keep SNAP in 2028-10"):
-        summarize.with_net_practice(runs, runs.spm_state(), ["GA"])
+        summarize.with_net_practice(runs, runs.spm_state(), {"GA": 3})
+
+
+SIZES = ("0", "-1", "2.5", "3.0", "true", "null", '"3"')
 
 
 @pytest.mark.parametrize(
     ("listed", "message"),
     [
-        (["GA", "GA"], "list each state once"),
-        ("GA", "list each state once"),
-        (["ID"], "lists ID"),
-        (["ga"], "lists ga"),
+        ('{"GA": 3, "GA": 1}', "appears twice in GA, GA"),
+        ('["GA"]', "smallest size denied"),
+        ('"GA"', "smallest size denied"),
+        ('{"ID": 3}', "lists ID"),
+        ('{"ga": 3}', "lists ga"),
+        *((f'{{"KY": 1, "GA": {size}}}', "whole number from 1 for GA") for size in SIZES),
     ],
 )
 def test_a_wrong_net_practice_list_stops(tmp_path, monkeypatch, listed, message):
     path = tmp_path / "list.json"
     monkeypatch.setattr(run_config, "NET_PRACTICE", path)
-    path.write_text(json.dumps({"states": ["GA"]}))
-    assert summarize.net_practice_states({"GA", "KY"}) == ["GA"]
-    path.write_text(json.dumps({"states": listed}))
+    for good in ({"GA": 3, "KY": 1}, {}):
+        path.write_text(json.dumps({"states": good}))
+        assert summarize.net_practice_states({"GA", "KY"}) == good
+    path.write_text(f'{{"states": {listed}}}')
     with pytest.raises(ValueError, match=message):
         summarize.net_practice_states({"GA", "KY"})
 
@@ -569,7 +697,11 @@ def table_of(units):
     runs = made_up(units)
     params = pd.read_csv(run_config.BBCE_PARAMS)
     table = summarize.state_table(
-        runs, runs.spm_state(), params, USDA["state_share_losing"]
+        runs,
+        runs.spm_state(),
+        params,
+        USDA["state_share_losing"],
+        USDA_LIST["states"],
     )
     return runs, table
 
@@ -609,12 +741,90 @@ def test_states_add_up_to_the_nation():
 def test_a_state_without_rules_or_a_usda_share_stops():
     runs = made_up(STATE_UNITS)
     state, params = runs.spm_state(), pd.read_csv(run_config.BBCE_PARAMS)
+    shares = USDA["state_share_losing"]
     with pytest.raises(ValueError, match="no BBCE rules"):
-        summarize.state_table(
-            runs, state, params[params.state != "TX"], USDA["state_share_losing"]
-        )
+        summarize.state_table(runs, state, params[params.state != "TX"], shares, {})
     with pytest.raises(KeyError, match="TX"):
-        summarize.state_table(runs, state, params, {"PA": 0.1, "ID": 0.1})
+        summarize.state_table(runs, state, params, {"PA": 0.1, "ID": 0.1}, {})
+
+
+def limits(gross, hheod, asset) -> dict:
+    return dict(zip(summarize.LISTED_LIMITS, (gross, hheod, asset), strict=True))
+
+
+def test_usdas_limits_are_beside_ours_with_the_differences_marked():
+    none = "non-BBCE"
+    ours = {
+        "AA": ("2", "2", "none"),
+        "BB": ("1.65", "none", "25000"),
+        "CC": ("2.0", "2", "SNAP limits"),
+        "DD": (none, none, none),
+        "EE": (none, none, none),
+        "FF": ("2", "2", "none"),
+    }
+    usda = {
+        "AA": limits("1.3", "1.3", "none"),
+        "BB": limits("1.65", "1.65", "25000"),
+        "CC": limits("2", "1.5 with earned income", "none"),
+        "EE": limits("2", "2", "none"),
+    }
+    rules = pd.DataFrame([{"state": st, **limits(*x)} for st, x in ours.items()])
+    table = summarize.with_usda_limits(rules, usda).set_index("state")
+    differs = table[[f"{name}_differs" for name in summarize.LISTED_LIMITS]]
+    assert dict(zip(table.index, differs.to_numpy().tolist())) == {
+        "AA": [True, True, False],
+        "BB": [False, True, False],
+        "CC": [False, True, True],
+        # Neither has BBCE, only USDA lists it, and only the model has it.
+        "DD": [False, False, False],
+        "EE": [True, True, True],
+        "FF": [True, True, True],
+    }
+    for name in summarize.LISTED_LIMITS:
+        assert table[name].tolist() == rules[name].tolist()
+        assert table[f"usda_{name}"].to_dict() == {
+            st: usda[st][name] if st in usda else "not listed" for st in ours
+        }
+    with pytest.raises(ValueError, match="USDA's list has CC, unknown"):
+        summarize.with_usda_limits(rules[rules.state != "CC"], usda)
+
+
+def test_the_state_table_marks_ohio():
+    """The model admits Ohio households up to 200% of the guideline. USDA lists 130%."""
+    _, table = table_of([{**KEEPS, "state": "OH"}, {**KEEPS, "state": "PA"}])
+    rows = table.set_index("state")
+    assert float(rows.gross_limit_share_fpg["OH"]) == 2
+    assert float(rows.usda_gross_limit_share_fpg["OH"]) == 1.3
+    marks = [f"{name}_differs" for name in summarize.LISTED_LIMITS]
+    assert rows.loc["OH", marks].tolist() == [True, True, False]
+    assert rows.loc["PA", marks].tolist() == [False] * 3
+
+
+def test_usdas_list_is_complete():
+    listed = USDA_LIST["states"]
+    assert len(listed) == 44  # the page's own count
+    assert listed.keys() <= set(pd.read_csv(run_config.BBCE_PARAMS)["state"])
+    assert USDA_LIST["_notes"].keys() <= listed.keys()
+    for row in listed.values():
+        assert row.keys() == set(summarize.LISTED_LIMITS)
+    with_assets = {st for st, row in listed.items() if row["asset_limit_usd"] != "none"}
+    assert with_assets == {"AR", "LA", "NE", "TX"}
+
+
+def test_the_notes_give_both_loss_rates_and_the_sources():
+    whole = {"loss_rate_reporters": 0.1234, "loss_rate_added": None}
+    notes = summarize.state_notes(whole, USDA_LIST, "2027-01-20T00:00:00Z")
+    assert "- Households that reported SNAP: 12.3%\n" in notes
+    assert "- Households we add: not available\n" in notes
+    model = run_config.CONFIG["policyengine_us"]
+    for fact in (
+        "2027-01-20T00:00:00Z",
+        f"policyengine-us {model['release']} (commit {model['rev']})",
+        run_config.DATA_BUILD_ID,
+        f"({USDA_LIST['url']}), updated {USDA_LIST['page_updated']}",
+        *USDA_LIST["_notes"].values(),
+    ):
+        assert fact in notes
 
 
 # Groups must add up, whatever the units -----------------------------------
@@ -670,10 +880,13 @@ def test_groups_add_up_to_the_nation(seed):
 
 @pytest.fixture
 def run_main(tmp_path, monkeypatch):
-    """Save made-up runs the way the national ones are, run the script on them, and
-    return the summary, the 2029 state table and the record's details."""
+    """Save made-up runs the way the national ones are, run the script on them with a
+    net practice list, and return the summary, the 2029 state table and the record's
+    details. The committed list isn't used, so it can change without these tests."""
+    net_practice = tmp_path / "net_practice.json"
+    monkeypatch.setattr(run_config, "NET_PRACTICE", net_practice)
     monkeypatch.setattr(summarize, "RESULTS", tmp_path)
-    monkeypatch.setattr(run_config, "start", lambda _: {})
+    monkeypatch.setattr(run_config, "start", lambda _: {"run_utc": "2027-01-20"})
     monkeypatch.setattr(
         bbce_params, "read", lambda: pd.read_csv(run_config.BBCE_PARAMS)
     )
@@ -693,7 +906,8 @@ def run_main(tmp_path, monkeypatch):
 
     monkeypatch.setattr(run_config, "publish", publish)
 
-    def run(units, without=()):
+    def run(units, without=(), listed=None):
+        net_practice.write_text(json.dumps({"states": listed or {}}))
         runs = made_up(units)
         for scenario, arrays in (("baseline", runs.b), ("reform", runs.r)):
             kept = {
@@ -726,7 +940,7 @@ MAIN_UNITS = [
 ]
 
 
-def test_the_script_writes_every_output(run_main):
+def test_the_script_writes_every_output(run_main, tmp_path):
     summary, states, record = run_main(MAIN_UNITS)
     assert summary["unavailable_outputs"] == record["unavailable_outputs"] == {}
     assert summarize.DETAIL_OUTPUTS.keys() <= summary.keys()
@@ -734,7 +948,12 @@ def test_the_script_writes_every_output(run_main):
     runs = made_up(MAIN_UNITS)
     expected = summarize.national(runs, USDA["baseline_benefits_fy2029"])
     assert whole == json.loads(json.dumps(summarize.to_jsonable(expected)))
-    assert summary["net_income_practice_fy2029"]["all"] == whole
+    practice = summary["net_income_practice_fy2029"]
+    assert practice["states"] == {} and practice["all"] == whole
+    notes = (tmp_path / "states_fy2029_notes.md").read_text()
+    assert f"that reported SNAP: {whole['loss_rate_reporters']:.1%}\n" in notes
+    assert f"we add: {whole['loss_rate_added']:.1%}\n" in notes
+    assert "made at 2027-01-20" in notes
     assert states["cut"].sum() == pytest.approx(whole["cut"])
     assert summary["school_children_losing_snap_fy2029"]["total"] == 9 + 2 + 1 + 4 + (
         16 + 32
@@ -754,6 +973,31 @@ def test_the_script_writes_every_output(run_main):
     assert reweighted["entering"] == pytest.approx(3 * 0.054 / income)
     entry = summary["poverty_entry_by_test_cy2029"]["all"]
     assert entry["entering"] == main["entering"]
+
+
+def test_a_filled_net_practice_list_changes_only_the_sensitivity(run_main):
+    """Units of weight 2 (three people in Georgia) and 7 (one in Arkansas) get $100 a
+    month now, fail the net test and are denied. The one-person Georgia unit isn't."""
+    units = [
+        *MAIN_UNITS,
+        {**OVER_NET, "state": "AR", "w": 7.0},
+        {**OVER_NET, "w": 64.0},
+    ]
+    main, main_states, _ = run_main(units)
+    listed = {"AL": 3, "AR": 1, "GA": 3, "NM": 3}
+    summary, states, _ = run_main(units, listed=listed)
+    practice = summary.pop("net_income_practice_fy2029")
+    whole = main["fy2029"]["all"]
+    assert practice["states"] == listed
+    assert practice["avg_month_units_removed"] == pytest.approx(9)
+    assert practice["baseline_snap_removed"] == pytest.approx(9 * 1_200)
+    after = practice["all"]
+    assert after["avg_month_losers"] == pytest.approx(whole["avg_month_losers"] - 9)
+    assert after["avg_month_units"] == pytest.approx(whole["avg_month_units"] - 9)
+    assert after["cut"] == pytest.approx(whole["cut"] - 9 * 1_200)
+    del main["net_income_practice_fy2029"]
+    assert summary == main
+    pd.testing.assert_frame_equal(states, main_states)
 
 
 def test_older_runs_name_what_they_cant_give(run_main, capsys):

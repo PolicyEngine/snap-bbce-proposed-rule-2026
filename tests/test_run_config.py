@@ -395,12 +395,10 @@ def test_changed_sources_stop(results, tmp_path, monkeypatch):
     other = tmp_path / "usda_inputs.json"
     other.write_text("{}")
     step = run_config.STEPS[run_config.SUMMARY]
-    monkeypatch.setitem(
-        run_config.STEPS,
-        run_config.SUMMARY,
-        replace(step, sources=(run_config.BBCE_PARAMS, other, run_config.NET_PRACTICE)),
-    )
-    with pytest.raises(ValueError, match="other versions of sources/usda_inputs.json"):
+    sources = [other if p == run_config.USDA_INPUTS else p for p in step.sources]
+    changed = replace(step, sources=tuple(sources))
+    monkeypatch.setitem(run_config.STEPS, run_config.SUMMARY, changed)
+    with pytest.raises(ValueError, match="other versions of sources/usda_inputs.json$"):
         run_config.load(run_config.SUMMARY)
 
 
@@ -482,19 +480,20 @@ def test_a_summary_that_left_outputs_out_cant_be_stamped(results):
         stamp.collect()
 
 
-def test_a_new_net_practice_list_needs_only_a_new_summary(
-    results, tmp_path, monkeypatch
+@pytest.mark.parametrize("source", [run_config.NET_PRACTICE, run_config.USDA_LIMITS])
+def test_a_new_list_of_states_needs_only_a_new_summary(
+    results, tmp_path, monkeypatch, source
 ):
-    """Filling in the list mustn't call for another set of national runs."""
-    other = tmp_path / run_config.NET_PRACTICE.name
-    other.write_text('{"states": ["GA"]}')
+    """Changing either list mustn't call for another set of national runs."""
+    other = tmp_path / source.name
+    other.write_text('{"states": {}}')
     step = run_config.STEPS[run_config.SUMMARY]
-    sources = [other if p == run_config.NET_PRACTICE else p for p in step.sources]
+    sources = [other if p == source else p for p in step.sources]
     changed = replace(step, sources=tuple(sources))
     monkeypatch.setitem(run_config.STEPS, run_config.SUMMARY, changed)
     for name in run_config.RUNS:
         run_config.load(name)
-    with pytest.raises(ValueError, match="versions of sources/net_practice_states"):
+    with pytest.raises(ValueError, match=f"versions of sources/{source.name}$"):
         run_config.load(run_config.SUMMARY)
 
 
