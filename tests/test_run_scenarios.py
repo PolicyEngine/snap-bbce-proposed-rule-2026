@@ -13,7 +13,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import batches  # noqa: E402
-import households  # noqa: E402
 import run_config  # noqa: E402
 import run_scenarios  # noqa: E402
 
@@ -291,51 +290,3 @@ def test_reported_snap_would_otherwise_keep_the_other_benefits(small_run, monkey
     for name in ("school_meal_net_subsidy_2029", "wic_2029"):
         assert current[name].any()
         np.testing.assert_array_equal(proposed[name], current[name])
-
-
-@pytest.mark.parametrize("limits", [[3_000.0], [3_250.0, 3_500.0]])
-def test_the_savings_example_has_a_point_on_each_side_of_the_limit(
-    tmp_path, monkeypatch, limits
-):
-    def point(earnings: float, savings: float = 0) -> dict:
-        row = {"earnings": earnings, "savings": savings}
-        for name in households.SCENARIOS:
-            passes = name == "current" or savings <= limits[0]
-            row |= {f"snap_{name}": 100.0 * passes, f"net_income_{name}": earnings}
-        return row
-
-    def sweep(variable, start, stop, count, base) -> pd.DataFrame:
-        key = "earnings" if variable == "employment_income" else "savings"
-        rows = [
-            point(**{"earnings": 0, **base, key: float(x)})
-            for x in np.linspace(start, stop, count)
-        ]
-        other = "savings" if key == "earnings" else "earnings"
-        return pd.DataFrame(rows).drop(columns=other).rename(columns={key: variable})
-
-    def publish(name, details, files):
-        for file, save in files.items():
-            save(tmp_path / file)
-
-    edges = [
-        f"{kind}_dollar_{w}_snap_2029-{m}"
-        for m in ("01", "10")
-        for kind, w in (("last", "with"), ("first", "without"))
-    ]
-    monkeypatch.setattr(households, "cliffs", lambda: dict.fromkeys(edges, 37_488.0))
-    monkeypatch.setattr(households, "asset_limits", lambda: limits)
-    monkeypatch.setattr(households, "point", point)
-    monkeypatch.setattr(households, "sweep", sweep)
-    monkeypatch.setattr(run_config, "start", lambda name: {})
-    monkeypatch.setattr(run_config, "publish", publish)
-    households.main()
-
-    table = pd.read_csv(tmp_path / "example_savings.csv")
-    assert table["savings"].is_monotonic_increasing and table["savings"].is_unique
-    assert not table.isna().any(axis=None)
-    snap = table.set_index("savings")["snap_proposed"]
-    assert snap[limits[0]] > 0 == snap[limits[0] + 0.01]
-    facts = json.loads((tmp_path / "example_facts.json").read_text())
-    assert facts["asset_limits"] == limits
-    points = [row["savings"] for row in facts["savings_points"]]
-    assert points == sorted({0, *limits, *(x + 0.01 for x in limits), 5_000})

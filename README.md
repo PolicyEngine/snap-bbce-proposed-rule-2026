@@ -61,7 +61,7 @@ done; done
 
 The parentheses and `set -e` stop the whole sequence at the first failure. If `bbce_params.py` changes the table or its record in `sources/`, commit them before the next step: the national runs and `stamp.py` refuse uncommitted code or inputs.
 
-`sources/run_config.json` names the model commit and the dataset. The scripts stop before a simulation starts if the installed policyengine-us, the dataset file or its columns don't match. The model check compares every installed policyengine-us file except tests with that commit in a local clone, whose path `POLICYENGINE_US_REPO` can set.
+`sources/run_config.json` names the model commit and the dataset. The scripts stop before a simulation starts if the installed policyengine-us, the dataset file or its columns don't match. The national runs also stop first if the model lacks a variable they save about SNAP units, or defines it for another entity or period. The model check compares every installed policyengine-us file except tests with that commit in a local clone, whose path `POLICYENGINE_US_REPO` can set.
 
 Each script writes a record with its results (`results/run_*.json` or `results/record_*.json`): the model, the dataset, and the hashes of the scripts that made them and of the files it read and wrote. `STEPS` in `scripts/run_config.py` lists every record and what it must describe. Before a script uses another's files, it checks that step and every step before it, so an interrupted run, an older file or a changed script stops the sequence. A run that fails leaves the last finished results in place. If it's cut off in the moment when the new files replace the old ones, the next step refuses them and that run has to be repeated.
 
@@ -90,13 +90,37 @@ After an interruption, run the same commands again. A run that already has a goo
 
 Each batch holds whole households. That gives the same results as one run only if nothing depends on people in another household, so the scripts use policyengine-us's own checks for that: `split` stops if a link in the dataset crosses households, and a batch stops if a formula needs the whole population. Income deciles do need it, so the join computes them over all households with the model's own formula.
 
+## What the national runs save
+
+Beside SNAP, the federal tests and the 2029 outcomes, each run saves what describes the units that lose SNAP. `run_scenarios.py` lists these variables in `ANNUAL_DETAILS`, `MEAL_TIERS` and `MONTHLY_DETAILS`, each with its entity:
+
+- For each person: age, SNAP's disability flag, whether SNAP excludes the person from the unit, usual weekly hours, earned income, K-12 enrollment, Medicaid enrollment and monthly WIC.
+- For each unit: monthly SNAP earned income, the income ratio that sets school meal tiers and the school meal take-up flag.
+- For 2029, the lunch and breakfast tiers of each unit and child.
+
+Both scenarios save WIC, Medicaid enrollment and the meal tiers, because the proposal can change them. Only the baseline saves the rest. Another run is the only way to get an array that wasn't saved.
+
 ## Outputs
 
-- `results/example_*.csv` and `results/example_facts.json`: the household examples.
-- `results/summary.json`: national budget, participation, poverty, fiscal-year comparison with USDA, and the reweighted estimates.
-- `results/states.csv` and `results/deciles.csv`.
+- `results/example_earnings.csv`, `results/example_savings.csv` and `results/example_facts.json`: monthly SNAP in fiscal 2027 for a Philadelphia parent with children aged 6 and 9, who pays $1,500 a month in rent with utilities included. The script reads the federal limits from the model and adds points on each side of them.
+- `results/summary.json`: national budget, participation, poverty, fiscal-year comparison with USDA, and the reweighted estimates. For fiscal 2029 and all states and DC, unless noted:
+  - `fy2029.all`: units losing SNAP over income and over only assets, their average benefits and the cut from each group; the share of units over the asset limit, the share that SSI or TANF keeps categorically eligible, and the loss rates of units that reported SNAP and of the others.
+  - `household_types_fy2029`: the same split by USDA's household types. A unit's type depends on its members, so people whom SNAP excludes don't count.
+  - `one_person_units_18_59_fy2029`: units of one person aged 18 to 59, by whether the person worked in the year.
+  - `school_children_losing_snap_fy2029`: children aged 5 to 17 in units losing SNAP, by family income.
+  - `poverty_entry_by_test_cy2029`: people entering poverty in 2029, by the test their unit failed in the first month of 2029 in which it lost SNAP.
+  - `usda_shares_fy2029` and `poverty_cy2029_at_usda_shares`: results when 5.4% of units lose SNAP over income and 11.5% over only assets, as USDA estimates. Each unit gets one weight for the year, and the caseload keeps its size. The script stops if the shares don't come out at USDA's. The weights change the baseline too, so the poverty table has its own baseline rates.
+  - `net_income_practice_fy2029`: a sensitivity, described below.
+  - `unavailable_outputs`: outputs that the runs lack arrays for.
+- `results/states.csv` (calendar 2029), `results/states_fy2029.csv` and `results/deciles.csv`. The fiscal 2029 table has the split by test, the dollars, USDA's share, the state's BBCE rules in the model and the unweighted number of units that got SNAP, or lost it, in any month.
 - `results/post_charts.json`: the data behind the post's charts.
 - `results/net_test_gap.json`: the size of the net income test gap described above.
 - `results/PROVENANCE.json`: every record above, written by `stamp.py` once it finds one complete set.
 
-`tests/test_invariants.py` checks that the rule never raises SNAP, changes nothing in states without BBCE, changes SNAP only where categorical eligibility is lost, and that the state and decile tables add up to the national totals.
+Runs from before the scripts saved these details can't give the household types, one-person units, school children or net income sensitivity. `summarize.py` names each output it can't make and the arrays it lacks, and leaves it out of `summary.json`; `stamp.py` then refuses the set.
+
+### Net income practice
+
+Some state manuals deny a household of three or more members over the federal net income limit even when it has BBCE. `sources/net_practice_states.json` lists states to treat that way. For them, `summarize.py` removes current-law SNAP from units that have at least three members, fail the federal net income test and aren't categorically eligible through SSI or TANF, and computes the national results again. It's a sensitivity, not the main estimate. The list is empty now, and an empty list must reproduce the main results exactly. A change to the list needs only `summarize.py` and the steps after it, not the national runs.
+
+`tests/test_invariants.py` checks that the rule never raises SNAP, changes nothing in states without BBCE, changes SNAP only where categorical eligibility is lost, and that the state and decile tables add up to the national totals. `tests/test_summarize.py` checks every summary figure on made-up units with answers worked out by hand.

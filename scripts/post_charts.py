@@ -5,8 +5,8 @@
 Writes results/post_charts.json, then results/record_post_charts.json. Stops
 unless households.py, summarize.py and the national runs behind them match the
 configured model and dataset and the files now in results/. One entry per figure:
-- figure_1: annual SNAP by earnings (example_earnings.csv);
-- figure_2: annual SNAP by savings (example_savings.csv);
+- figure_1: monthly SNAP by monthly earnings (example_earnings.csv);
+- figure_2: monthly SNAP by savings (example_savings.csv);
 - figure_3: average change in household net income by decile (deciles.csv);
 - figure_4: share of SNAP units losing SNAP in an average month by state
   (states.csv), with the national share as the summary value.

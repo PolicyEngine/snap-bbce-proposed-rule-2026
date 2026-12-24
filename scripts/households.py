@@ -1,20 +1,30 @@
-"""Household examples: a Philadelphia single parent of two in 2029.
+"""Household example: a Philadelphia parent with children aged 6 and 9.
 
-Computes annual SNAP and household net income under current law and under the
-proposed rule (BBCE removed from SNAP's categorical eligibility list) by annual
-earnings and by bank balance, plus the federal gross income cliffs.
+Computes one month's SNAP in fiscal 2027 under current law and under the proposed
+rule (BBCE removed from SNAP's categorical eligibility list), by monthly earnings and
+by bank balance. The family pays $1,500 a month in rent with utilities included. It
+has no savings except where the example varies them.
 
     .venv/bin/python -I scripts/households.py
 
-Writes results/example_earnings.csv, results/example_savings.csv and
-results/example_facts.json, then results/record_households.json. Stops if the
-installed policyengine-us isn't the configured commit.
+The federal limits come from the installed model: the gross income limit is the
+highest whole-dollar monthly earnings that pass the model's own test, and the asset
+limit is its parameter. Writes to results/:
+- example_earnings.csv: monthly SNAP by monthly earnings, every $50 and at the points
+  around the gross income limit and the earnings where SNAP ends;
+- example_savings.csv: monthly SNAP by savings, with earnings at the gross limit;
+- example_facts.json: the limits and the points the post quotes.
+
+Then it writes results/record_households.json. Stops if the installed
+policyengine-us isn't the configured commit, if an amount differs between the months of
+the fiscal year, or if a point doesn't show what the example is for.
 """
 
 from __future__ import annotations
 
 import json
 import sys
+from copy import deepcopy
 from pathlib import Path
 
 import numpy as np
@@ -24,155 +34,186 @@ from policyengine_us import Simulation
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import run_config  # noqa: E402
-from run_config import YEAR  # noqa: E402
 
-RENT = 1_500 * 12
-REFORM = run_config.REFORMS["reform"]
-SCENARIOS = {"current": None, "proposed": REFORM}
+# Fiscal 2027. The model takes incomes by calendar year, so both years need them.
+MONTHS = [f"2026-{m:02d}" for m in (10, 11, 12)] + [
+    f"2027-{m:02d}" for m in range(1, 10)
+]
+YEARS = (2026, 2027)
+MONTHLY_RENT = 1_500
+SCENARIOS = {"current": None, "proposed": run_config.REFORMS["reform"]}
+GROSS_TEST = "meets_snap_gross_income_test"
+# The model's input for each amount the example varies, and the inputs per amount:
+# earnings are monthly here and annual in the model.
+INPUTS = {"earnings": ("employment_income", 12), "savings": ("bank_account_assets", 1)}
+# The sweeps cover every whole dollar up to these amounts.
+MOST = {"earnings": 6_000, "savings": 10_000}
+STEP = {"earnings": 50, "savings": 100}
+# How far over the gross income limit the post's comparison goes.
+RAISE = 100
 
 
-def situation(earnings: float = 0, savings: float = 0, axis=None) -> dict:
-    people = {
-        "parent": {
-            "age": {YEAR: 30},
-            "employment_income": {YEAR: earnings},
-            "rent": {YEAR: RENT},
-            "bank_account_assets": {YEAR: savings},
-        },
-        "child_5": {"age": {YEAR: 5}},
-        "child_3": {"age": {YEAR: 3}},
+def situation(*families: tuple[float, float]) -> dict:
+    """The family once for each pair of monthly earnings and savings."""
+
+    def yearly(amount: float) -> dict:
+        return dict.fromkeys(YEARS, amount)
+
+    out = {
+        "people": {},
+        "families": {},
+        "marital_units": {},
+        "tax_units": {},
+        "spm_units": {},
+        "households": {},
     }
-    members = list(people)
-    s = {
-        "people": people,
-        "families": {"family": {"members": members}},
-        "marital_units": {
-            "parent_mu": {"members": ["parent"]},
-            "child_5_mu": {"members": ["child_5"]},
-            "child_3_mu": {"members": ["child_3"]},
-        },
-        "tax_units": {"tax_unit": {"members": members}},
-        "spm_units": {"spm_unit": {"members": members}},
-        "households": {
-            "household": {
-                "members": members,
-                "state_code": {YEAR: "PA"},
-                "county_str": {YEAR: "PHILADELPHIA_COUNTY_PA"},
-            }
-        },
-    }
-    if axis is not None:
-        s["axes"] = [[axis]]
-    return s
-
-
-def sweep(
-    variable: str, start: float, stop: float, count: int, base: dict
-) -> pd.DataFrame:
-    axis = {"name": variable, "min": start, "max": stop, "count": count, "period": YEAR}
-    frames = {}
-    for name, reform in SCENARIOS.items():
-        sim = Simulation(situation=situation(**base, axis=axis), reform=reform)
-        frames[name] = {
-            "snap": np.asarray(sim.calculate("snap", YEAR)),
-            "net_income": np.asarray(sim.calculate("household_net_income", YEAR)),
+    for i, (earnings, savings) in enumerate(families):
+        people = {
+            f"parent_{i}": {
+                "age": yearly(30),
+                "employment_income": yearly(earnings * 12),
+                "rent": yearly(MONTHLY_RENT * 12),
+                "bank_account_assets": yearly(savings),
+            },
+            f"child_9_{i}": {"age": yearly(9)},
+            f"child_6_{i}": {"age": yearly(6)},
         }
-    x = np.linspace(start, stop, count)
-    return pd.DataFrame(
-        {
-            variable: x,
-            "snap_current": frames["current"]["snap"],
-            "snap_proposed": frames["proposed"]["snap"],
-            "net_income_current": frames["current"]["net_income"],
-            "net_income_proposed": frames["proposed"]["net_income"],
+        members = list(people)
+        out["people"] |= people
+        out["marital_units"] |= {f"{name}_mu": {"members": [name]} for name in members}
+        for group in ("families", "tax_units", "spm_units"):
+            out[group][f"{group}_{i}"] = {"members": members}
+        out["households"][f"household_{i}"] = {
+            "members": members,
+            "state_code": yearly("PA"),
+            "county_str": yearly("PHILADELPHIA_COUNTY_PA"),
         }
-    )
-
-
-def point(earnings: float, savings: float = 0) -> dict:
-    row = {"earnings": earnings, "savings": savings}
-    for name, reform in SCENARIOS.items():
-        sim = Simulation(situation=situation(earnings, savings), reform=reform)
-        row[f"snap_{name}"] = float(sim.calculate("snap", YEAR).sum())
-        row[f"net_income_{name}"] = float(
-            sim.calculate("household_net_income", YEAR).sum()
-        )
-        row[f"school_meals_{name}"] = float(
-            sim.calculate("school_meal_net_subsidy", YEAR).sum()
-        )
-        row[f"premium_tax_credit_{name}"] = float(
-            sim.calculate("premium_tax_credit", YEAR).sum()
-        )
-        row[f"parent_medicaid_{name}"] = bool(
-            np.asarray(sim.calculate("is_medicaid_eligible", YEAR))[0]
-        )
-    return row
-
-
-def cliffs() -> dict:
-    """Highest annual earnings with SNAP in January and in October under the rule."""
-    out = {}
-    axis = {
-        "name": "employment_income",
-        "min": 36_000,
-        "max": 40_000,
-        "count": 4_001,
-        "period": YEAR,
-    }
-    sim = Simulation(situation=situation(axis=axis), reform=REFORM)
-    x = np.linspace(36_000, 40_000, 4_001)
-    for month in ("2029-01", "2029-10"):
-        snap = np.asarray(sim.calculate("snap", month))
-        out[f"last_dollar_with_snap_{month}"] = float(x[snap > 0].max())
-        out[f"first_dollar_without_snap_{month}"] = float(x[snap == 0].min())
-    base = Simulation(situation=situation())
-    for month in ("2029-01", "2029-10"):
-        # snap_fpg is the monthly guideline for the SNAP unit.
-        out[f"snap_fpg_annual_{month}"] = (
-            float(base.calculate("snap_fpg", month).sum()) * 12
-        )
     return out
 
 
-def asset_limits() -> list[float]:
-    """The SNAP asset limits that apply to this family during the year."""
-    months = [f"{YEAR}-{m:02d}" for m in range(1, 13)]
-    return sorted(set(run_config.asset_limits(months).values()))
+def one_month(by_month: dict[str, np.ndarray], what: str) -> np.ndarray:
+    """The amounts of any month. Stops if the months differ, because the post gives one
+    month's amounts for the whole fiscal year."""
+    first = by_month[MONTHS[0]]
+    for month, values in by_month.items():
+        if not np.array_equal(values, first):
+            raise ValueError(f"{what} differs between {MONTHS[0]} and {month}")
+    return first
+
+
+def example(family: dict) -> pd.DataFrame:
+    """A month's SNAP under both sets of rules and the gross income test's result, for
+    each copy of the family in a situation."""
+    columns = {}
+    for name, reform in SCENARIOS.items():
+        # A copy, because building a simulation can change the situation it's given.
+        sim = Simulation(situation=deepcopy(family), reform=reform)
+        wanted = {f"snap_{name}": "snap"}
+        if name == "current":
+            wanted["passes_gross_test"] = GROSS_TEST
+        for column, variable in wanted.items():
+            columns[column] = one_month(
+                {m: np.asarray(sim.calculate(variable, m)) for m in MONTHS}, column
+            )
+    return pd.DataFrame(columns)
+
+
+def points(*families: tuple[float, float]) -> list[dict]:
+    """SNAP for each pair of monthly earnings and savings."""
+    snap = example(situation(*families))[[f"snap_{name}" for name in SCENARIOS]]
+    return [
+        {"earnings": earnings, "savings": savings, **row}
+        for (earnings, savings), row in zip(
+            families, snap.astype(float).to_dict("records"), strict=True
+        )
+    ]
+
+
+def sweep(name: str, earnings: float = 0) -> pd.DataFrame:
+    """``example`` at every whole dollar of monthly earnings, or of savings with set
+    earnings."""
+    variable, per_amount = INPUTS[name]
+    most = MOST[name]
+    family = situation((earnings, 0))
+    family["axes"] = [
+        [
+            {
+                "name": variable,
+                "min": 0,
+                "max": most * per_amount,
+                "count": most + 1,
+                "period": year,
+            }
+            for year in YEARS
+        ]
+    ]
+    out = example(family)
+    out.insert(0, name, np.arange(most + 1))
+    return out
+
+
+def last_before_change(table: pd.DataFrame, name: str, holds: pd.Series) -> int:
+    """The highest amount in a sweep for which ``holds`` is true. Stops unless it's
+    true up to there and false from the next dollar on."""
+    count = int(holds.sum())
+    if not 0 < count < len(holds) or not holds.iloc[:count].all():
+        raise ValueError(f"the example has no single point of change in {name}")
+    return int(table[name].iloc[count - 1])
+
+
+def check_points(at: dict, *over: dict) -> None:
+    """Stop unless the proposal changes nothing at a limit and ends SNAP over it."""
+    if not at["snap_current"] == at["snap_proposed"] > 0:
+        raise ValueError(f"the proposal should leave SNAP as it is at {at}")
+    for row in over:
+        if not row["snap_current"] > 0 == row["snap_proposed"]:
+            raise ValueError(f"only the proposal should end SNAP at {row}")
+
+
+def thin(table: pd.DataFrame, name: str, extra: list[dict]) -> pd.DataFrame:
+    """A sweep's rows at every step, and extra points, in order."""
+    columns = [name, "snap_current", "snap_proposed"]
+    rows = pd.concat(
+        [
+            table.loc[table[name] % STEP[name] == 0, columns],
+            pd.DataFrame(extra)[columns],
+        ]
+    )
+    return rows.drop_duplicates(name).sort_values(name)
 
 
 def main() -> None:
     stamp = run_config.start(run_config.HOUSEHOLDS)
-    earnings = sweep("employment_income", 0, 70_000, 141, {"savings": 0})
-    earnings = earnings.rename(columns={"employment_income": "earnings"})
-    savings = sweep("bank_account_assets", 0, 10_000, 101, {"earnings": 30_000})
-    savings = savings.rename(columns={"bank_account_assets": "savings"})
-    facts = cliffs()
-    # Points just either side of each cliff and of the asset limit.
-    extra_earnings = []
-    for month in ("2029-01", "2029-10"):
-        last = facts[f"last_dollar_with_snap_{month}"]
-        extra_earnings += [last, last + 0.01]
-    extra = pd.DataFrame([point(e) for e in extra_earnings])
-    earnings = (
-        pd.concat([earnings, extra[earnings.columns]])
-        .drop_duplicates("earnings")
-        .sort_values("earnings")
+    by_earnings = sweep("earnings")
+    limit = last_before_change(
+        by_earnings, "earnings", by_earnings["passes_gross_test"]
     )
-    limits = asset_limits()
-    edges = [s for limit in limits for s in (limit, limit + 0.01)]
-    extra_s = pd.DataFrame([point(30_000, s) for s in edges])[
-        ["savings"] + [c for c in savings.columns if c != "savings"]
-    ]
-    savings = (
-        pd.concat([savings, extra_s]).drop_duplicates("savings").sort_values("savings")
+    last_with_snap = last_before_change(
+        by_earnings, "earnings", by_earnings["snap_current"] > 0
     )
-    facts["table"] = [
-        point(e) for e in (30_000, 37_000, 38_500, 40_000, 41_500, 45_000)
-    ]
-    facts["asset_limits"] = limits
-    facts["savings_points"] = [
-        point(30_000, s) for s in sorted({0, *edges, max(5_000, *edges)})
-    ]
+    asset_limits = set(run_config.asset_limits(MONTHS).values())
+    if len(asset_limits) != 1:
+        raise ValueError(f"the asset limit changes during the year: {asset_limits}")
+    asset_limit = asset_limits.pop()
+
+    around = [(e, 0) for e in (limit, limit + 0.01, limit + RAISE)]
+    around += [(limit, s) for s in (asset_limit, asset_limit + 1)]
+    around += [(e, 0) for e in (last_with_snap, last_with_snap + 1)]
+    found = points(*around)
+    earnings_points, savings_points, ends = found[:3], found[3:5], found[5:]
+    check_points(*earnings_points)
+    check_points(*savings_points)
+    earnings = thin(by_earnings, "earnings", [*earnings_points, *ends])
+    savings = thin(sweep("savings", earnings=limit), "savings", savings_points)
+
+    facts = {
+        "months": MONTHS,
+        "gross_income_limit": limit,
+        "asset_limit": asset_limit,
+        "earnings_points": earnings_points,
+        "savings_points": savings_points,
+        "lowest_earnings_without_snap": last_with_snap + 1,
+    }
     run_config.publish(
         run_config.HOUSEHOLDS,
         stamp,
@@ -182,9 +223,7 @@ def main() -> None:
             "example_facts.json": lambda p: p.write_text(json.dumps(facts, indent=2)),
         },
     )
-    print(json.dumps({k: v for k, v in facts.items() if k != "table"}, indent=1))
-    for row in facts["table"]:
-        print(row)
+    print(json.dumps(facts, indent=1))
 
 
 if __name__ == "__main__":
