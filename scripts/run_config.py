@@ -74,16 +74,21 @@ REPORTED_RECEIPT = {
 DROPPED_INPUTS = [k for k, v in REPORTED_RECEIPT.items() if v == "drop"]
 GROUPS = ("household", "tax_unit", "spm_unit", "family", "marital_unit")
 REQUIRED_COLUMNS = {
-    "person": ("person_id", "age", *(f"person_{group}_id" for group in GROUPS)),
+    # Without its last two columns, the model would count nobody as working or as
+    # receiving disability benefits, and the runs would save those zeros.
+    "person": (
+        "person_id",
+        "age",
+        *(f"person_{group}_id" for group in GROUPS),
+        "weekly_hours_worked_before_lsr",
+        "social_security_disability",
+    ),
     **{group: (f"{group}_id",) for group in GROUPS},
     "household": ("household_id", "household_weight"),
     "spm_unit": ("spm_unit_id", "takes_up_snap_if_eligible"),
 }
 if NET_TEST_GAP:
-    REQUIRED_COLUMNS["person"] += (
-        "social_security_disability",
-        "meets_ssi_disability_criteria",
-    )
+    REQUIRED_COLUMNS["person"] += ("meets_ssi_disability_criteria",)
 
 # The rule reaches the full caseload in fiscal 2029 (RIA). We need the months
 # of fiscal 2029 (October 2028 to September 2029) and calendar 2029.

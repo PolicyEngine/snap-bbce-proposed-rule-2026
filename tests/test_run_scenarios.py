@@ -3,6 +3,7 @@
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -50,7 +51,9 @@ def dataset(path: Path) -> None:
             "person_id": np.arange(3 * FAMILIES) + 1,
             "age": [35, 6, 3] * FAMILIES,
             "employment_income": [earnings, 0.0, 0.0] * FAMILIES,
-            "social_security_disability": 0.0,
+            "weekly_hours_worked_before_lsr": [40.0, 0.0, 0.0] * FAMILIES,
+            # Enough for SNAP to count the last parent as disabled.
+            "social_security_disability": [0.0] * (3 * FAMILIES - 3) + [1.0, 0.0, 0.0],
             "meets_ssi_disability_criteria": False,
         }
     )
@@ -120,6 +123,156 @@ def test_families_that_lose_snap_lose_what_came_with_it(small_run, batch):
     for name in (snap, meals):
         np.testing.assert_array_equal(proposed[name][~loses], current[name][~loses])
     np.testing.assert_array_equal(proposed[wic][-3:], current[wic][-3:])
+
+
+def test_a_run_saves_who_the_units_are_and_what_else_they_lose(small_run):
+    current, proposed = small_run("baseline"), small_run("reform")
+    parents = np.tile([True, False, False], FAMILIES)
+    pupils = np.tile([False, True, False], FAMILIES)
+    loses = np.array([True] * (FAMILIES - 1) + [False])
+    np.testing.assert_array_equal(current["age_2029"], [35, 6, 3] * FAMILIES)
+    np.testing.assert_array_equal(current["age_2029"], current["age"])
+    np.testing.assert_array_equal(
+        current["is_usda_disabled_2029"], parents & np.repeat(~loses, 3)
+    )
+    np.testing.assert_array_equal(
+        current["weekly_hours_worked_before_lsr_2029"], 40 * parents
+    )
+    np.testing.assert_allclose(current["earned_income_2029"], EARNINGS * parents, 1e-3)
+    np.testing.assert_allclose(
+        current["snap_earned_income_2029_01"], EARNINGS / 12, 1e-3
+    )
+    assert not current["is_snap_excluded_member_2029_01"].any()
+    np.testing.assert_array_equal(current["is_in_k12_school_2029"], pupils)
+    ratio = current["school_meal_fpg_ratio_2029"]
+    assert ((ratio > 1.85) & (ratio < 2)).all()
+    assert current["takes_up_school_meals_if_eligible_2029"].all()
+
+    # Over 185% of the guideline, lunch is free only through SNAP or TANF cash.
+    # Pennsylvania gives every pupil a free breakfast.
+    for unit in ("", "child_"):
+        lunch, breakfast = (
+            f"school_meal_{unit}lunch_tier_2029",
+            (f"school_meal_{unit}breakfast_tier_2029"),
+        )
+        lost = np.repeat(loses, 3) if unit else loses
+        assert set(current[lunch]) == {"FREE"}
+        np.testing.assert_array_equal(proposed[lunch], np.where(lost, "PAID", "FREE"))
+        assert set(current[breakfast]) == set(proposed[breakfast]) == {"FREE"}
+
+    toddlers = np.tile([False, False, True], FAMILIES)
+    np.testing.assert_array_equal(current["wic_2029_01"] > 0, toddlers)
+    np.testing.assert_array_equal(
+        proposed["wic_2029_01"] > 0, toddlers & np.repeat(~loses, 3)
+    )
+    assert len(proposed["medicaid_enrolled_2029"]) == 3 * FAMILIES
+    # The proposal can't change these, so its run leaves them out.
+    for name in ("age_2029", "is_usda_disabled_2029", "snap_earned_income_2029_01"):
+        assert name not in proposed
+
+
+# What a run saves about SNAP units ----------------------------------------
+
+
+def test_every_month_of_fiscal_2029_has_its_details():
+    saved = {
+        scenario: {
+            name
+            for part in run_config.PARTS
+            for name in run_scenarios.details(scenario, part)
+        }
+        for scenario in run_config.REFORMS
+    }
+    months = [f"2028_{m}" for m in (10, 11, 12)] + [
+        f"2029_{m:02d}" for m in range(1, 13)
+    ]
+    person_and_unit = ("lunch", "breakfast", "child_lunch", "child_breakfast")
+    both = {
+        *(f"wic_{m}" for m in months),
+        "medicaid_enrolled_2028",
+        "medicaid_enrolled_2029",
+        *(f"school_meal_{meal}_tier_2029" for meal in person_and_unit),
+    }
+    assert saved["reform"] == both
+    assert saved["baseline"] == both | {
+        *(f"is_snap_excluded_member_{m}" for m in months),
+        *(f"snap_earned_income_{m}" for m in months),
+        *(
+            f"{name}_{year}"
+            for year in (2028, 2029)
+            for name in (
+                "age",
+                "is_usda_disabled",
+                "weekly_hours_worked_before_lsr",
+                "earned_income",
+                "is_in_k12_school",
+                "school_meal_fpg_ratio",
+                "takes_up_school_meals_if_eligible",
+            )
+        ),
+    }
+
+
+def made_up_variables() -> dict:
+    """A model with every variable the runs check, as they expect it."""
+    groups = [
+        (run_scenarios.MONTHLY_DETAILS, "month"),
+        (run_scenarios.ANNUAL_DETAILS | run_scenarios.MEAL_TIERS, "year"),
+        (dict.fromkeys(run_scenarios.TEST_VARIABLES, ("spm_unit", ())), "month"),
+    ]
+    return {
+        name: SimpleNamespace(
+            entity=SimpleNamespace(key=entity), definition_period=period
+        )
+        for group, period in groups
+        for name, (entity, _) in group.items()
+    }
+
+
+def test_a_model_without_a_needed_variable_stops():
+    variables = made_up_variables()
+    # Older releases lack countable resources, and the runs do without it.
+    assert run_scenarios.COUNTABLE_RESOURCES not in variables
+    run_scenarios.check_variables(variables)
+    for name in variables:
+        others = {k: v for k, v in variables.items() if k != name}
+        with pytest.raises(ValueError, match=f"lacks {name}$"):
+            run_scenarios.check_variables(others)
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"entity": SimpleNamespace(key="household")}, "by household and year"),
+        ({"definition_period": "month"}, "by person and month"),
+    ],
+)
+def test_a_variable_of_another_entity_or_period_stops(change, message):
+    variables = made_up_variables()
+    vars(variables["is_usda_disabled"]).update(change)
+    with pytest.raises(ValueError, match=f"is_usda_disabled is {message}, not person"):
+        run_scenarios.check_variables(variables)
+
+
+def test_the_installed_model_has_every_needed_variable():
+    from policyengine_us import CountryTaxBenefitSystem
+
+    run_scenarios.check_variables(CountryTaxBenefitSystem().variables)
+
+
+def test_a_check_stops_on_a_missing_variable_before_a_run(monkeypatch):
+    """The start check itself must look at the installed model."""
+    monkeypatch.setattr(run_config, "check_committed", lambda: None)
+    monkeypatch.setattr(run_config, "check_dataset", lambda: None)
+    monkeypatch.setattr(run_config, "stamp", lambda *_: {})
+    monkeypatch.setattr(run_config, "dataset_columns", lambda: {"spm_unit": set()})
+    monkeypatch.setattr(run_config, "check_columns", lambda _: ("spm_unit", "x"))
+    monkeypatch.setattr(batches, "count", lambda: 1)
+    monkeypatch.setitem(
+        run_scenarios.ANNUAL_DETAILS, "no_such_variable", ("person", ("baseline",))
+    )
+    with pytest.raises(ValueError, match="lacks no_such_variable"):
+        run_scenarios.check()
 
 
 def test_a_run_that_keeps_reported_snap_stops(small_run, monkeypatch):

@@ -58,6 +58,38 @@ TEST_VARIABLES = [
 # What the asset test counts. Older releases test the annual snap_assets instead.
 COUNTABLE_RESOURCES = "snap_countable_resources"
 
+BASELINE, BOTH = ("baseline",), tuple(REFORMS)
+# What the summary needs to describe the units that lose SNAP and what else they
+# lose. Each variable has the entity it must describe and the scenarios that save
+# it: both only where the proposal can change it. A run can't recover these later.
+# In each part's year:
+ANNUAL_DETAILS = {
+    "age": ("person", BASELINE),
+    # SNAP counts a member as disabled from this, unless it excludes the member.
+    "is_usda_disabled": ("person", BASELINE),
+    "weekly_hours_worked_before_lsr": ("person", BASELINE),
+    "earned_income": ("person", BASELINE),
+    "is_in_k12_school": ("person", BASELINE),
+    "school_meal_fpg_ratio": ("spm_unit", BASELINE),
+    "takes_up_school_meals_if_eligible": ("spm_unit", BASELINE),
+    # SNAP receipt can meet Medicaid's work requirement.
+    "medicaid_enrolled": ("person", BOTH),
+}
+# In 2029 only, beside the annual value of school meals. A child's own tier can be
+# free when the unit's isn't, such as for a child in foster care.
+MEAL_TIERS = {
+    "school_meal_lunch_tier": ("spm_unit", BOTH),
+    "school_meal_breakfast_tier": ("spm_unit", BOTH),
+    "school_meal_child_lunch_tier": ("person", BOTH),
+    "school_meal_child_breakfast_tier": ("person", BOTH),
+}
+# In each month:
+MONTHLY_DETAILS = {
+    "is_snap_excluded_member": ("person", BASELINE),
+    "snap_earned_income": ("spm_unit", BASELINE),
+    "wic": ("person", BOTH),
+}
+
 
 def log(message: str) -> None:
     import resource
@@ -124,6 +156,45 @@ def reported_snap_by_spm_unit(spm_unit_ids: np.ndarray) -> np.ndarray:
     return reported.reindex(spm_unit_ids).to_numpy(dtype=bool)
 
 
+def check_variables(variables: dict) -> None:
+    """Stop unless the installed model has every variable that the runs save about
+    SNAP units, for the entity and period they expect."""
+    expected = {
+        **{name: ("spm_unit", "month") for name in TEST_VARIABLES},
+        **{name: (entity, "month") for name, (entity, _) in MONTHLY_DETAILS.items()},
+        **{
+            name: (entity, "year")
+            for name, (entity, _) in {**ANNUAL_DETAILS, **MEAL_TIERS}.items()
+        },
+    }
+    if missing := sorted(expected.keys() - variables.keys()):
+        raise ValueError(f"the installed policyengine-us lacks {', '.join(missing)}")
+    wrong = [
+        f"{name} is by {have[0]} and {have[1]}, not {want[0]} and {want[1]}"
+        for name, want in expected.items()
+        if (have := (variables[name].entity.key, variables[name].definition_period))
+        != want
+    ]
+    if wrong:
+        raise ValueError(f"in the installed policyengine-us, {'; '.join(wrong)}")
+
+
+def details(scenario: str, part: str) -> dict[str, tuple[str, str, int | str]]:
+    """The arrays a run saves about SNAP units: each one's variable, entity and
+    period, by array name."""
+    year, months = PARTS[part]["year"], PARTS[part]["months"]
+    annual_details = ANNUAL_DETAILS | (MEAL_TIERS if year == YEAR else {})
+    wanted = [
+        *((name, year, *of) for name, of in annual_details.items()),
+        *((name, m, *of) for name, of in MONTHLY_DETAILS.items() for m in months),
+    ]
+    return {
+        f"{name}_{str(period).replace('-', '_')}": (name, entity, period)
+        for name, period, entity, scenarios in wanted
+        if scenario in scenarios
+    }
+
+
 def check() -> dict:
     """Check the code, model, dataset and its columns before a long run."""
     run_config.check_committed()
@@ -133,6 +204,9 @@ def check() -> dict:
     table, column = run_config.check_columns(columns)
     if batches.count() > 1:
         batches.model_tool()
+    from policyengine_us.system import system
+
+    check_variables(system.variables)
     return {
         **stamp,
         "reported_snap": f"{table}.{column}",
@@ -200,6 +274,14 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
             for variable in tests:
                 out[f"{variable}_{key}"] = values(sim, variable, month)
 
+    log(f"{scenario}: who the SNAP units are, school meals and WIC")
+    for name, (variable, entity, period) in details(scenario, part).items():
+        array = values(sim, variable, period)
+        if len(array) != len(out[f"{entity}_id"]):
+            raise ValueError(f"{name} doesn't have one value per {entity}")
+        # The meal tiers are words, which numpy can't save as Python objects.
+        out[name] = array.astype(str) if array.dtype == object else array
+
     if part == "cy2029":
         # Annual outcomes.
         log(f"{scenario}: annual outcomes")
@@ -223,7 +305,7 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
     # Again, for a copy of current law that a formula built during the run.
     check_dropped(sim, months)
     arrays, record = batches.outputs(scenario, part, batch)
-    details = {
+    description = {
         **run_config.scenario(scenario, part),
         **batch_details,
         **stamp,
@@ -235,7 +317,7 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
         },
     }
     records.publish(
-        record, details, {arrays: lambda path: np.savez_compressed(path, **out)}
+        record, description, {arrays: lambda path: np.savez_compressed(path, **out)}
     )
     log(f"{scenario} {part}: done")
 

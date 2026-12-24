@@ -532,6 +532,39 @@ def arrays(ids) -> dict[str, np.ndarray]:
     return {name: ids for name in ("spm_unit_id", "household_id", "person_id")}
 
 
+@pytest.mark.parametrize("part", run_config.PARTS)
+@pytest.mark.parametrize("scenario", run_config.REFORMS)
+@pytest.mark.parametrize("count", [2, 3])
+def test_each_saved_detail_splits_and_joins_by_its_entity(scenario, part, count):
+    """Every person and unit gets back its own value of each array."""
+    source, cut = tables(), batches.cutter(dataset(), count)
+    details = run_scenarios.details(scenario, part)
+    assert details
+
+    def value(name: str, ids: np.ndarray) -> np.ndarray:
+        """A different value for each array and person or unit, as words for tiers."""
+        values = np.array([f"{name} {i}" for i in ids])
+        return values if "tier" in name else ids + 1e6 * list(details).index(name)
+
+    def run(rows: dict[str, pd.DataFrame]) -> dict[str, np.ndarray]:
+        ids = {
+            f"{e}_id": rows[e][f"{e}_id"].to_numpy()
+            for e in ("spm_unit", "household", "person")
+        }
+        return ids | {
+            name: value(name, ids[f"{entity}_id"])
+            for name, (_, entity, _) in details.items()
+        }
+
+    parts = [run(cut(batch)) for batch in range(1, count + 1)]
+    joined = batches.join_arrays(parts)
+    for name, (_, entity, _) in details.items():
+        ids = joined[f"{entity}_id"]
+        assert sorted(ids) == sorted(source[entity][f"{entity}_id"])
+        assert len(joined[name]) == len(ids)
+        np.testing.assert_array_equal(joined[name], value(name, ids))
+
+
 def test_a_repeated_household_is_refused():
     with pytest.raises(ValueError, match="repeats"):
         batches.join_arrays([arrays([1, 2]), arrays([2, 3])])

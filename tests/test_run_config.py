@@ -51,6 +51,8 @@ def test_dataset_without_reported_snap_stops():
     [
         ("spm_unit", "takes_up_snap_if_eligible"),
         ("person", "age"),
+        ("person", "weekly_hours_worked_before_lsr"),
+        ("person", "social_security_disability"),
         ("person", "person_household_id"),
         ("person", "person_marital_unit_id"),
         ("household", "household_weight"),
@@ -87,13 +89,10 @@ def test_asset_limits_come_from_the_model():
 
 
 @pytest.mark.skipif(not run_config.NET_TEST_GAP, reason="that step is off")
-@pytest.mark.parametrize(
-    "column", ["social_security_disability", "meets_ssi_disability_criteria"]
-)
-def test_the_net_test_gap_needs_its_disability_columns(column):
+def test_the_net_test_gap_needs_its_disability_column():
     columns = with_column("spm_unit", "receives_snap")
-    columns["person"].remove(column)
-    with pytest.raises(ValueError, match=f"lacks person.{column}"):
+    columns["person"].remove("meets_ssi_disability_criteria")
+    with pytest.raises(ValueError, match="lacks person.meets_ssi_disability_criteria"):
         run_config.check_columns(columns)
 
 
@@ -521,7 +520,7 @@ def test_the_net_test_gap_applies_to_one_release(tmp_path, release, applies):
         del sys.modules[spec.name]
     assert (other.GAP in other.STEPS) is applies
     columns = other.REQUIRED_COLUMNS["person"]
-    assert ("social_security_disability" in columns) is applies
+    assert "social_security_disability" in columns
     assert ("meets_ssi_disability_criteria" in columns) is applies
 
 
