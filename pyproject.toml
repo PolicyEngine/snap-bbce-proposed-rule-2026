@@ -15,3 +15,9 @@ dev = ["pytest>=8", "hypothesis>=6.100"]
 
 [tool.uv]
 package = false
+
+# policyengine-us 2.171.3 plus PolicyEngine/policyengine-us#11969 (Indiana,
+# Louisiana and Ohio BBCE rules), cherry-picked onto the 2.171.3 release
+# commit 5eaa9ecdbc7 on branch snap-bbce-post-2.171.3-state-fix.
+[tool.uv.sources]
+policyengine-us = { git = "https://github.com/PolicyEngine/policyengine-us", rev = "9f3b8f3653fcf3dbfd7f268c0b3d91a4a6cc4b5f" }

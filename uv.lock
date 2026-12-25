@@ -1162,7 +1162,7 @@ wheels = [
 [[package]]
 name = "policyengine-us"
 version = "2.171.3"
-source = { registry = "https://pypi.org/simple" }
+source = { git = "https://github.com/PolicyEngine/policyengine-us?rev=9f3b8f3653fcf3dbfd7f268c0b3d91a4a6cc4b5f#9f3b8f3653fcf3dbfd7f268c0b3d91a4a6cc4b5f" }
 dependencies = [
     { name = "microdf-python" },
     { name = "pandas" },
@@ -1170,10 +1170,6 @@ dependencies = [
     { name = "spm-calculator" },
     { name = "tables" },
     { name = "tqdm" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/6f/d1/d82e67a2f4ceeb3a1fc0fe56d4d89bc82e7abe30739a39a51e10d03c3906/policyengine_us-2.171.3.tar.gz", hash = "sha256:22957bdc02ecfb883be44c742f90e88ab987d3ba440f626bd63d837e5b1e849b", size = 21420818, upload-time = "2026-12-06T19:27:30.456Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/09/de/4c7e9af50905e4b06b1abf2b1d5a04d6ffe043cfdf6ac319e76166d0c60b/policyengine_us-2.171.3-py3-none-any.whl", hash = "sha256:ddfa1aadcfef1d28d26338ed8e0bfb56af2a38db8ab8b3e8624ac939d1bb91d2", size = 26461883, upload-time = "2026-12-06T19:27:26.564Z" },
 ]
 
 [[package]]
@@ -1549,7 +1545,7 @@ dev = [
 requires-dist = [
     { name = "pandas", specifier = ">=3.0" },
     { name = "policyengine", specifier = "==6.22.2" },
-    { name = "policyengine-us", specifier = "==2.171.3" },
+    { name = "policyengine-us", git = "https://github.com/PolicyEngine/policyengine-us?rev=9f3b8f3653fcf3dbfd7f268c0b3d91a4a6cc4b5f" },
     { name = "spm-calculator", specifier = ">=1.1.0,<1.2" },
 ]
 

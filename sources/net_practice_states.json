@@ -1,0 +1,4 @@
+{
+  "_states": "State: the smallest household size that the state's SNAP manual denies for being over the federal net income limit, even when the household has broad-based categorical eligibility. summarize.py uses the list for a sensitivity, never for the main results. An empty object leaves the main results unchanged.",
+  "states": {"AL": 3, "AR": 1, "GA": 3, "NM": 3}
+}

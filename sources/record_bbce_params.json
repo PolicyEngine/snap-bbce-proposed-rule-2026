@@ -1,0 +1,14 @@
+{
+  "model": {
+    "version": "2.171.3",
+    "rev": "9f3b8f3653fcf3dbfd7f268c0b3d91a4a6cc4b5f",
+    "description": "release 2.171.3 plus PolicyEngine/policyengine-us#11969's Indiana, Louisiana and Ohio BBCE rules"
+  },
+  "code": {
+    "bbce_params.py": "1eb6e3805d87246156d279325c993352208a2799091ce049be158caee552fb98",
+    "run_config.py": "a199b8635e5f5854d9e796649477daadf505fec758fa47bce7aea5e061e255e4"
+  },
+  "files": {
+    "pe-us-2.171.3-bbce-params-2029-07.csv": "def1bd54e06fdbe3835acf880ba3cb2596ac46af80246c7dadae3259210e279b"
+  }
+}
