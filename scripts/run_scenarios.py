@@ -22,11 +22,15 @@ eligibility) from SNAP's list of categorical eligibility programs,
 baseline formula for ``meets_snap_categorical_eligibility`` reads that list
 directly, so this parametric change is the whole reform.
 
-Both scenarios leave out the survey's own SNAP receipt answer (``receives_snap``).
+Every scenario leaves out the survey's own SNAP receipt answer (``receives_snap``).
 Other programs read it, and the reform can't change it.
 
+``baseline_all_heating`` and ``reform_all_heating`` are the same two policies with a
+heating or cooling cost for every SPM unit (see ``run_config.ENDS``). Run both for
+both parts too. ``utility_ends.py`` compares them with the first two.
+
 If ``batches.py count`` prints more than 1, run ``batches.py split``, then each of
-the four with every batch number (``baseline fy2028 1``), then ``batches.py join``.
+the eight with every batch number (``baseline fy2028 1``), then ``batches.py join``.
 
 A run that already has a good result does nothing, so after an interruption repeat
 the same commands. To force a run again, delete its record first.
@@ -46,7 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import batches  # noqa: E402
 import records  # noqa: E402
 import run_config  # noqa: E402
-from run_config import PARTS, REFORMS, YEAR  # noqa: E402
+from run_config import PARTS, REFORMS, SCENARIOS, YEAR  # noqa: E402
 
 # Federal SNAP tests do not depend on the categorical eligibility list, so
 # they are saved from the baseline run only.
@@ -60,7 +64,7 @@ COUNTABLE_RESOURCES = "snap_countable_resources"
 
 BASELINE, BOTH = ("baseline",), tuple(REFORMS)
 # What the summary needs to describe the units that lose SNAP and what else they
-# lose. Each variable has the entity it must describe and the scenarios that save
+# lose. Each variable has the entity it must describe and the policies whose runs save
 # it: both only where the proposal can change it. A run can't recover these later.
 # In each part's year:
 ANNUAL_DETAILS = {
@@ -141,6 +145,26 @@ def check_dropped(sim, months: list[str]) -> None:
                     raise ValueError(f"{name} is still set in {month}")
 
 
+def set_inputs(sim, scenario: str, year: int) -> None:
+    """Give every SPM unit the inputs that the scenario sets, in the run's year.
+
+    Call it before anything is calculated, for the reason ``drop_inputs`` gives.
+    """
+    for name, value in SCENARIOS[scenario].set_inputs.items():
+        for simulation in simulations(sim):
+            units = simulation.populations["spm_unit"].count
+            simulation.set_input(name, year, np.full(units, value))
+
+
+def check_set(sim, scenario: str, year: int) -> None:
+    """Stop if a unit doesn't have an input that the scenario sets, in either
+    system."""
+    for name, value in SCENARIOS[scenario].set_inputs.items():
+        for simulation in simulations(sim):
+            if (np.asarray(simulation.calculate(name, year)) != value).any():
+                raise ValueError(f"{name} isn't {value} for every unit in {year}")
+
+
 def reported_snap_by_spm_unit(spm_unit_ids: np.ndarray) -> np.ndarray:
     """Whether each SPM unit reported SNAP in the CPS."""
     import pandas as pd
@@ -157,10 +181,15 @@ def reported_snap_by_spm_unit(spm_unit_ids: np.ndarray) -> np.ndarray:
 
 
 def check_variables(variables: dict) -> None:
-    """Stop unless the installed model has every variable that the runs save about
-    SNAP units, for the entity and period they expect."""
+    """Stop unless the installed model has every variable that the runs set, or save
+    about SNAP units, for the entity and period they expect."""
     expected = {
         **{name: ("spm_unit", "month") for name in TEST_VARIABLES},
+        **{
+            name: ("spm_unit", "year")
+            for scenario in SCENARIOS.values()
+            for name in scenario.set_inputs
+        },
         **{name: (entity, "month") for name, (entity, _) in MONTHLY_DETAILS.items()},
         **{
             name: (entity, "year")
@@ -190,8 +219,8 @@ def details(scenario: str, part: str) -> dict[str, tuple[str, str, int | str]]:
     ]
     return {
         f"{name}_{str(period).replace('-', '_')}": (name, entity, period)
-        for name, period, entity, scenarios in wanted
-        if scenario in scenarios
+        for name, period, entity, policies in wanted
+        if SCENARIOS[scenario].policy in policies
     }
 
 
@@ -224,7 +253,8 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
 
     import policyengine as pe
 
-    reform = REFORMS[scenario]
+    policy = SCENARIOS[scenario].policy
+    reform = REFORMS[policy]
     year, months = PARTS[part]["year"], PARTS[part]["months"]
     log(f"building {scenario} {part} simulation")
     # The file goes in explicitly (allow_unmanaged), so policyengine.py doesn't
@@ -234,9 +264,11 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
         dataset=str(dataset), allow_unmanaged=True, **kwargs
     )
     drop_inputs(sim)
+    set_inputs(sim, scenario, year)
     if batch is not None:
         batches.guard(sim)
     check_dropped(sim, months)
+    check_set(sim, scenario, year)
     bundle = dict(getattr(sim, "policyengine_bundle", {}) or {})
 
     out: dict[str, np.ndarray] = {}
@@ -255,7 +287,7 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
         out["age"] = values(sim, "age", YEAR)
         out["person_weight_2029"] = values(sim, "person_weight", YEAR)
         out["household_weight_2029"] = values(sim, "household_weight", YEAR)
-        if scenario == "baseline":
+        if policy == "baseline":
             out["reported_snap"] = reported_snap_by_spm_unit(out["spm_unit_id"])
             out["reported_tanf"] = values(sim, "receives_tanf", months[0])
 
@@ -270,7 +302,7 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
         out[f"categorical_{key}"] = values(
             sim, "meets_snap_categorical_eligibility", month
         )
-        if scenario == "baseline":
+        if policy == "baseline":
             for variable in tests:
                 out[f"{variable}_{key}"] = values(sim, variable, month)
 
@@ -304,6 +336,7 @@ def main(scenario: str, part: str, batch: int | None = None) -> None:
 
     # Again, for a copy of current law that a formula built during the run.
     check_dropped(sim, months)
+    check_set(sim, scenario, year)
     arrays, record = batches.outputs(scenario, part, batch)
     description = {
         **run_config.scenario(scenario, part),
@@ -330,9 +363,9 @@ if __name__ == "__main__":
     allowed = [[]]
     if batches.count() > 1:
         allowed = [[str(b)] for b in range(1, batches.count() + 1)]
-    if scenario not in REFORMS or part not in PARTS or batch not in allowed:
+    if scenario not in SCENARIOS or part not in PARTS or batch not in allowed:
         raise SystemExit(
-            "usage: run_scenarios.py check | baseline|reform fy2028|cy2029"
+            f"usage: run_scenarios.py check | {'|'.join(SCENARIOS)} fy2028|cy2029"
             + (f" 1..{batches.count()}" if batches.count() > 1 else "")
         )
     main(scenario, part, int(batch[0]) if batch else None)

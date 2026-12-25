@@ -8,7 +8,7 @@ sources/usda_listed_bbce_limits.json (USDA's list of state limits) and
 sources/net_practice_states.json, plus the take-up flag from the hash-checked
 dataset file. Writes results/summary.json, results/states.csv (calendar 2029),
 results/states_fy2029.csv with its notes and results/deciles.csv, then
-results/record_summarize.json. Stops unless all four runs finished on the
+results/record_summarize.json. Stops unless its four runs finished on the
 configured model and dataset.
 
 Runs from before run_scenarios.py saved ages, disability, earnings and school
@@ -138,7 +138,9 @@ class Runs:
     r: dict
 
     @classmethod
-    def load(cls) -> "Runs":
+    def load(cls, end: str = "") -> "Runs":
+        """Current law and the proposal at one of ``run_config.ENDS``."""
+
         def scenario(name: str) -> dict:
             merged: dict = {}
             for part in PARTS:
@@ -151,7 +153,7 @@ class Runs:
                     merged[k] = v
             return merged
 
-        b, r = scenario("baseline"), scenario("reform")
+        b, r = scenario(f"baseline{end}"), scenario(f"reform{end}")
         for name in ID_ARRAYS:
             if not np.array_equal(b[name], r[name]):
                 raise ValueError(f"{name} order differs between runs")

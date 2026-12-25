@@ -48,10 +48,11 @@ set -e
 .venv/bin/python -I scripts/run_scenarios.py check
 .venv/bin/python -I scripts/bbce_params.py
 .venv/bin/python -I scripts/households.py
-for s in baseline reform; do for p in fy2028 cy2029; do
+for s in baseline reform baseline_all_heating reform_all_heating; do for p in fy2028 cy2029; do
   .venv/bin/python -I scripts/run_scenarios.py $s $p
 done; done
 .venv/bin/python -I scripts/summarize.py
+.venv/bin/python -I scripts/utility_ends.py
 .venv/bin/python -I scripts/net_test_gap.py
 .venv/bin/python -I scripts/post_charts.py
 .venv/bin/python -I -m pytest tests
@@ -78,7 +79,7 @@ A larger dataset can run in household batches. Set `"households_per_batch"` in `
 ```bash
 .venv/bin/python -I scripts/batches.py split
 n=$(.venv/bin/python -I scripts/batches.py count)
-for s in baseline reform; do for p in fy2028 cy2029; do
+for s in baseline reform baseline_all_heating reform_all_heating; do for p in fy2028 cy2029; do
   for b in $(seq "$n"); do
     .venv/bin/python -I scripts/run_scenarios.py $s $p $b
   done
@@ -89,6 +90,14 @@ done; done
 After an interruption, run the same commands again. A run that already has a good result stops within a minute or so, because it checks that result the way the next step would. To force a run again, delete its record first. `split` keeps files that are still right. If it has to write them again, finished batches still count as long as their rows haven't changed. If you change `guard` in `batches.py`, the check that stops a batch when a formula needs the whole population, delete `batches/run_*.json` so that every batch runs again.
 
 Each batch holds whole households. That gives the same results as one run only if nothing depends on people in another household, so the scripts use policyengine-us's own checks for that: `split` stops if a link in the dataset crosses households, and a batch stops if a formula needs the whole population. Income deciles do need it, so the join computes them over all households with the model's own formula.
+
+## Two ends for utility costs
+
+The dataset has no heating, cooling or other utility costs. SNAP's full utility allowance lowers a unit's net income, and most states give it only for a heating or cooling cost. So the main runs give it to too few units: their net income is too high and their SNAP too low.
+
+`baseline_all_heating` and `reform_all_heating` are the same two policies with a heating or cooling cost for every unit (`has_heating_cooling_expense`), which is too many. A unit's own net income and benefit should lie between the two ends. The number of units that lose SNAP and the total cut may not.
+
+The main results come from the runs on the data as it is. `scripts/utility_ends.py` writes both ends for fiscal 2029 to `results/utility_ends.json`. It calls them close if the second end's cut and units losing SNAP are within 5% of the first's, and the share of SNAP units losing SNAP because of income is within 1 percentage point. We set those limits before running either end.
 
 ## What the national runs save
 

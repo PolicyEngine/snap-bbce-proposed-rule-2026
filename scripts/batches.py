@@ -272,7 +272,7 @@ def finished(scenario: str, part: str, batch: int | None) -> bool:
     """Whether a run already has a result that the next step would accept.
 
     A joined result doesn't count as a whole run. It has the same values in another
-    order, and ``summarize.py`` needs all four runs in one order.
+    order, and ``summarize.py`` needs its runs in one order.
     """
     try:
         if batch is None:
@@ -324,11 +324,12 @@ if __name__ == "__main__":
     elif (
         len(sys.argv) == 4
         and sys.argv[1] == "join"
-        and sys.argv[2] in run_config.REFORMS
+        and sys.argv[2] in run_config.SCENARIOS
         and sys.argv[3] in run_config.PARTS
     ):
         join(sys.argv[2], sys.argv[3])
     else:
         raise SystemExit(
-            "usage: batches.py count | split | join baseline|reform fy2028|cy2029"
+            "usage: batches.py count | split | "
+            f"join {'|'.join(run_config.SCENARIOS)} fy2028|cy2029"
         )

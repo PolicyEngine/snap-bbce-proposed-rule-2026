@@ -110,6 +110,29 @@ REFORMS = {
         }
     },
 }
+# The dataset has no heating, cooling or other utility costs. So SNAP's full utility
+# allowance reaches only the units that a state gives it to without looking at their
+# costs, and most other units have too much net income and too little SNAP. Each
+# policy therefore runs at two ends: on the data as it is, and with a heating or
+# cooling cost for every unit, in current law and the proposal alike.
+EVERY_UNIT_HEATS = "has_heating_cooling_expense"
+ALL_HEATING = "_all_heating"
+ENDS = {"": {}, ALL_HEATING: {EVERY_UNIT_HEATS: True}}
+
+
+@dataclass(frozen=True)
+class Scenario:
+    """A policy, and the yearly inputs a run sets to one value for every SPM unit."""
+
+    policy: str
+    set_inputs: dict = field(default_factory=dict)
+
+
+SCENARIOS = {
+    f"{policy}{end}": Scenario(policy, inputs)
+    for end, inputs in ENDS.items()
+    for policy in REFORMS
+}
 # The model reads this file from the working directory before its own copy.
 COUNTY_OVERRIDE = Path("data/county_fips_2020.csv.gz")
 
@@ -300,8 +323,9 @@ def scenario(name: str, part: str) -> dict:
         "scenario": name,
         "part": part,
         "months": PARTS[part]["months"],
-        "reform": REFORMS[name],
+        "reform": REFORMS[SCENARIOS[name].policy],
         "dropped_inputs": DROPPED_INPUTS,
+        "set_inputs": SCENARIOS[name].set_inputs,
     }
 
 
@@ -322,11 +346,14 @@ RUNS = {
         files=(f"arrays_{name}_{part}.npz",),
         details=scenario(name, part),
     )
-    for name in REFORMS
+    for name in SCENARIOS
     for part in PARTS
 }
+# The runs on the data as it is, which every main result comes from.
+MAIN_RUNS = tuple(f"run_{name}_{part}.json" for name in REFORMS for part in PARTS)
 HOUSEHOLDS = "record_households.json"
 SUMMARY = "record_summarize.json"
+UTILITY_ENDS = "record_utility_ends.json"
 CHARTS = "record_post_charts.json"
 GAP = "record_net_test_gap.json"
 STEPS = {
@@ -344,8 +371,14 @@ STEPS = {
             "states_fy2029_notes.md",
             "deciles.csv",
         ),
-        reads=tuple(RUNS),
+        reads=MAIN_RUNS,
         sources=(BBCE_PARAMS, USDA_INPUTS, NET_PRACTICE, USDA_LIMITS),
+    ),
+    UTILITY_ENDS: Step(
+        scripts=("utility_ends.py", "summarize.py", "bbce_params.py"),
+        files=("utility_ends.json",),
+        reads=tuple(RUNS),
+        sources=(USDA_INPUTS,),
     ),
     CHARTS: Step(
         scripts=("post_charts.py",),
@@ -357,7 +390,7 @@ if NET_TEST_GAP:
     STEPS[GAP] = Step(
         scripts=("net_test_gap.py", "summarize.py", "bbce_params.py"),
         files=("net_test_gap.json",),
-        reads=tuple(RUNS),
+        reads=MAIN_RUNS,
         sources=(BBCE_PARAMS,),
     )
 
