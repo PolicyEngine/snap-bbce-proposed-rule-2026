@@ -30,6 +30,10 @@ def end(cut=100.0, losers=100.0, income=0.05) -> dict:
     [
         ({}, True),
         ({"cut": 104.9, "losers": 95.1, "income": 0.0599}, True),
+        ({"cut": 105.0}, True),
+        ({"cut": 95.0, "losers": 105.0}, True),
+        ({"income": 0.06}, True),
+        ({"income": 0.04}, True),
         ({"cut": 105.1}, False),
         ({"cut": 94.9}, False),
         ({"losers": 105.1}, False),
@@ -107,4 +111,15 @@ def test_ends_with_other_units_or_weights_stop(saved, name):
                 arrays = dict(old)
             np.savez(file, **{**arrays, name: arrays[name] + 1})
     with pytest.raises(ValueError, match=f"{name} differs between the two ends"):
+        utility_ends.main()
+
+
+def test_a_proposal_with_other_weights_stops(saved):
+    for part in run_config.PARTS:
+        file = saved / f"arrays_reform{run_config.ALL_HEATING}_{part}.npz"
+        with np.load(file) as old:
+            arrays = dict(old)
+        name = "spm_unit_weight_2029"
+        np.savez(file, **{**arrays, name: arrays[name] + 1})
+    with pytest.raises(ValueError, match="the proposal's spm_unit_weight_2029 differs"):
         utility_ends.main()

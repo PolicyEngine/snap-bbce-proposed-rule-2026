@@ -93,9 +93,9 @@ Each batch holds whole households. That gives the same results as one run only i
 
 ## Two ends for utility costs
 
-The dataset has no heating, cooling or other utility costs. SNAP's full utility allowance lowers a unit's net income, and most states give it only for a heating or cooling cost. So the main runs give it to too few units: their net income is too high and their SNAP too low.
+The dataset has no heating, cooling or other utility costs. SNAP's full utility allowance lowers a unit's net income, and most states give it only for a heating or cooling cost. So the main runs give it to too few units. Those units usually have too high a net income and too little SNAP.
 
-`baseline_all_heating` and `reform_all_heating` are the same two policies with a heating or cooling cost for every unit (`has_heating_cooling_expense`), which is too many. A unit's own net income and benefit should lie between the two ends. The number of units that lose SNAP and the total cut may not.
+`baseline_all_heating` and `reform_all_heating` are the same two policies with a heating or cooling cost for every unit (`has_heating_cooling_expense`), which is too many. For most units, net income and the benefit should lie between the two ends. They may not where separate bills are worth more than the full allowance, as for a phone in Hawaii in policyengine-us 2.171.3, which has no full allowance there. The number of units that lose SNAP and the total cut may also lie outside.
 
 The main results come from the runs on the data as it is. `scripts/utility_ends.py` writes both ends for fiscal 2029 to `results/utility_ends.json`. It calls them close if the second end's cut and units losing SNAP are within 5% of the first's, and the share of SNAP units losing SNAP because of income is within 1 percentage point. We set those limits before running either end.
 

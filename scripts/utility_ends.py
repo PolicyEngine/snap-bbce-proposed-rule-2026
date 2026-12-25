@@ -4,10 +4,12 @@
 
 The dataset has no utility costs, so the main runs give SNAP's full utility allowance
 only where a state gives it without looking at a unit's costs. The second pair of runs
-gives every SPM unit a heating or cooling cost, under current law and the proposal. A
-unit's own net income and benefit should lie between the two ends. The number of units
-that lose SNAP and the total cut may not: with a larger deduction, some units over the
-net income limit get a benefit under current law, and so have one to lose.
+gives every SPM unit a heating or cooling cost, under current law and the proposal. For
+most units, net income and the benefit should lie between the two ends. They may not
+where separate bills are worth more than the full allowance, as for a phone in Hawaii
+in policyengine-us 2.171.3, which has no full allowance there. The number of units that
+lose SNAP and the total cut may also lie outside: with a larger deduction, some units
+over the net income limit get a benefit under current law, and so have one to lose.
 
 Writes results/utility_ends.json: fiscal 2029 at each end, for all states and DC, the
 differences, and whether the ends are close by the limits below. Those were set before
@@ -32,6 +34,8 @@ import summarize  # noqa: E402
 # share of SNAP units that lose SNAP because of income.
 CLOSE_SHARE = 0.05
 CLOSE_POINTS = 1.0
+# Floating-point subtraction can put a difference just past a limit it equals.
+DECIMALS = 9
 
 
 def compare(first: dict, second: dict) -> dict:
@@ -47,10 +51,10 @@ def compare(first: dict, second: dict) -> dict:
     income = [end["share_losing_by_test"]["income"] for end in (first, second)]
     points = None if None in income else 100 * (income[1] - income[0])
     limited = (changes["cut"], changes["avg_month_losers"], points)
-    close = None not in limited and bool(
-        abs(changes["cut"]) <= CLOSE_SHARE
-        and abs(changes["avg_month_losers"]) <= CLOSE_SHARE
-        and abs(points) <= CLOSE_POINTS
+    limits = (CLOSE_SHARE, CLOSE_SHARE, CLOSE_POINTS)
+    close = None not in limited and all(
+        bool(round(abs(value), DECIMALS) <= limit)
+        for value, limit in zip(limited, limits, strict=True)
     )
     return {
         "change_from_first_end": changes,
@@ -66,6 +70,9 @@ def check_ends(first: summarize.Runs, second: summarize.Runs) -> None:
     for name in (*summarize.ID_ARRAYS, "household_state_code", *weights):
         if not np.array_equal(first.b[name], second.b[name]):
             raise ValueError(f"{name} differs between the two ends")
+    for name in weights:
+        if not np.array_equal(first.r[name], second.r[name]):
+            raise ValueError(f"the proposal's {name} differs between the two ends")
 
 
 def main() -> None:

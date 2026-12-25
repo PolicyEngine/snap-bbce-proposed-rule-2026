@@ -78,15 +78,18 @@ def dataset(path: Path) -> None:
 
 @pytest.fixture
 def small_run(tmp_path, monkeypatch):
-    """Run a scenario's 2029 part on the made-up families; return its arrays."""
+    """Run a part of a scenario on the made-up families; return its arrays."""
     file = tmp_path / "families.h5"
     dataset(file)
     monkeypatch.setattr(run_config, "DATASET", file)
     monkeypatch.setattr(batches, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(batches, "finished", lambda *_: False)
     monkeypatch.setattr(run_scenarios, "check", dict)
-    # One month is enough here, and faster.
-    parts = {"cy2029": {"year": 2029, "months": ["2029-01"]}}
+    # One month of each part is enough here, and faster.
+    parts = {
+        "fy2028": {"year": 2028, "months": ["2028-10"]},
+        "cy2029": {"year": 2029, "months": ["2029-01"]},
+    }
     monkeypatch.setattr(run_config, "PARTS", parts)
     monkeypatch.setattr(run_scenarios, "PARTS", parts)
 
@@ -96,9 +99,9 @@ def small_run(tmp_path, monkeypatch):
     monkeypatch.setattr(batches, "count", lambda: 1)
     monkeypatch.setattr(batches, "dataset", lambda batch: (file, {}))
 
-    def run(scenario: str, batch: int | None = None) -> dict:
-        run_scenarios.main(scenario, "cy2029", batch)
-        arrays, record = batches.outputs(scenario, "cy2029", batch)
+    def run(scenario: str, batch: int | None = None, part: str = "cy2029") -> dict:
+        run_scenarios.main(scenario, part, batch)
+        arrays, record = batches.outputs(scenario, part, batch)
         saved = json.loads(record.read_text())
         assert saved["dropped_inputs"] == ["receives_snap"]
         assert saved["set_inputs"] == run_config.SCENARIOS[scenario].set_inputs
@@ -318,6 +321,18 @@ def test_a_heating_cost_raises_snap_and_not_what_the_proposal_ends(small_run, ba
 
 
 @pytest.mark.parametrize("policy", run_config.REFORMS)
+def test_a_heating_cost_also_counts_in_the_2028_part(small_run, policy):
+    """The last family keeps SNAP and the full allowance under both policies."""
+    current = small_run(policy, part="fy2028")["snap_2028_10"]
+    heated = small_run(policy + run_config.ALL_HEATING, part="fy2028")["snap_2028_10"]
+    assert (heated[-1] == current[-1]) and current[-1] > 0
+    if policy == "baseline":
+        assert (heated[:-1] > current[:-1]).all()
+    else:
+        assert (heated[:-1] == 0).all()
+
+
+@pytest.mark.parametrize("policy", run_config.REFORMS)
 def test_a_heating_cost_works_only_through_the_utility_allowance(
     small_run, monkeypatch, policy
 ):
@@ -344,6 +359,8 @@ def test_a_heating_cost_works_only_through_the_utility_allowance(
 @pytest.mark.parametrize("policy", run_config.REFORMS)
 def test_a_run_whose_heating_cost_is_missing_stops(small_run, monkeypatch, policy):
     monkeypatch.setattr(run_scenarios, "set_inputs", lambda *_: None)
+    with pytest.raises(ValueError, match="isn't True for every unit in 2028"):
+        small_run(policy + run_config.ALL_HEATING, part="fy2028")
     with pytest.raises(ValueError, match="isn't True for every unit in 2029"):
         small_run(policy + run_config.ALL_HEATING)
 
